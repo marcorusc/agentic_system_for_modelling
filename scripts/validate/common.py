@@ -72,6 +72,44 @@ def load_series(path: Path, report: dict | None = None):
     return times, series
 
 
+def absent_outputs_as_zero(path: Path, times: list, series: dict) -> list[str]:
+    """Add an all-zero series for each requested MaBoSS output that has no column in `path`.
+
+    The MaBoSS backend saves node marginals as `<run_id>.nodes.csv` and leaves out the column of an
+    output whose probability is 0 at every time point (a file can hold `Time` alone). The run manifest
+    `<run_id>.json` beside it names the outputs requested for that run and the sha256 of this file.
+    Only then is an absent output known to be zero: the manifest must be a complete MaBoSS run with
+    this run id that lists exactly this file, by name, role and sha256. Without such a manifest nothing
+    is added and an absent readout stays an error; a manifest that lists the file with another sha256
+    is refused. Returns the names added, sorted.
+    """
+    if not path.name.endswith('.nodes.csv'):
+        return []
+    run_id = path.name[:-len('.nodes.csv')]
+    manifest = path.with_name(run_id + '.json')
+    if manifest.is_symlink() or not manifest.is_file():
+        return []
+    try:
+        data = json.loads(manifest.read_text(encoding='utf-8'))
+    except ValueError:
+        return []
+    if not isinstance(data, dict) or (data.get('server'), data.get('status'), data.get('run_id')) != ('MaBoSS', 'complete', run_id):
+        return []
+    files = data.get('files')
+    listed = [f for f in files if isinstance(f, dict) and f.get('name') == path.name] if isinstance(files, list) else []
+    outputs = (data.get('configuration') or {}).get('outputs') if isinstance(data.get('configuration'), dict) else None
+    if len(listed) != 1 or listed[0].get('role') != 'node_marginals':
+        return []
+    if listed[0].get('sha256') != hashlib.sha256(path.read_bytes()).hexdigest():
+        raise ValueError(f'run manifest {manifest.name} records another sha256 for {path.name}')
+    if not isinstance(outputs, list) or any(not isinstance(n, str) or not n for n in outputs) or len(set(outputs)) != len(outputs):
+        raise ValueError(f'run manifest {manifest.name} has no valid list of requested outputs')
+    added = sorted(name for name in outputs if name not in series)
+    for name in added:
+        series[name] = [0.0] * len(times)
+    return added
+
+
 def number(value, label, *, positive=False):
     if type(value) not in (int, float) or not math.isfinite(value) or (positive and value <= 0):
         raise ValueError(f'{label} must be a finite' + (' positive' if positive else '') + ' number')

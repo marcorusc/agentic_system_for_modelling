@@ -18,7 +18,7 @@ from pathlib import Path
 import re
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from scripts.validate.common import artifact, load_json_yaml, load_series
+from scripts.validate.common import absent_outputs_as_zero, artifact, load_json_yaml, load_series
 from scripts.validate.validate_cycles import ordered_peaks, classify_cycles
 from scripts.validate.boolean_structure import analyze
 from scripts.validate.scenario_contrast import contrast
@@ -45,15 +45,19 @@ def evaluate(root: Path, criteria_path: str) -> dict:
         try:
             if item['method'] == 'scenario_contrast':
                 # The four inputs are evaluated jointly in fixed role order.
-                trajectories, clamped = [], []
+                trajectories, clamped, absent = [], [], []
                 for value in item['inputs']:
                     source, entry = artifact(root, value)
                     result['inputs'].append(entry)
                     report = {}
-                    trajectories.append(load_series(source, report)[1])
+                    times, series = load_series(source, report)
+                    absent.append(absent_outputs_as_zero(source, times, series))
+                    trajectories.append(series)
                     clamped.append(report['clamped_values'])
                 ok, result['metrics'] = contrast(trajectories, item['options'])
                 result['metrics']['clamped_values'] = clamped
+                if any(absent):
+                    result['metrics']['absent_outputs_read_as_zero'] = absent
                 result['status'] = 'passed' if ok else 'failed'
                 results.append(result)
                 continue
@@ -66,6 +70,9 @@ def evaluate(root: Path, criteria_path: str) -> dict:
                 else:
                     report = {}
                     times, series = load_series(source, report)
+                    added = absent_outputs_as_zero(source, times, series)
+                    if added:
+                        result['metrics'].setdefault('absent_outputs_read_as_zero', {})[value] = added
                     result['metrics'].setdefault('clamped_values', {})[value] = report['clamped_values']
                     if item['method'] == 'ordered_peaks':
                         ok, metrics = ordered_peaks(times, series, item['options'])

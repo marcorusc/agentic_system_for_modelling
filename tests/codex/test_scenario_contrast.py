@@ -88,6 +88,41 @@ class EvaluateIntegrationTests(unittest.TestCase):
         self.assertEqual(self.run_with(inputs, dict(ContrastTests.options, readouts=['Survival']))['status'], 'incomplete')
         self.assertEqual(self.run_with(inputs[:3] + ['missing.csv'], ContrastTests.options)['status'], 'incomplete')
 
+    def maboss_run(self, run_id, columns, outputs=('Proliferation', 'Survival'), manifest=None):
+        """A MaBoSS node trajectory as the backend saves it: no column for an output that is 0 throughout."""
+        import hashlib
+        text = 'Time' + ''.join(f',{n}' for n in columns) + '\n' + ''.join(
+            f'{t}' + ''.join(f',{v}' for v in columns.values()) + '\n' for t in (0, 1))
+        (self.root / f'{run_id}.nodes.csv').write_text(text)
+        data = {'server': 'MaBoSS', 'status': 'complete', 'run_id': run_id,
+                'configuration': {'outputs': list(outputs)},
+                'files': [{'name': f'{run_id}.nodes.csv', 'role': 'node_marginals',
+                           'sha256': hashlib.sha256(text.encode()).hexdigest()}], **(manifest or {})}
+        (self.root / f'{run_id}.json').write_text(json.dumps(data))
+        return f'{run_id}.nodes.csv'
+
+    def test_output_absent_from_a_maboss_trajectory_is_zero_when_its_run_manifest_requested_it(self):
+        # control .9, perturbed all-zero (no column at all), reference pair unchanged: drop .9 - 0 > margin
+        inputs = [self.maboss_run('run_a', {'Proliferation': .9}), self.maboss_run('run_b', {}),
+                  self.maboss_run('run_c', {'Proliferation': .9}), self.maboss_run('run_d', {'Proliferation': .9})]
+        result = self.run_with(inputs, ContrastTests.options)
+        self.assertEqual(result['status'], 'passed', result.get('error'))
+        row = result['metrics']['readouts']['Proliferation']
+        self.assertEqual((row['test_perturbed'], row['test_drop']), (0.0, .9))
+        self.assertEqual(result['metrics']['absent_outputs_read_as_zero'],
+                         [['Survival'], ['Proliferation', 'Survival'], ['Survival'], ['Survival']])
+        # an output the run did not request is still missing, never assumed zero
+        self.assertEqual(self.run_with(inputs, dict(ContrastTests.options, readouts=['Apoptosis']))['status'], 'incomplete')
+        # no manifest beside the trajectory: unchanged behaviour
+        (self.root / 'run_b.json').unlink()
+        self.assertEqual(self.run_with(inputs, ContrastTests.options)['status'], 'incomplete')
+        # a manifest that does not describe exactly this file is refused, not trusted
+        for bad in ({'files': [{'name': 'run_b.nodes.csv', 'role': 'node_marginals', 'sha256': '0' * 64}]},
+                    {'status': 'failed'}, {'run_id': 'run_x'}, {'server': 'Other'}):
+            self.maboss_run('run_b', {}, manifest=bad)
+            result = self.run_with(inputs, ContrastTests.options)
+            self.assertEqual(result['status'], 'incomplete', bad)
+
 
 if __name__ == '__main__':
     unittest.main()
