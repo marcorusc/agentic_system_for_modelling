@@ -288,7 +288,9 @@ The curator reads `hgnc_symbol` from the file and never alters it.
 **Sources in a mapping.** `inputs` of `mapping.json` is `{data, sources, network}`. `data` and
 `sources` are lists, and at least one is non-empty. A source is `{id, path, sha256}`: a regular
 file under `inputs/` (no symlinks; cite a file in a folder, or an archive), hash equal to the
-file. `from` is one ref or a non-empty list of refs: `{proposal, row}` as before, or
+file. `from` is one ref or a non-empty list of refs: `{proposal, row}` as before (or
+`{session, proposal, row}`, required when the same proposal id comes from two data sessions, since
+ids restart at `P1` in every session), or
 `{source, locator}` with a declared source id and free-text locator (for example `Fig. 3B`,
 `Table S2, KRAS G12D row`). Every declared source must be cited. Locators and paths may not
 contain `|` or any control or line-break character (declarations are written to table cells).
@@ -319,7 +321,7 @@ researcher (`scripts/data/mapping.py`):
 
 | Command | Purpose |
 |---|---|
-| `draft --purpose P [--data SESSION:PROPOSAL:APPROVAL ...] [--source ID:PATH ...] (--network NEKO_SESSION:BNET \| --standalone-network DECISION_ID:BNET)` | Skeleton with inputs, hashes and approvals filled in; one `unmapped` entry per proposal row with reason `TODO`. At least one `--data` or `--source`. |
+| `draft --purpose P [--data SESSION:PROPOSAL:APPROVAL ...] [--source ID:PATH ...] (--network NEKO_SESSION:BNET \| --standalone-network DECISION_ID:BNET)` | Skeleton with inputs, hashes and approvals filled in; one `unmapped` entry per proposal row with reason `TODO`. At least one `--data` or `--source`; `--data` is repeatable and takes proposals from several data sessions (refs then name the session when an id repeats). |
 | `draft --from OLD_MAPPING --purpose P2 (--network ... \| --standalone-network ...)` | Redraft onto a new network (see Re-export). |
 | `check MAPPING [--stage-gate JSON]` | Exit 1 with one problem per line: bad paths or hashes, unapproved proposals, missing BNET nodes, rows neither mapped nor `unmapped` with a real reason, invalid criteria. |
 | `criteria MAPPING --runs RUNS --approval RECORD_ID [--out FILE] [--merge-into VALIDATION_CRITERIA.yaml]` | Criteria entries from `runs.json` (scenario to saved trajectory CSV); refuses a mapping without a `data_mapping` approval of exactly its current bytes, and a scenario with no run. `--out` is written before the merge. The approval id appears in each declaration's "Required evidence" next to the mapping sha256. |
