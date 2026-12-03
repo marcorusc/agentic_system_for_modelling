@@ -46,6 +46,29 @@ class ContrastTests(unittest.TestCase):
         self.assertAlmostEqual(metrics['readouts']['Proliferation']['test_control'], .9)
         self.assertTrue(ok)
 
+    def test_rise_direction_tests_an_increase(self):
+        # Death rises under a perturbation in the test context and not in the reference.
+        inputs = [series(.1, .1), series(.7, .7), series(0, 0), series(0, 0)]
+        ok, metrics = contrast(inputs, dict(self.options, direction='rise', margin=0.3))
+        self.assertTrue(ok)
+        row = metrics['readouts']['Proliferation']
+        self.assertAlmostEqual(row['test_rise'], .6)
+        self.assertAlmostEqual(row['reference_rise'], 0)
+        self.assertAlmostEqual(row['difference'], .6)
+        self.assertNotIn('test_drop', row)
+        self.assertEqual(metrics['direction'], 'rise')
+        # The same inputs fail as a drop, and a rise below the margin fails.
+        self.assertFalse(contrast(inputs, self.options)[0])
+        self.assertFalse(contrast(inputs, dict(self.options, direction='rise', margin=0.6))[0])
+
+    def test_explicit_drop_equals_default(self):
+        inputs = [series(.9, .9), series(.2, .2), series(.9, .9), series(.7, .7)]
+        ok, metrics = contrast(inputs, dict(self.options, direction='drop'))
+        self.assertTrue(ok)
+        self.assertEqual(metrics['readouts'], contrast(inputs, self.options)[1]['readouts'])
+        self.assertEqual(metrics['direction'], 'drop')
+        self.assertNotIn('direction', contrast(inputs, self.options)[1])
+
     def test_invalid_options_rejected(self):
         inputs = [series(.9, .9)] * 4
         for bad in ({k: v for k, v in self.options.items() if k != 'margin'},
@@ -53,7 +76,8 @@ class ContrastTests(unittest.TestCase):
                     dict(self.options, readouts=[]), dict(self.options, readouts=['P', 'P']),
                     dict(self.options, readouts=['Missing']), dict(self.options, combine='mean'),
                     dict(self.options, statistic='tail_mean'), dict(self.options, statistic='tail_mean', tail_points=9),
-                    dict(self.options, tail_points=2), dict(self.options, extra=1)):
+                    dict(self.options, tail_points=2), dict(self.options, extra=1),
+                    dict(self.options, direction='up'), dict(self.options, direction=None)):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 contrast(inputs, bad)
         with self.assertRaises(ValueError):
