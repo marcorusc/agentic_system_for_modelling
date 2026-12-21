@@ -366,6 +366,9 @@ fitted-for-dynamics or readout provenance, with definitions in CLAUDE.md.
 Supported scripts/validate read-only analyses of captured artifacts are permitted
 for the orchestrator; bounded/incomplete results are not proofs. This exception
 permits no direct modelling MCP calls, new model state or unapproved numerical use.
+The orchestrator may also draw a captured SIF or BNET for a report with
+scripts/figures/network_map.py (docs/agentic-operations.md); a figure is a derived
+view, never evidence or a model artifact.
 Record timezone-aware ISO-8601 timestamps and preserve source timezone provenance.
 
 ## Backend 2.5.0 write tools and revision binding

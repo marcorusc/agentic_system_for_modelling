@@ -54,6 +54,14 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
 
 ### Added
 
+- **Network figures for reports** (`scripts/figures/network_map.py`). The orchestrator draws a
+  captured NeKo SIF or a BNET as an SBGN activity-flow map with
+  [momapy](https://github.com/momapy/momapy) 0.17.0: an SVG for the report, the SBGN-ML
+  file (editable in Newt, SBGN-ED or CellDesigner) and a manifest with the source sha256,
+  counts and caption. Activation and inhibition differ by arrowhead and colour; `--nodes`
+  draws a named subnetwork and `--highlight` marks nodes. momapy has no automatic layout,
+  so positions come from the Graphviz bundled with the backend; both are resolved by the
+  `uvx` command, nothing is added to setup. A figure is a derived view, never evidence.
 - **A third build template, `physiboss-tutorial`**, for `scripts/physicell/build.py` and the
   `physicell-build` skill: the release's PhysiBoSS tutorial project, whose `custom.cpp`
   switches a substrate's Dirichlet supply periodically (user parameters `treatment`,

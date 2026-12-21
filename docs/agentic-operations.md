@@ -419,6 +419,37 @@ site-to-protein effects and kinase links are no longer filtered out). A network
 rebuilt with 1.11.0 from the same seeds and policies can differ from a 1.10.x session;
 treat the difference as a finding for the researcher, not as an error to repair.
 
+## Figures for reports
+
+Reports are easier to read with the network in front of the reader. The orchestrator draws a captured
+network or Boolean model with one read-only command:
+
+```text
+uvx --from mcp-biomodelling-servers==2.6.0 --with momapy==0.17.0 python scripts/figures/network_map.py \
+    runs/network-curator/<session>/exports/<agentId>/Network.sif \
+    --out runs/orchestrator/<purpose>/figures --title "..." \
+    [--nodes NODE ... [--neighbours]] [--highlight NODE ... --highlight-label "seed genes"]
+```
+
+- **Input:** a NeKo SIF (one arc per interaction, signed by its effect) or a BNET (one arc per regulator of
+  each rule, signed by whether the rule negates it; the AND/OR logic is not drawn).
+- **Output:** `<stem>.svg` for the report, `<stem>.sbgn` (SBGN-ML activity flow, editable in Newt, SBGN-ED or
+  CellDesigner) and `<stem>.figure.json` (source path and sha256, counts, caption, tool versions, sha256 of
+  both files). Nothing is overwritten.
+- **Tools:** [momapy](https://github.com/momapy/momapy) 0.17.0 (GPL-3.0) reads, styles and renders the map;
+  it has no automatic layout, so positions come from Graphviz `dot` through the PyGraphviz bundled with the
+  backend. Neither is installed by setup: `uvx` resolves both for the command. Another momapy version is
+  refused.
+- **Size:** a network of several hundred arcs is unreadable as one picture. Use `--nodes` (for example the
+  seed genes, or one pathway) and say in the report which part is shown; the caption states how many of the
+  source's nodes and arcs the figure contains.
+- **Status:** a figure is a derived view. It is not evidence, not a model artifact and not a handoff; no
+  gate, approval or review reads it, and node positions carry no meaning. Cite it in an orchestrator summary
+  by path, with the caption from its manifest. It is never written into `evidence/` or a specialist's run
+  folder (the command refuses), and specialists do not draw figures: their reports stay as recorded.
+- Text placement uses the fonts installed on the machine, so a rerun on another machine can give different
+  bytes; on one machine a rerun is byte-identical.
+
 ## Capture and validation
 
 See [capture commands](../scripts/capture/README.md) for one-command handoff/package

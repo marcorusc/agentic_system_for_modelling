@@ -220,6 +220,11 @@ The orchestrator may run supported read-only scripts/validate artifact analyses:
 fixed points, bounded reachable attractors, readout exclusivity and declared trajectory
 criteria. This authorizes no modelling MCP calls or mutations. Incomplete checks
 cannot pass. Only supported validator output updates VALIDATION_PLAN via state.py.
+For reports, the orchestrator may draw a captured SIF or BNET with
+`scripts/figures/network_map.py` (command in docs/agentic-operations.md, output under
+`runs/orchestrator/<purpose>/figures/`). A figure is a derived view, never evidence or
+a model artifact; cite it with the caption from its manifest and say which part of
+the network it shows.
 
 ## Multiscale mapping and task-specific procedures
 
