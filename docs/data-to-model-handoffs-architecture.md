@@ -2,7 +2,8 @@
 
 **Document status:** describes the typed handoffs that carry approved data-analyst
 proposals into NeKo and MaBoSS (Claude Code only, sub-project 2), tested with Claude Code
-2.1.311 and `mcp-biomodelling-servers` 2.5.2. For day-to-day use, see
+2.1.311 and `mcp-biomodelling-servers` 2.5.2; the unit suites were rerun on 2.6.0
+(2026-12-21). For day-to-day use, see
 [data workflow](data-workflow.md); for the data analyst itself, see the
 [data-analyst architecture](data-analyst-architecture.md). Where this document and the
 code disagree, the code is authoritative.

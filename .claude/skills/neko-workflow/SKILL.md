@@ -5,9 +5,9 @@ description: "Operational guide for the NeKo MCP server — session/network crea
 
 # NeKo Signalling Network Workflow
 
-Operational snapshot for `mcp-biomodelling-servers` 2.5.2. Tool names and
-parameters were checked against the live 2.5.2 schemas (released package with
-NeKo `nekomata` 1.10.3). Behaviour the schemas do not describe follows the 2.5.x
+Operational snapshot for `mcp-biomodelling-servers` 2.6.0. Tool names and
+parameters were checked against the live 2.6.0 schemas (released package with
+NeKo `nekomata` 1.11.0). Behaviour the schemas do not describe follows the 2.6.0
 server documentation. Recheck this skill when the server package is upgraded.
 
 NeKo builds and curates molecular signalling networks (OmniPath and similar
@@ -23,7 +23,10 @@ Boolean-model simulation, `export_neko_handoff` hands off to
    only_signed=True, consensus=True)`. Always create a session before
    creating a network; pass `session_id` explicitly with multiple networks.
 2. **Build:** `create_network([...list_of_initial_genes...], database='omnipath')`
-   or `create_network(sif_file=...)` with the path the orchestrator names.
+   or `create_network(sif_file=...)` with the path the orchestrator names. Pass
+   `database` explicitly (2.6.0 leaves it unset by default, which still means
+   OmniPath). `universe_id` replaces `database` only for a Universe the brief
+   authorizes (section "Prepared Universes"); never pass both.
    Seeds missing from the database are dropped without appearing in the
    tool result; check coverage with `analyze_gene_set(genes=[...])` and
    report every requested gene that is absent.
@@ -96,7 +99,8 @@ explicitly authorizes a restore:
 ## Tool categories
 
 - **Sessions:** `create_session`, `list_sessions`, `list_artifact_sessions` (sessions with files on disk, including past server runs), `set_default_session`, `status`, `reset_network`. `delete_session` and `clean_generated_files` exist on the server but are blocked for this specialist: deleting sessions or artifacts needs explicit researcher approval and is not done here
-- **Construction:** `create_network`, `add_nodes` (batch, optional cheap direct-neighbour autoconnect; reports refused and already-present nodes), `remove_gene`, `remove_interaction`
+- **Construction:** `create_network`, `add_nodes` (batch; `autoconnect=True` adds resource-backed direct edges among all current nodes, not only the new ones; reports refused and already-present nodes), `remove_gene`, `remove_interaction`
+- **Prepared resources (2.6.0):** `create_universe`, `inspect_universe` — only as the brief authorizes; see "Prepared Universes"
 - **Authorized curation:** `edit_interactions` (atomic `add` / `set_effect` batches between existing nodes)
 - **Connectivity diagnostics:** `analyze_connectivity` (isolated nodes + component partition), `analyze_gene_set` (requested-gene resolution, internal/boundary edges), `preview_connection_impact` (non-mutating scout)
 - **Connection strategies:** `connect_targeted_nodes`, `bridge_components`, `apply_global_connection` — see the [strategy reference](https://github.com/sysbio-curie/Neko/blob/development/docs_mkdocs/strategies/index.md)
@@ -135,7 +139,7 @@ only if it fails. Costs assume seed/group sizes of a few dozen genes.
 
 | Tool | Strategy | Cardinality | Relative cost | Notes |
 |---|---|---|---|---|
-| `add_nodes` | `autoconnect=True` | new node(s) → existing network | Very low | Direct-neighbour edges only (maxlen=1); no multi-step search |
+| `add_nodes` | `autoconnect=True` | current nodes, including the new ones | Very low | Resource-backed direct edges only (maxlen=1); no multi-step search. Can add edges between nodes that were already present: compare states and report every added edge |
 | `connect_targeted_nodes` | `connect_to_upstream_nodes` | specific node(s) | Low, bounded by `max_len` (upstream depth, default 1) | Cascades upstream from given nodes only |
 | `connect_targeted_nodes` | `connect_subgroup` | one node list | Moderate, ~O(pairs) | Pairwise search within the group only |
 | `bridge_components` | — (`comp_a`, `comp_b`, `mode`) | group A ↔ group B | Moderate-high | Also silently runs `connect_subgroup` on every node outside A/B |
@@ -154,7 +158,10 @@ only if it fails. Costs assume seed/group sizes of a few dozen genes.
   and `bridge_components` declare their own fixed defaults (`max_len` 2, 1,
   and 2; `create_network` also defaults to `one_shortest` /
   `discovered_paths`), so `set_default_params` may not reach them. Pass
-  `max_len` and the policy values on those calls.
+  `max_len` and the policy values on those calls. `create_network` and
+  `set_default_params` accept `max_len` 1-4 only; `apply_global_connection`
+  accepts a larger explicit `max_len`. A longer search is a policy change the
+  brief must name, never a workaround for the cap.
 - **Scout before you shoot:** `preview_connection_impact()` before any
   heavy connection tool — check against the cost guide above.
 - **Output names:** `export_neko_handoff` translates original NeKo names
@@ -162,12 +169,57 @@ only if it fails. Costs assume seed/group sizes of a few dozen genes.
   omitted, MaBoSS must select outputs itself before it can run.
 - **Token frugality:** use `verbosity='summary'` in iterative
   inspection/edit loops.
-- **Files by path only:** pass SIF inputs as `sif_file`; never send file
-  content through `sif_text`, which would make the transcribed text the
-  recorded source. All specialists share this host's filesystem, so handoffs
+- **Files by path only:** pass SIF inputs as `sif_file` and external resource
+  tables as `resource_file`; never send file content through `sif_text` or
+  `resource_text`, which would make the transcribed text the recorded source. All specialists share this host's filesystem, so handoffs
   travel by manifest path: do not call `export_handoff_bundle` (it returns
   every referenced file inline). A missing file or manifest is a blocker to
   report, not a reason to switch to a text or bundle route.
+
+## Prepared Universes (2.6.0)
+
+A Universe is a fixed, reusable snapshot of interaction resources.
+`create_universe(session_id=..., sources=[{"provider": ...}], filters=...,
+merge_effects=...)` prepares one from `omnipath`, `signor`, `psp`,
+`phosphosignor` or `huri`, or from one external TSV/CSV/JSON table
+(`resource_file` as an absolute path, `resource_format`, `column_mapping`). It
+builds or replaces no network, but it downloads provider data.
+`inspect_universe(universe_id=...)` returns dimensions, source/filter flags and
+at most three warnings, never rows. `create_network(universe_id=...)` mines that
+snapshot instead of a `database`, and every later connection tool in the session
+keeps mining it.
+
+- **Authority:** the resource a network is mined from is as consequential as
+  `database`. Create or use a Universe only when the brief names it: the
+  providers with each option (`representation`, `identifiers`, `effect_scope`,
+  `organism`, `normalize_entities`, local paths), the `filters`
+  (`only_signed`, `include_nodes`, `exclude_nodes`), `merge_effects`, and for an
+  external table its absolute path, format and column mapping. Anything the
+  brief leaves open is a `clarification_required`, not a default to pick.
+- **Same session:** a Universe ID belongs to the session that created it; create
+  it in the session that will hold the network. Another Universe created later
+  does not change an existing network.
+- **Signs:** with `merge_effects=false`, duplicate source-target rows are kept
+  and network construction can take the first row's sign; `true` aggregates
+  evidence and keeps opposing signs as bimodal. Report `unsigned_count` and
+  `conflicting_count`. One table uses either an `effect` column or the
+  `is_stimulation`/`is_inhibition`/`form_complex` flags, never both (rejected).
+- **Filters act before path search:** `include_nodes` keeps only interactions
+  whose two endpoints are listed, which removes possible intermediates.
+- **Consensus:** externally prepared tables may carry no consensus flags; the
+  `consensus` value for construction is still the one the brief states.
+- **Phosphosites:** site identifiers (`SHC1_Y427`) are nodes distinct from their
+  parent proteins (`SHC1`). Which seeds, parents and comparison Universes to use
+  is the brief's choice; PSP and PhosphoSIGNOR are compared as separate
+  Universes, each with its own network session (one session per hypothesis),
+  not merged ad hoc.
+- **Report:** `universe_id`, `sha256`, `snapshot_file`, `source_names`, node and
+  interaction counts, `unsigned_count`, `conflicting_count`, `filtered`,
+  `only_signed`, `merge_effects` and every warning. `status` and the history and
+  SIF exports name the Universe and its digest as the network's `database_name`.
+  The snapshot (`<session>/universes/<universe_id>.json`) stays in the server
+  store by design: the run capture copies SIF and history exports only, and a
+  Universe is identified by its sha256 and these dimensions, so never omit them.
 
 ## Data seeds
 
@@ -205,7 +257,7 @@ This branch does not require BNET or Boolean-specific connectivity criteria.
 Only the isolated ODE specialist receives BioMASS; the network specialist retains
 NeKo alone. Existing topology policies and conclusive-export gates still apply.
 
-## Semantics and caveats (backend 2.5.0)
+## Semantics and caveats (backend 2.5.0, NeKo notes for 1.11.0)
 
 State all five consequential policies before construction/repair: path_policy,
 reuse_policy, max_len, only_signed, consensus. max_len limits the paths searched,
@@ -233,8 +285,18 @@ explicit approval and renewed review/export.
 History states carry structured explanations (operation, effective policies,
 inclusion reason, manual evidence). Imported or pruned history reports its gaps;
 do not claim a complete history the server does not report. Resource identity is
-the database name recorded at construction (W2-D007); no database release,
-download time or dataset fingerprint is tracked.
+the database name recorded at construction (W2-D007); for the `database`
+shortcuts no database release, download time or dataset fingerprint is tracked.
+A network built from a Universe records the Universe ID and snapshot sha256
+instead.
+
+NeKo 1.11.0 changes what the resources contain. PSP kinase-to-site edges are
+positive whatever the site's effect on its protein, and PSP can now return
+unsigned site-to-protein effects and kinase links that 1.10.x filtered out
+(`only_signed=True` keeps the signed subnetwork). A network rebuilt from the
+same seeds and policies can therefore differ from one built with 1.10.x, and its
+Boolean rules with it: report differences from an earlier session as findings,
+never reconcile them silently.
 
 Capture approved exports with scripts/capture/record_neko_boolean_handoff.py or
 record_neko_ode_handoff.py. NeKo→MaBoSS handoffs are version 2.1 and NeKo→BioMASS

@@ -22,11 +22,16 @@ A source profile or a passing software fixture alone is not proof of readiness.
    `clean_generated_files`), no NeKo, MaBoSS or PhysiCell tools and no Task/Agent tool,
    and `list_sessions` must answer. The orchestrator itself must show no modelling tools.
 
-**Last verified:** 2026-10-28 with `mcp-biomodelling-servers` 2.5.2 (plugin launch).
-The smoke test passed all eight checks. `ode-modeler` saw 20 BioMASS tools, no other
-modelling or delegation tools, and `list_sessions` answered. Its `import_neko_handoff`
-schema showed the 2.5.2 `handoff_bundle` parameter, confirming the upgraded launch;
-the check must run in a client session started after the launches were configured.
+**Status for the pinned 2.6.0:** step 1 passed on 2026-12-21 (all eight checks, plugin
+launch, BioMASS 0.15.0). Step 2 has not been rerun on 2.6.0 yet: it must run in a client
+session started after the launches were configured, so the check is incomplete and ODE
+work waits for it.
+
+**Last complete verification:** 2026-10-28 with `mcp-biomodelling-servers` 2.5.2 (plugin
+launch). The smoke test passed all eight checks. `ode-modeler` saw 20 BioMASS tools, no
+other modelling or delegation tools, and `list_sessions` answered. Its
+`import_neko_handoff` schema showed the 2.5.2 `handoff_bundle` parameter, confirming the
+upgraded launch.
 
 ## Formulation and inputs
 
@@ -90,7 +95,7 @@ Calibration is a portable job the researcher approves step by step; no specialis
 1. **Measurement table to mapping.** A measurement table (from an approved `ode_measurements` data
    proposal, or a CSV under `runs/orchestrator/`) is mapped onto a captured, accepted model revision
    (`ode_mapping.py draft`, fill, `check`). The bundle is the BioMASS export zip as the server writes it
-   (2.5.x `export_bundle`): `model/` holds the exported revision folder (`integrity.json`,
+   (2.5.x and 2.6.0 `export_bundle`): `model/` holds the exported revision folder (`integrity.json`,
    `model_summary.json`, ...) with the Text2Model package in `model/generated_model/` (the single folder
    under `model/` holding `ode.py` and `name2idx/`; zero or several are refused), plus `simulate_*/`,
    `requirements.txt` and `run_simulation.py`. `draft` derives `inputs.model.revision` from it: the
@@ -384,7 +389,7 @@ python3 tests/integration/ode_calibration_smoke.py
 ```
 
 In a temporary repository copy under `~/.cache` (job cache, uv downloads and configuration are
-pointed there) it generates the model with Text2Model (`biomass==0.14.0`), writes synthetic
+pointed there) it generates the model with Text2Model (`biomass==0.15.0`), writes synthetic
 measurements from a known `kf2` (including a 7.5 min point and one hold-out row), drafts, checks
 and approves the `ode_mapping`, builds the 2-restart bundle, runs it locally (real bootstrap,
 selftest, collect), imports the results with the real reproduce (best score below the nominal
@@ -405,7 +410,7 @@ project capture, typed v2 completion, edit preview, stale-version rejection and
 placeholder rejection. CI runs it through the plugin launch:
 
 ```sh
-uvx --from mcp-biomodelling-servers==2.5.2 python -B tests/integration/biomass_smoke.py
+uvx --from mcp-biomodelling-servers==2.6.0 python -B tests/integration/biomass_smoke.py
 ```
 
 It is a software regression check with the server's example values, not

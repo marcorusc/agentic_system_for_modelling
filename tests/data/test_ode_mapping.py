@@ -47,7 +47,7 @@ def sha(path):
 
 
 def make_zip(path, parameters=PARAMETERS_PY, species=SPECIES_PY, observable=OBSERVABLE_PY,
-             requirements="biomass==0.14.0\n", integrity=True, extra=None, package=PACKAGE):
+             requirements="biomass==0.15.0\n", integrity=True, extra=None, package=PACKAGE):
     """An export zip shaped like BioMASS 2.5.2 export_bundle: model/ = the revision folder (integrity.json
     sealing every other file but __pycache__, model_summary.json, the Text2Model package), requirements.txt
     and run_simulation.py. integrity=True seals the model/ files; a string is written as is; None omits it."""
@@ -56,7 +56,7 @@ def make_zip(path, parameters=PARAMETERS_PY, species=SPECIES_PY, observable=OBSE
              f"{package}name2idx/parameters.py": parameters, f"{package}name2idx/species.py": species,
              f"{package}observable.py": observable,
              f"{package}ode.py": "from .name2idx import C, V\n\n\ndef param_values():\n    return [1, 1, 1, 1]\n",
-             "model/model_summary.json": '{"biomass_version": "0.14.0"}\n', "model/model.txt": "E --> R\n"}
+             "model/model_summary.json": '{"biomass_version": "0.15.0"}\n', "model/model.txt": "E --> R\n"}
     files.update(extra or {})
     if integrity is True:
         integrity = json.dumps({name[len("model/"):]: hashlib.sha256(text if isinstance(text, bytes) else
@@ -157,7 +157,7 @@ class IntrospectTests(OdeFixture):
 
     def test_introspect_refuses_wrong_requirements_and_missing_names(self):
         path = self.root / "bad.zip"
-        make_zip(path, requirements="biomass==0.13.0\n")
+        make_zip(path, requirements="biomass==0.14.0\n")
         with self.assertRaisesRegex(ValueError, "requirements"):
             model_zip.introspect(path)
         make_zip(path, species="X = 1\n")
@@ -182,7 +182,7 @@ class ExportLayoutTests(OdeFixture):
         none = self.root / "none.zip"
         with zipfile.ZipFile(none, "w") as zf:
             zf.writestr("model/model_summary.json", "{}")
-            zf.writestr("requirements.txt", "biomass==0.14.0\n")
+            zf.writestr("requirements.txt", "biomass==0.15.0\n")
         with self.assertRaisesRegex(ValueError, "no Text2Model package"):
             model_zip.introspect(none)
         two = self.root / "two.zip"

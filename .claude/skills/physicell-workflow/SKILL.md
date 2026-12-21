@@ -5,10 +5,12 @@ description: "Operational guide for the PhysiCell MCP server — domain, substra
 
 # PhysiCell Simulation Configuration Workflow
 
-Operational snapshot for `mcp-biomodelling-servers` 2.5.2. Tool names and
-parameters were checked against the live 2.5.2 schemas (released package with
-`physicell-settings` 0.6.3). Behaviour the schemas do not describe follows the
-2.5.0 server documentation. Recheck this skill when the server package is upgraded.
+Operational snapshot for `mcp-biomodelling-servers` 2.6.0. Tool names and
+parameters were checked against the live 2.6.0 schemas, which are identical to
+2.5.2 for PhysiCell (released package with `physicell-settings` 0.6.3; the
+PhysiCell server code is unchanged since 2.5.2). Behaviour the schemas do not
+describe follows the 2.5.0 server documentation. Recheck this skill when the
+server package is upgraded.
 
 PhysiCell configures agent-based tissue simulations: domain, substrates, cell
 types, and signal-behavior rules. It's a complete tool on its own — pure
@@ -71,7 +73,7 @@ after `STAGE_GATE`, names an approved `physicell_design.json` (stage A) or
   for a projection, also the design its `design.path` names and the MaBoSS handoff manifests that design lists.
   Return `blocked` if a MaBoSS handoff manifest the design names is missing or fails `import_maboss_handoff`'s verification.
   Never infer units; take names and values only from the verified files named on the `DATA_INPUT` line.
-- The server (2.5.2) cannot reload a captured rules CSV or other input files into a new session.
+- The server (2.6.0) cannot reload a captured rules CSV or other input files into a new session.
   Never re-add a captured configuration's rules by hand; if the captured configuration has a rules CSV, return blocked.
 - Building the approved design: with a `basis`, load the basis capture's packaged XML with
   `load_xml_configuration()` (`<basis capture>/package/config/PhysiCell_settings.xml`, as an absolute path under

@@ -83,7 +83,7 @@ request and read exported XML back before acceptance; the 2.4.0 benchmark's
 multi-field patch reported success while apoptosis retained its default. Flag
 missing capabilities instead of silently editing scientific XML or inventing a value.
 Operational semantics were checked against the live `mcp-biomodelling-servers`
-2.5.2 schemas; revalidate after server upgrades. Import handoffs by
+2.6.0 schemas (identical to 2.5.2 for PhysiCell); revalidate after server upgrades. Import handoffs by
 `manifest_path`; do not request `handoff_bundle`.
 
 MaBoSS elapsed time = PhysiCell update interval / scaling. Scaling therefore relates

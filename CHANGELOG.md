@@ -1,5 +1,81 @@
 # Changelog
 
+## Unreleased
+
+Tested with `mcp-biomodelling-servers` **2.6.0** (NeKo `nekomata` **1.11.0**, BioMASS
+**0.15.0**, pyMaBoSS 0.8.17, cMaBoSS 1.0.0b34, PhysiCell Settings 0.6.3). A backend
+upgrade: the governance, gate and capture scripts are unchanged, apart from the BioMASS
+version the calibration jobs pin.
+
+**Existing models, before the next dispatch:** rerun setup so the specialist launches
+are regenerated, then restart the client. A managed environment needs a new
+`--env-prefix`. The ODE readiness check must be completed for 2.6.0 before ODE work
+(its live isolation step needs a client session started after the upgrade). A BioMASS
+export or calibration job made with BioMASS 0.14.0 is refused: re-export the model with
+2.6.0 and rebuild the job.
+
+### Changed
+
+- Pinned backend raised to 2.6.0 and `nekomata` to 1.11.0: `setup/dependencies.toml`,
+  the four specialist launches (`uvx --from mcp-biomodelling-servers==2.6.0 …`),
+  install and documentation strings, the release-version tests and the source-install
+  example (`v2.6.0`, `e8a0a5d`; NeKo `v1.11.0`, `07ecc70`).
+- Skill snapshots checked against the live 2.6.0 schemas. MaBoSS, PhysiCell and BioMASS
+  tool schemas are identical to 2.5.2, and the MaBoSS and PhysiCell server code is
+  byte-identical, so the PhysiCell limitations recorded for 2.5.2 (no reload of a
+  captured rules CSV or input files, `mmHg` substrate units) still hold. NeKo gains
+  `create_universe` and `inspect_universe`, a `universe_id` argument on
+  `create_network` (its `database` default is now unset, which still means OmniPath) and
+  a `universe_id` field in `status`; `add_nodes`, `apply_global_connection` and
+  `set_default_params` have reworded descriptions. No tool was removed.
+- **NeKo prepared Universes are governed as a resource choice.** The `neko-workflow`
+  skills, the `network-curator` contract, `AGENTS.md` and
+  `docs/agentic-operations.md` state that a Universe is prepared or used only when the
+  brief names its providers, options, filters and `merge_effects`, or its external table
+  by path; the curator reports the Universe ID, snapshot path and sha256. NeKo writes
+  the ID and digest as the network's database name in `status`, the history export and
+  the SIF provenance comments (checked with a synthetic table on 2.6.0). A Universe
+  snapshot (up to 128 MiB) is deliberately not copied by `recover.py`: it is identified
+  by its sha256 and dimensions (node and interaction counts, unsigned and conflicting
+  counts, sources and filter flags), recorded in the curator's report, the invocation
+  record and the registry row. The skills also
+  record that `add_nodes(autoconnect=True)` can add edges among nodes already present
+  and that `max_len` above 4 is accepted only by `apply_global_connection`.
+- **BioMASS 0.15.0 in calibration jobs.** `setup/biomass-calibration.lock` now locks
+  `biomass==0.15.0` (only BioMASS upgraded, plus its new `jinja2`/`markupsafe`
+  dependencies; numpy, scipy and pandas pins unchanged), and `scripts/ode/model_zip.py`
+  and `scripts/jobs/import_results.py` require it. The differential-evolution defaults
+  and the solver call the runtime mirrors are unchanged in 0.15.0. The BioMASS skill's
+  syntax reference and its provenance hashes are refreshed from the 2.6.0 server.
+
+### Fixed
+
+- `tests/integration/physicell_smoke.py` imported `recorded_reviews` inside the
+  in-process server script instead of the module, so its real-server step stopped with a
+  `NameError`.
+
+### Verification
+
+- `scripts/run_tests.py` passes without a backend and inside
+  `uvx --from mcp-biomodelling-servers==2.6.0 --with nekomata==1.11.0` (backend contract
+  tests included).
+- The plugin launch resolves 2.6.0 with `nekomata` 1.11.0 and starts all four servers
+  (37 NeKo, 26 MaBoSS, 36 PhysiCell and 22 BioMASS tools).
+- `tests/integration/biomass_smoke.py` (8/8), `ode_calibration_smoke.py` (BioMASS 0.15.0)
+  and `physicell_smoke.py` (real MaBoSS and PhysiCell servers) pass on 2.6.0.
+- Not yet rerun on 2.6.0: the live `ode-modeler` isolation step of the ODE readiness
+  check, and `tests/integration/data_smoke.py`.
+
+### Known limitations
+
+- **NeKo 1.11.0 changes PSP content.** PSP kinase-to-site edges are positive whatever the
+  site's effect on its protein, and unsigned site-to-protein effects and kinase links
+  are no longer filtered out. A network rebuilt from the same seeds and policies can
+  differ from a 1.10.x session, and its Boolean rules with it.
+- **BioMASS 0.15.0 changes one generated equation.** A dimerization rule that is the
+  monomer's first reaction now consumes two monomers per dimer (0.14.0 wrote one). A
+  model regenerated from the same text can differ from its 0.14.0 revision.
+
 ## 1.2.1 — 2026-11-18
 
 Tested with `mcp-biomodelling-servers` **2.5.2** (NeKo `nekomata` **1.10.3**); the

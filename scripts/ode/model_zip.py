@@ -1,6 +1,6 @@
 """Read the names a BioMASS Text2Model export exposes, without importing it.
 
-Export layout (BioMASS server 2.5.x `export_bundle`): `model/` holds the files of the exported revision
+Export layout (BioMASS server 2.5.x and 2.6.0 `export_bundle`): `model/` holds the files of the exported revision
 folder (`integrity.json`, which seals every other file of it, `model_summary.json`, `snapshot.json`, ...)
 and the Text2Model package under `model/generated_model/`; saved runs sit under `simulate_<id>/` and
 `graph_<id>/`, plus `requirements.txt` and `run_simulation.py`. The package is the single directory under
@@ -19,7 +19,7 @@ import math
 import zipfile
 from pathlib import Path
 
-REQUIREMENTS = "biomass==0.14.0\n"
+REQUIREMENTS = "biomass==0.15.0\n"
 MODEL = "model/"
 # files of the Text2Model package (relative to it) that the calibration runner needs
 PACKAGE_FILES = ("__init__.py", "ode.py", "observable.py", "name2idx/__init__.py", "name2idx/parameters.py",
@@ -122,7 +122,7 @@ def verify_inventory(zip_path: Path) -> None:
 
 
 def introspect(zip_path: Path) -> dict:
-    """{"parameters", "species", "observables"} of an export zip; ValueError if it is not a BioMASS 0.14.0 export."""
+    """{"parameters", "species", "observables"} of an export zip; ValueError if it is not a BioMASS 0.15.0 export."""
     try:
         with zipfile.ZipFile(zip_path) as zf:
             if _read(zf, "requirements.txt") != REQUIREMENTS:

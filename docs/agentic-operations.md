@@ -378,6 +378,39 @@ live under `runs/orchestrator/<purpose>/`, with CHANGES.md containing original
 path/hash, exact ordered edits, evidence/PMIDs, authorization, output path/hash and
 reproducible command or patch. Biological values are not inferred from signed edges.
 
+### NeKo interaction resources and prepared Universes (backend 2.6.0)
+
+The resource a network is mined from is a researcher decision, like the path and
+consensus policies. A brief names either the `database` shortcut (`omnipath` or
+`signor`) or a prepared Universe. Backend 2.6.0 adds `create_universe`
+(OmniPath, SIGNOR, PSP, PhosphoSIGNOR, HuRI, or one external TSV/CSV/JSON table),
+`inspect_universe` and `create_network(universe_id=...)`. To request a Universe, state
+in the brief every provider with its options, the filters, `merge_effects`, and for
+an external table its path, format and column mapping; the network-curator never
+chooses these and never prepares a Universe on its own initiative. The table is a
+preserved source like any other input (`inputs/`, cited by path and sha256).
+
+The curator reports the Universe ID, its snapshot path and sha256. NeKo writes both
+the ID and the digest as the network's database name in `status`, in the history
+export and in the SIF provenance comments, so the captured exports identify the
+resource. The snapshot file itself is deliberately not captured (it can reach
+128 MiB): it stays in the server store
+(`<artifact root>/NeKo/<session>/universes/<universe id>.json`), and `recover.py`
+copies SIF and history exports only. A Universe is identified by its sha256 and its
+dimensions (node and interaction counts, unsigned and conflicting counts, sources and
+filter flags), which the curator's report and the invocation record's `create_universe`
+result both hold. Record the Universe ID, short sha256 and dimensions in the registry
+row's Artifacts and in the decision that chose the resource. A
+Universe belongs to the session that created it, so a session restored from its SIF
+starts without one. The server accepts a saved snapshot as an external JSON table
+(`resource_format='json'`); whether to re-import it is part of the restore
+authorization, and a restore brief names the resource for any further construction.
+
+NeKo 1.11.0 also changes PSP content (kinase-to-site edges are positive; unsigned
+site-to-protein effects and kinase links are no longer filtered out). A network
+rebuilt with 1.11.0 from the same seeds and policies can differ from a 1.10.x session;
+treat the difference as a finding for the researcher, not as an error to repair.
+
 ## Capture and validation
 
 See [capture commands](../scripts/capture/README.md) for one-command handoff/package

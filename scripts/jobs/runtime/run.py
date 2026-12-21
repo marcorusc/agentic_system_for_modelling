@@ -21,7 +21,7 @@ How a parameter vector is scored (no biomass.optimize, no generated data files):
     overrides from compare.condition_overrides, then its `scales` (multiplying the current value);
   * the model's own Observable is driven with conditions=["__mapped__"] (so none of its named
     condition branches fire), t = the exact model-unit times of spec["times_model"][condition]
-    (sorted floats including 0.0; biomass 0.14.0 solve_ode passes t to solve_ivp as t_span/t_eval,
+    (sorted floats including 0.0; biomass 0.15.0 solve_ode passes t to solve_ivp as t_span/t_eval,
     so float times are used as is; a single-point grid [0.0] is padded with 1.0, which is then
     dropped) and simulations = an empty (n_obs, 1, n_t) array; simulate(x, y0) returning False or
     raising is a solver failure (that condition is then missing, so compare gives PENALTY);
@@ -42,7 +42,7 @@ writes no result.json, so a rerun starts it again from its seed; only real error
 a `failed` result. Restarts run K at a time with K = effective_parallel (workers -1: 1; otherwise
 min(parallel, cores // workers), locally cores = os.cpu_count()).
 
-Calibration follows BioMASS 0.14.0: scipy differential_evolution in gene space [0, 1]^n with the
+Calibration follows BioMASS 0.15.0: scipy differential_evolution in gene space [0, 1]^n with the
 optimizer_options of job.json, gene -> value = 10 ** (log10(lb) + g * (log10(ub) - log10(lb))),
 seed = the restart's seed, and an initial population drawn like biomass InitialPopulation (uniform
 random genes, redrawn until the objective is finite and < 1e12) of popsize * n members (at least 5,

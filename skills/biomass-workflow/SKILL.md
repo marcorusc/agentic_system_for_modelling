@@ -53,9 +53,13 @@ Read [reaction syntax](references/reaction_syntax.md) when authoring Text2Model,
 [examples](references/authoring_examples.md) for the mechanism being drafted, and
 [editing](references/model_editing.md) before revising an existing document.
 For NeKo imports also read [network interpretation](references/network_to_reactions.md).
-[Provenance](references/provenance.json) records the exact BioMASS 0.14/server 2.3
-reference hashes; the same files ship unchanged in server 2.5.2, whose only BioMASS
-schema change is that optional `handoff_bundle` argument on `import_neko_handoff`.
+[Provenance](references/provenance.json) records the exact BioMASS 0.15.0/server
+2.6.0 reference hashes. The BioMASS tool schemas are identical to 2.5.2; only the
+syntax reference changed, to name BioMASS 0.15.x and Text2Model's default `match`
+engine (the server does not use the new `parse` engine). BioMASS 0.15.0 corrects
+the generated equation of a dimerization rule that is the monomer's first
+reaction (it now consumes two monomers per dimer, as the reference states), so a
+model regenerated from the same text can differ from its 0.14.0 revision.
 Revalidate tool semantics after upgrades.
 
 These upstream references describe standalone server capabilities. Their literature

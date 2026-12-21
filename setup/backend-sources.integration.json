@@ -3,15 +3,15 @@
   "packages": [
     {
       "name": "mcp-biomodelling-servers",
-      "version": "2.5.2",
+      "version": "2.6.0",
       "path": "../../mcp-biomodelling-servers",
-      "commit": "d9079ee2eb8965d27939631da98117abe774091b"
+      "commit": "e8a0a5df5332368f66b1b651a984d2bbd75abaaa"
     },
     {
       "name": "nekomata",
-      "version": "1.10.3",
+      "version": "1.11.0",
       "path": "../../Neko",
-      "commit": "9429581400412f3dc7e0c0105d7a8a8ef05a755c"
+      "commit": "07ecc70ac476b77d481885ee9f0ca5c0f4d59cde"
     }
   ]
 }
