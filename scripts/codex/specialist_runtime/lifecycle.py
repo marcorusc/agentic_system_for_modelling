@@ -16,3 +16,7 @@ TRANSITIONS = {
 def validate_transition(previous: str, following: str) -> None:
     if State(following) not in TRANSITIONS[State(previous)]:
         raise ValueError(f"illegal execution transition: {previous} -> {following}")
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/codex/specialist_runtime/lifecycle.py is a library module: running it does nothing and validates nothing.")

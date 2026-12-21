@@ -2,7 +2,8 @@
 
 **Document status:** describes the typed handoffs that carry approved data-analyst
 proposals into NeKo and MaBoSS (Claude Code only, sub-project 2), tested with Claude Code
-2.1.311 and `mcp-biomodelling-servers` 2.5.2. For day-to-day use, see
+2.1.311 and `mcp-biomodelling-servers` 2.5.2; the unit suites were rerun on 2.6.0
+(2026-12-21). For day-to-day use, see
 [data workflow](data-workflow.md); for the data analyst itself, see the
 [data-analyst architecture](data-analyst-architecture.md). Where this document and the
 code disagree, the code is authoritative.
@@ -120,7 +121,8 @@ The step-by-step procedure is in [data workflow](data-workflow.md). In outline:
   refuses a file whose content is a seeds or mapping file (whatever its name; a `seeds` list of
   numbers, such as RNG seeds, is not) unless it is the `DATA_INPUT` artifact.
 - **`scenario_contrast`:** drop is P(control) minus P(perturbed). It passes when
-  test drop minus reference drop is strictly greater than the margin. The statistic is
+  test drop minus reference drop is strictly greater than the margin (with `direction: "rise"`,
+  rise = P(perturbed) minus P(control), compared the same way). The statistic is
   `final` or `tail_mean`; `combine` is `all` or `any`. There is no implicit tolerance on the
   margin; only trajectory values within 1e-4 outside [0,1] (engine floating point) are clamped
   and counted in `metrics.clamped_values`.

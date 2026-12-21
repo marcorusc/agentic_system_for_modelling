@@ -13,7 +13,7 @@ Verification (every failure is a ValueError and nothing is written):
   * every member except results.json is listed in results.json `files` with the same sha256, and every listed
     file is present (an unlisted member or a missing file is refused);
   * results.json `job_sha256` equals the sha256 of the local job.json;
-  * env_report.json: Python 3.12.x and biomass 0.14.0;
+  * env_report.json: Python 3.12.x and biomass 0.15.0;
   * each restart seed equals the job's settings seed for that restart; each ok restart's fitted values are
     inside the mapping bounds; at least one restart is ok;
   * the best restart's score is reproduced (`reproduce`) within settings `reproduce_rtol` (relative).
@@ -59,7 +59,7 @@ from scripts.jobs.runtime.compare import PENALTY  # noqa: E402
 
 POORLY_CONSTRAINED_LOG10_SPAN = 1.0
 PIN_PYTHON = "3.12."
-PIN_BIOMASS = "0.14.0"
+PIN_BIOMASS = "0.15.0"
 MAX_MEMBER_BYTES = 512 * 1024 * 1024
 MAX_TOTAL_BYTES = 2 * 1024 ** 3
 FIGURE = re.compile(r"\Afigures/[A-Za-z0-9._-]+\.png\Z")
@@ -152,7 +152,8 @@ def check_env(members: dict[str, Path]) -> None:
         raise ValueError(f"env_report: Python {version!r} is not the pinned Python 3.12.x")
     packages = report.get("packages") if isinstance(report.get("packages"), dict) else {}
     if packages.get("biomass") != PIN_BIOMASS:
-        raise ValueError(f"env_report: biomass {packages.get('biomass')!r} is not the pinned biomass {PIN_BIOMASS}")
+        raise ValueError(f"env_report: biomass {packages.get('biomass')!r} is not the pinned biomass {PIN_BIOMASS}; "
+                         "a job built before a backend upgrade is rebuilt (scripts/jobs/build.py) from a new export")
 
 
 def check_restarts(results: dict, settings: dict, fit: list[dict]) -> list[dict]:

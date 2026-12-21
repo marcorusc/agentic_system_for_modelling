@@ -3,7 +3,8 @@
 **Document status:** describes how approved data reach PhysiCell settings through an approved
 design (stage A) and an approved projection (stage B), plus a build skill (Claude Code only,
 sub-project 4). Tested with Claude Code 2.1.311, `mcp-biomodelling-servers` 2.5.2 (PhysiCell
-and MaBoSS servers) and PhysiCell 1.14.2. For the step-by-step procedure, see
+and MaBoSS servers) and PhysiCell 1.14.2; the unit suites and the end-to-end smoke test were rerun on
+2.6.0 (2026-12-21), whose PhysiCell and MaBoSS server code is unchanged from 2.5.2. For the step-by-step procedure, see
 [data workflow](data-workflow.md#data-to-physicell); for the typed handoffs and approvals this
 extends, see the [data-to-model handoffs](data-to-model-handoffs-architecture.md) and
 [data-to-ODE calibration](data-to-ode-calibration-architecture.md) architectures. Planned work
@@ -210,11 +211,11 @@ outline:
   decay, ruleset folder `./elsewhere`), and the verified settings copied into the built project.
 - **SKIP conditions:** the build and settings-copy steps skip with `PHYSICELL_SMOKE_SKIP_BUILD=1`,
   without GitHub access or without an OpenMP toolchain. The real-server step skips without `uv`, when
-  `uv run --with mcp-biomodelling-servers==2.5.2` fails, or when its modelling venv cannot be set up.
+  `uv run --with mcp-biomodelling-servers==2.6.0` fails, or when its modelling venv cannot be set up.
 
 ## 8. Known limitations
 
-Server 2.5.2 (each listed in ROADMAP "Later"):
+Server 2.5.2, unchanged in 2.6.0 (each listed in ROADMAP "Later"):
 - **No basis with input files.** It cannot reload rules CSVs, MaBoSS files or initial cells into a
   new session, so a design basis may have none and a projection's capture has no enabled rules. A
   revised projection is re-applied from the stage-A capture.

@@ -134,3 +134,7 @@ class Sources:
         for sid, count in self.cited.items():
             if not count:
                 self.error(f"source {sid} is never cited")
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/data/sources.py is a library module: running it does nothing and validates nothing.")

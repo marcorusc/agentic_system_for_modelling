@@ -6,7 +6,7 @@ mcpServers:
   - neko-agent:
       type: stdio
       command: "uvx"
-      args: ["--from", "mcp-biomodelling-servers==2.5.2", "mcp-neko-server"]
+      args: ["--from", "mcp-biomodelling-servers==2.6.0", "mcp-neko-server"]
 tools:
   - Write
   - Read
@@ -102,6 +102,12 @@ reuse-policy semantics.
 - Select or confirm `path_policy`, `reuse_policy`, `max_len`, `only_signed`, and
   `consensus` explicitly before constructing a network. Do not rely silently on
   tool or session defaults.
+- The interaction resource is part of that contract: pass the `database` the
+  invocation names, or a prepared Universe (`create_universe`, then
+  `create_network(universe_id=...)`) only when the invocation names its providers,
+  options, filters and `merge_effects`, or its external table by path. Never
+  prepare or switch to a Universe on your own initiative; report its ID, sha256
+  and snapshot path whenever one is used.
 - Treat a change to any of these values as a consequential topology choice. Do not
   change them between construction, preview, and repair unless the orchestrator
   explicitly authorizes the deviation.

@@ -244,10 +244,13 @@ def draft(root: Path, purpose: str, data: list[tuple[str, str, str]], network,
         raise ValueError("a mapping needs at least one data proposal or user source")
     net, _ = _network_entry(root, network)
     inputs, unmapped, seen, sessions = [], [], set(), set()
+    # Proposal ids restart at P1 in every data session: an input is (session, proposal), and row
+    # references name the session whenever an id occurs in more than one session.
+    repeated = {pid for _, pid, _ in data if sum(1 for _, p, _ in data if p == pid) > 1}
     for session_id, proposal_id, record_id in data:
-        if proposal_id in seen:
-            raise ValueError(f"proposal {proposal_id} is listed twice (proposal ids must be unique in a mapping)")
-        seen.add(proposal_id)
+        if (session_id, proposal_id) in seen:
+            raise ValueError(f"proposal {proposal_id} of {session_id} is listed twice")
+        seen.add((session_id, proposal_id))
         entry = _approved_proposal(root, session_id, proposal_id, record_id)
         if session_id not in sessions:
             _validate_handoff(root, session_id)
@@ -255,7 +258,8 @@ def draft(root: Path, purpose: str, data: list[tuple[str, str, str]], network,
         inputs.append({"session": session_id, "proposal": proposal_id, "path": entry["path"],
                        "sha256": entry["sha256"], "approval": record_id})
         for row in _table_rows(root, entry["path"], entry["kind"]):
-            unmapped.append({"from": {"proposal": proposal_id, "row": row}, "reason": "TODO"})
+            ref = {"session": session_id} if proposal_id in repeated else {}
+            unmapped.append({"from": {**ref, "proposal": proposal_id, "row": row}, "reason": "TODO"})
     declared = []
     for source_id, rel in sources:
         if any(item["id"] == source_id for item in declared):
@@ -345,11 +349,12 @@ class _Checker:
         self.root = root
         self.errors: list[str] = []
         self.nodes: set[str] | None = None
-        self.proposals: dict[str, dict] = {}  # id -> {"kind", "rows": list | None}
+        # (session, proposal id) -> {"kind", "rows": list | None}; ids restart at P1 per data session
+        self.proposals: dict[tuple[str, str], dict] = {}
         self.contexts: set[str] = set()
         self.perturbations: set[str] = set()
         self.readouts: set[str] = set()
-        self.refs: dict[tuple[str, str], list[str]] = {}
+        self.refs: dict[tuple[str, str, str], list[str]] = {}  # (session, proposal, row) -> labels
         self.sources = user_sources.Sources(root, self.error)
 
     def error(self, message: str) -> None:
@@ -374,14 +379,15 @@ class _Checker:
             if not isinstance(item, dict) or set(item) != {"session", "proposal", "path", "sha256", "approval"}:
                 self.error(f"{label} must have exactly session, proposal, path, sha256, approval")
                 continue
-            pid = item["proposal"]
-            if not isinstance(pid, str) or not pid:
-                self.error(f"{label}: proposal must be a non-empty string")
+            pid, sid = item["proposal"], item["session"]
+            if not isinstance(pid, str) or not pid or not isinstance(sid, str) or not sid:
+                self.error(f"{label}: session and proposal must be non-empty strings")
                 continue
-            if pid in self.proposals:
-                self.error(f"{label}: duplicate proposal id {pid} (proposal ids must be unique in a mapping)")
+            key = (sid, pid)
+            if key in self.proposals:
+                self.error(f"{label}: duplicate proposal {pid} of session {sid}")
                 continue
-            self.proposals[pid] = {"kind": None, "rows": None}
+            self.proposals[key] = {"kind": None, "rows": None}
             try:
                 path = state.artifact(self.root, item["path"])
                 if sha256_file(path) != item["sha256"]:
@@ -410,9 +416,9 @@ class _Checker:
             except (ValueError, OSError, UnicodeDecodeError, csv.Error) as exc:
                 self.error(f"{label}: cannot read proposal table: {exc}")
                 continue
-            self.proposals[pid] = {"kind": entry["kind"], "rows": rows}
+            self.proposals[key] = {"kind": entry["kind"], "rows": rows}
             for row in rows:
-                self.refs.setdefault((pid, row), [])
+                self.refs.setdefault((sid, pid, row), [])
 
     def network(self, network) -> None:
         if not isinstance(network, dict) or set(network) not in (NEKO_NETWORK, STANDALONE_NETWORK):
@@ -461,7 +467,8 @@ class _Checker:
     def source(self, label: str, value, section: str | None):
         """Validate a `from`: one reference or a non-empty list of them.
 
-        A reference is {proposal, row} (recorded for row coverage) or {source, locator}
+        A reference is {proposal, row} or {session, proposal, row} (recorded for row coverage; the
+        session is required when the proposal id comes from more than one data session) or {source, locator}
         (a declared user source; counted as cited).
         """
         if isinstance(value, list) and not value:
@@ -480,16 +487,28 @@ class _Checker:
                 self.proposal_ref(label, ref, section)
 
     def proposal_ref(self, label: str, ref, section: str | None):
-        if not isinstance(ref, dict) or set(ref) != {"proposal", "row"} \
+        if not isinstance(ref, dict) or set(ref) not in ({"proposal", "row"}, {"session", "proposal", "row"}) \
                 or not all(isinstance(v, str) for v in ref.values()):
-            self.error(f"{label}: from must be {{proposal, row}} strings or {{source, locator}}, "
-                       "or a non-empty list of them")
+            self.error(f"{label}: from must be {{proposal, row}} or {{session, proposal, row}} strings or "
+                       "{source, locator}, or a non-empty list of them")
             return
         pid, row = ref["proposal"], ref["row"]
-        info = self.proposals.get(pid)
-        if info is None:
-            self.error(f"{label}: proposal {pid} is not a data input of this mapping")
-            return
+        if "session" in ref:
+            key = (ref["session"], pid)
+            if key not in self.proposals:
+                self.error(f"{label}: proposal {pid} of session {ref['session']} is not a data input of this mapping")
+                return
+        else:
+            keys = [k for k in self.proposals if k[1] == pid]
+            if not keys:
+                self.error(f"{label}: proposal {pid} is not a data input of this mapping")
+                return
+            if len(keys) > 1:
+                self.error(f"{label}: proposal {pid} row {row} is ambiguous ({pid} comes from sessions "
+                           f"{', '.join(k[0] for k in keys)}); add its session")
+                return
+            key = keys[0]
+        info = self.proposals[key]
         if info["rows"] is None:
             return  # the input itself is already reported
         if section is not None and info["kind"] != SECTION_KIND[section]:
@@ -497,7 +516,7 @@ class _Checker:
         if row not in info["rows"]:
             self.error(f"{label}: proposal {pid} has no row {row!r}")
             return
-        self.refs[(pid, row)].append(label)
+        self.refs[(key[0], pid, row)].append(label)
 
     @staticmethod
     def safe_id(value) -> bool:
@@ -676,7 +695,8 @@ class _Checker:
                 self.error(f"unmapped[{n}] must have exactly from and reason")
                 continue
             ref = item["from"]
-            label = f"unmapped[{n}]" + (f" ({ref.get('proposal')} row {ref.get('row')})"
+            label = f"unmapped[{n}]" + (f" ({ref.get('proposal')} row {ref.get('row')}"
+                                        + (f" of session {ref['session']}" if "session" in ref else "") + ")"
                                         if isinstance(ref, dict) and "proposal" in ref else "")
             reason = item["reason"]
             if not isinstance(reason, str) or not reason.strip() or reason.strip().upper() == "TODO":
@@ -684,7 +704,9 @@ class _Checker:
             self.source(label, ref, None)
 
     def coverage(self) -> None:
-        for (pid, row), labels in self.refs.items():
+        for (sid, pid, row), labels in self.refs.items():
+            if sum(1 for k in self.proposals if k[1] == pid) > 1:
+                pid = f"{pid} of session {sid}"
             if not labels:
                 self.error(f"{pid} row {row} is neither mapped nor listed in unmapped")
             elif len(labels) > 1:
@@ -891,7 +913,8 @@ def criteria(root: Path, mapping_rel: str, runs_rel: str, approval_id: str) -> d
         entries.append({"criterion_id": item["criterion_id"], "method": method, "inputs": inputs,
                         "options": item["options"]})
         refs = item["from"] if isinstance(item["from"], list) else [item["from"]]
-        cites = [f"data {ref['proposal']} row {ref['row']}" if "proposal" in ref else
+        cites = [f"data {ref['session'] + ' ' if 'session' in ref else ''}{ref['proposal']} row {ref['row']}"
+                 if "proposal" in ref else
                  f"source {declared[ref['source']]['path']} sha256 {declared[ref['source']]['sha256'][:12]} "
                  f"at {ref['locator']}" for ref in refs]
         declarations.append({"Criterion": item["criterion_id"], "Method": method,
@@ -947,7 +970,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     d = sub.add_parser("draft")
     d.add_argument("--purpose", required=True)
-    d.add_argument("--data", nargs="+", default=[], metavar="SESSION:PROPOSAL:APPROVAL")
+    d.add_argument("--data", nargs="+", action="extend", default=[], metavar="SESSION:PROPOSAL:APPROVAL",
+                   help="approved proposal(s); repeatable, and ids may repeat across sessions")
     d.add_argument("--source", action="append", default=[], metavar="ID:PATH",
                    help="a researcher-provided file under inputs/ (repeatable); its sha256 is computed")
     d.add_argument("--from", dest="from_mapping", metavar="OLD_MAPPING",

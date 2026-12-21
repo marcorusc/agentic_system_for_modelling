@@ -3,7 +3,7 @@
 Exact keys (missing or extra keys are refused):
   restarts           int >= 1, the number of independent BioMASS-style `x_id` runs
   seeds              list of `restarts` unique ints in [0, 2**32), one per restart (restart N uses seeds[N-1])
-  optimizer_options  exactly the BioMASS 0.14.0 differential-evolution defaults, written out:
+  optimizer_options  exactly the BioMASS 0.15.0 differential-evolution defaults, written out:
                      strategy "best1bin", maxiter 50, popsize 3, tol 1e-4, mutation 0.1,
                      recombination 0.5, polish false (values may be changed, keys may not)
   workers            int >= 1 or -1: scipy `workers` inside one restart (BioMASS default 1); -1 = every core,
@@ -121,3 +121,7 @@ def canonical(data: dict) -> bytes:
 def digest(data: dict) -> str:
     """sha256 of the canonical JSON of the settings (whitespace and key order do not matter)."""
     return hashlib.sha256(canonical(data)).hexdigest()
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/jobs/settings.py is a library module: running it does nothing and validates nothing.")

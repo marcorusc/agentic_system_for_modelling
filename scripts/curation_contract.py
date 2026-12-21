@@ -101,3 +101,7 @@ def check_parent_scope(parent_nodes, parent_outputs, nodes, outputs, readouts) -
         raise ValueError("parent and current stage network nodes disagree")
     if set(parent_outputs) != set(outputs) - readouts:
         raise ValueError("parent and current stage output selections disagree")
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/curation_contract.py is a library module: running it does nothing and validates nothing.")

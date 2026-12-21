@@ -21,3 +21,7 @@ def operational_event(event: dict, active_tools: dict[str, str]) -> dict | None:
         return None
     result["active_tools"] = list(active_tools.values())
     return sanitize_json_value(result)
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/codex/specialist_runtime/events.py is a library module: running it does nothing and validates nothing.")

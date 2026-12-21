@@ -145,6 +145,32 @@ class RecoverTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "refusing overwrite"):
             self.run_recover(specialist="scientific-reviewer")
 
+    def test_reviewer_recorded_by_the_stop_hook_is_recovered_after_the_hook_event_is_appended(self):
+        # Claude Code appends the SubagentStop hook's own result to the agent transcript after the hook
+        # (the recorder) has run. That trailing event is not part of the run: recover re-verifies the capture.
+        path = self.place(session=None)
+        first = self.run_recover(specialist="scientific-reviewer")
+        stored = {p.name: p.read_bytes() for p in (self.root / first["capture_path"]).iterdir()}
+        hook = {"type": "attachment", "timestamp": "2026-10-05T00:00:11Z", "attachment": {
+            "type": "hook_success", "hookName": "SubagentStop", "hookEvent": "SubagentStop",
+            "stdout": json.dumps({"status": "review"}), "stderr": "", "exitCode": 0}}
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(hook) + "\n")
+        again = self.run_recover(specialist="scientific-reviewer")
+        self.assertEqual(again["review"], first["review"])
+        self.assertEqual({p.name: p.read_bytes() for p in (self.root / first["capture_path"]).iterdir()}, stored)
+        # any other trailing event, or a hook event that is not last, is still a changed transcript
+        other = {"type": "attachment", "attachment": {"type": "hook_success", "hookEvent": "PostToolUse"}}
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(other) + "\n")
+        with self.assertRaisesRegex(ValueError, "refusing overwrite"):
+            self.run_recover(specialist="scientific-reviewer")
+        path.write_text("".join(json.dumps(e) + "\n" for e in [*events(None), hook,
+                                {"type": "assistant", "message": {"content": [{"type": "text", "text": "more"}]}}]),
+                        encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "refusing overwrite"):
+            self.run_recover(specialist="scientific-reviewer")
+
     def test_reviewer_cli_prints_the_reference_for_the_review_record(self):
         self.place(session=None)
         env = {**os.environ, "CLAUDE_PROJECT_DIR": str(self.root)}

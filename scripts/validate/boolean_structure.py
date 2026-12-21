@@ -188,3 +188,7 @@ def analyze(path: Path, options: dict):
     if type(expected) is not int or expected < 1:
         raise ValueError('expected_count must be a positive integer')
     return len(terminal) == expected, {'reachable_states': len(seen), 'terminal_sccs': summaries, 'semantics': 'general asynchronous single-node updates'}
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/validate/boolean_structure.py is a library module: running it does nothing and validates nothing. Use scripts/validate/evaluate.py.")

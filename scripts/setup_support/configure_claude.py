@@ -23,6 +23,10 @@ def render(root: Path, prefix: Path | None, *, with_biomass: bool = False,
     for role, server in roles.items():
         path = root/".claude/agents"/f"{role}.md"
         text = path.read_text(encoding="utf-8")
+        if re.search(r"^(<{7}|>{7}) ", text, re.MULTILINE):
+            raise SetupError(f"{path.name} has unresolved merge-conflict markers (an update met the launch lines "
+                             f"setup wrote); restore it with 'git checkout HEAD -- .claude/agents/{path.name}' "
+                             "and rerun setup")
         parts = text.split("---\n", 2)
         if len(parts) != 3 or parts[0]:
             raise SetupError(f"Unsupported agent frontmatter: {path.name}")
@@ -57,3 +61,7 @@ def render(root: Path, prefix: Path | None, *, with_biomass: bool = False,
     command = f'{interpreter} "$CLAUDE_PROJECT_DIR/.claude/scripts/literature_file_guard.py" || exit 2'
     outputs[hook] = re.sub(pattern, lambda m: m[1] + json.dumps(command), text, flags=re.MULTILINE)
     return outputs
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/setup_support/configure_claude.py is a library module: running it does nothing and validates nothing.")

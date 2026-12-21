@@ -158,3 +158,7 @@ def write_ode_report(project: Path, session_id: str, claim_id: str, draft: Path,
     if recorded_digest != digest:
         raise ReportValidationError("ODE report read-back hash mismatch")
     return {"path": relative, "sha256": digest, "bytes": len(content.encode("utf-8")), **parsed}
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/codex/ode_evidence.py is a library module: running it does nothing and validates nothing. Use scripts/evidence_contract.py.")

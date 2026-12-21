@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""Download a pinned PhysiCell release and compile its `template` or `template_BM` project.
+"""Download a pinned PhysiCell release and compile its `template`, `template_BM` or `physiboss-tutorial` project.
 
-  build.py --template template|template_BM [--version 1.14.2] [--dest DIR] [--verification FILE] [--jobs N]
+  build.py --template template|template_BM|physiboss-tutorial [--version 1.14.2] [--dest DIR] [--verification FILE] [--jobs N]
 
 Steps, in order (the toolchain and the verification are checked before anything is downloaded):
-  toolchain  make, curl (or git), python3 (template_BM only) and a compiler that builds a tiny OpenMP
+  toolchain  make, curl (or git), python3 (template_BM and physiboss-tutorial) and a compiler that builds a tiny OpenMP
              program: $PHYSICELL_CPP, then g++, then g++-NN. Apple clang alone is refused with the Homebrew fix.
   download   https://github.com/MathCancer/PhysiCell/archive/refs/tags/<version>.tar.gz extracted with Python
              tarfile to <dest>/PhysiCell-<version>-<template>/ (default dest ~/PhysiCell). A member pre-scan refuses
              absolute or `..` names, links leaving the folder and special files; then filter="data". An existing
              folder is refused, nothing is overwritten. The archive sha256 is recorded (trust on first use); with
              the git fallback (no curl), the clone's `git rev-parse HEAD` commit is recorded instead.
-  template   `make <template>` in the extracted folder (template_BM fetches MaBoSS: needs internet).
+  template   `make <template>` in the extracted folder (template_BM and physiboss-tutorial fetch MaBoSS: need
+             internet). physiboss-tutorial is the release's PhysiBoSS tutorial project
+             (sample_projects_intracellular/boolean/tutorial: its main.cpp, custom_modules with treatment_function,
+             Makefile and config folders). The sha256 of main.cpp, Makefile and every custom_modules/ file after this
+             step is recorded as `sources`, so the custom code compiled into the project is on record.
   settings   optional, --verification runs/orchestrator/<p>/physicell_verification.*.json: it must be a
              physicell_verification, schema_version 1, passed true, and its `after` capture must re-bind byte for
              byte (settings_xml.capture). The verification is then recomputed (verify_export.compute on the file's
@@ -19,7 +23,7 @@ Steps, in order (the toolchain and the verification are checked before anything 
              entries, unexpected_changes, before, after and projection must equal the file's. The packaged PhysiCell_settings.xml and every package/config
              dependency are copied into the project's config/; a file that would be replaced is first renamed
              <name>.template-backup (an existing backup is refused). Settings carrying an intracellular
-             type="maboss" model are refused with --template template (they need template_BM).
+             type="maboss" model are refused with --template template (they need template_BM or physiboss-tutorial).
   compile    `make -j N` (default os.cpu_count()); `project` must exist and its sha256 is recorded.
 
 Report: runs/orchestrator/physicell-build/<UTC>-<template>/report.{json,md}. On a failed step the report is still
@@ -52,7 +56,8 @@ from scripts.physicell import settings_xml as sx  # noqa: E402
 from scripts.physicell import verify_export as ve  # noqa: E402
 
 DEFAULT_VERSION = "1.14.2"
-TEMPLATES = ("template", "template_BM")
+TEMPLATES = ("template", "template_BM", "physiboss-tutorial")
+PHYSIBOSS_TEMPLATES = ("template_BM", "physiboss-tutorial")  # link MaBoSS (fetched by setup_libmaboss.py: python3)
 URL = "https://github.com/MathCancer/PhysiCell/archive/refs/tags/{version}.tar.gz"
 RUN_COMMAND = "./project config/PhysiCell_settings.xml"
 VERSION_RE = re.compile(r"[0-9A-Za-z][0-9A-Za-z._-]*\Z")
@@ -138,8 +143,8 @@ def toolchain(env: dict, template: str = "template") -> dict:
     if curl is None and git is None:
         raise ValueError("neither curl nor git found on PATH: install curl")
     python3 = _which("python3", env)
-    if template == "template_BM" and python3 is None:
-        raise ValueError("python3 not found on PATH: template_BM needs it to fetch MaBoSS")
+    if template in PHYSIBOSS_TEMPLATES and python3 is None:
+        raise ValueError(f"python3 not found on PATH: {template} needs it to fetch MaBoSS")
     compiler, version = _compiler(env)
     return {"compiler": compiler, "compiler_version": version, "openmp": True, "make": found["make"],
             "fetch": "curl" if curl else "git", "python3": python3}
@@ -268,6 +273,16 @@ def copy_settings(root: Path, project: Path, verification_rel: str, verification
 
 # ---------------------------------------------------------------- download and build
 
+def project_sources(project: Path) -> list[dict]:
+    """[{path, sha256}] of main.cpp, Makefile and the custom_modules/ files the template step left in `project`."""
+    paths = [project / "main.cpp", project / "Makefile"]
+    custom = project / "custom_modules"
+    if custom.is_dir() and not custom.is_symlink():
+        paths += sorted(p for p in custom.iterdir() if p.is_file() and not p.is_symlink())
+    return [{"path": p.relative_to(project).as_posix(), "sha256": sha256_file(p)}
+            for p in paths if p.is_file() and not p.is_symlink()]
+
+
 def _scan_members(archive: tarfile.TarFile, stage: Path) -> None:
     """ValueError for any member that could write outside `stage` or is not a plain file, directory or link."""
     base = stage.resolve()
@@ -371,6 +386,9 @@ def _markdown(report: dict) -> str:
     if report.get("failed_step"):
         lines += ["", f"## Failed step: {report['failed_step']}", "", report.get("error", ""), "", "```",
                   report.get("failure_tail", ""), "```"]
+    if report.get("sources"):
+        lines += ["", "## Project sources after `make " + report["template"] + "`", ""]
+        lines += [f"- {s['path']} sha256 {s['sha256']}" for s in report["sources"]]
     settings = report.get("settings")
     if settings:
         lines += ["", "## Settings copy", "", f"- verification: {settings['verification']} (sha256 {settings['verification_sha256']})"]
@@ -417,7 +435,7 @@ def build(root: Path, template: str, version: str = DEFAULT_VERSION, dest: str |
     verified = _verification(root, verification) if verification else None
     if verified and template == "template" and _physiboss(verified.tree):
         raise ValueError('the verified settings carry intracellular type="maboss" (PhysiBoSS), which the plain '
-                         "template project cannot run: build them with --template template_BM")
+                         "template project cannot run: build them with --template template_BM or physiboss-tutorial")
     dest = Path(dest).expanduser().resolve()
     final = dest / f"PhysiCell-{version}-{template}"
     if final.exists() or final.is_symlink():
@@ -425,11 +443,12 @@ def build(root: Path, template: str, version: str = DEFAULT_VERSION, dest: str |
     report = {"kind": "physicell_build", "schema_version": 1, "status": "ok", "template": template,
               "version": version, "url": URL.format(version=version), "started_at": utc_now(),
               "toolchain": tool, "jobs": jobs, "project_dir": str(final), "archive_sha256": None, "git_commit": None,
-              "project_sha256": None, "steps": [], "run_command": RUN_COMMAND, "settings": None}
+              "project_sha256": None, "steps": [], "run_command": RUN_COMMAND, "settings": None, "sources": []}
     make_env = dict(env, PHYSICELL_CPP=tool["compiler"])
     try:
         project, report["archive_sha256"], report["git_commit"] = download(tool, env, version, template, dest)
         _make("make " + template, ["make", template], project, make_env, report["steps"])
+        report["sources"] = project_sources(project)
         if verified:
             try:
                 files = copy_settings(root, project, verified.rel, verified.data)

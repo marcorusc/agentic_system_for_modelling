@@ -165,6 +165,26 @@ def record_review(project, target, metadata, events, prompts, calls, report):
     return {'status': 'review', 'session_id': None, 'invocation_path': relative,
             'report': {'path': f'{relative}/report.md', 'sha256': metadata['report_sha256']}}
 
+def _stop_hook_event(line):
+    """True for Claude Code's own transcript event reporting a SubagentStop hook's result."""
+    try: event = json.loads(line)
+    except ValueError: return False
+    attachment = event.get('attachment') if isinstance(event, dict) else None
+    return (isinstance(attachment, dict) and event.get('type') == 'attachment'
+            and attachment.get('hookEvent') == 'SubagentStop')
+
+def _without_stop_hook_tail(raw):
+    """The transcript bytes the SubagentStop hook saw: without the trailing events for that hook itself.
+
+    Claude Code appends the result of each SubagentStop hook (this recorder among them) to the agent
+    transcript after the hook has run. A later recording of the same run (scripts/capture/recover.py) would
+    otherwise read a transcript that differs from the recorded one and be refused as changed. Only whole
+    trailing lines of that one event kind are dropped; such an event anywhere else, and any other added
+    event, still makes the transcript differ."""
+    lines = raw.splitlines(keepends=True)
+    while lines and _stop_hook_event(lines[-1]): lines.pop()
+    return b''.join(lines)
+
 def record(project, payload):
     if not isinstance(payload, dict): raise ValueError('hook payload must be an object')
     project = project.resolve(strict=True)
@@ -175,10 +195,11 @@ def record(project, payload):
     invocation = validate_session_id(payload['agent_id'])
     transcript = Path(payload['agent_transcript_path'])
     reject_symlinks(transcript)
-    raw = transcript.read_bytes()
+    source = transcript.read_bytes()
+    raw = _without_stop_hook_tail(source)
     events = [sanitize_json_value(json.loads(line)) for line in raw.splitlines() if line.strip()]
     sessions = set() if review else session_ids(transcript, specialist, project)
-    if transcript.read_bytes() != raw:
+    if transcript.read_bytes() != source:
         raise ValueError('transcript changed while recording; preserve source and retry explicitly')
     if len(sessions) > 1:
         raise ValueError('invocation must identify exactly one scientific session; record manually with reviewed attribution')

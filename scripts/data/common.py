@@ -111,3 +111,7 @@ def bound_json(path: Path, sha256: str, what: str, since: str) -> tuple[bytes, d
     """(bytes, JSON object) of `path`: bound_bytes, then json_object of those very bytes."""
     raw = bound_bytes(path, sha256, what, since)
     return raw, json_object(raw, what)
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/data/common.py is a library module: running it does nothing and validates nothing.")

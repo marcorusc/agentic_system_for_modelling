@@ -288,7 +288,9 @@ The curator reads `hgnc_symbol` from the file and never alters it.
 **Sources in a mapping.** `inputs` of `mapping.json` is `{data, sources, network}`. `data` and
 `sources` are lists, and at least one is non-empty. A source is `{id, path, sha256}`: a regular
 file under `inputs/` (no symlinks; cite a file in a folder, or an archive), hash equal to the
-file. `from` is one ref or a non-empty list of refs: `{proposal, row}` as before, or
+file. `from` is one ref or a non-empty list of refs: `{proposal, row}` as before (or
+`{session, proposal, row}`, required when the same proposal id comes from two data sessions, since
+ids restart at `P1` in every session), or
 `{source, locator}` with a declared source id and free-text locator (for example `Fig. 3B`,
 `Table S2, KRAS G12D row`). Every declared source must be cited. Locators and paths may not
 contain `|` or any control or line-break character (declarations are written to table cells).
@@ -319,7 +321,7 @@ researcher (`scripts/data/mapping.py`):
 
 | Command | Purpose |
 |---|---|
-| `draft --purpose P [--data SESSION:PROPOSAL:APPROVAL ...] [--source ID:PATH ...] (--network NEKO_SESSION:BNET \| --standalone-network DECISION_ID:BNET)` | Skeleton with inputs, hashes and approvals filled in; one `unmapped` entry per proposal row with reason `TODO`. At least one `--data` or `--source`. |
+| `draft --purpose P [--data SESSION:PROPOSAL:APPROVAL ...] [--source ID:PATH ...] (--network NEKO_SESSION:BNET \| --standalone-network DECISION_ID:BNET)` | Skeleton with inputs, hashes and approvals filled in; one `unmapped` entry per proposal row with reason `TODO`. At least one `--data` or `--source`; `--data` is repeatable and takes proposals from several data sessions (refs then name the session when an id repeats). |
 | `draft --from OLD_MAPPING --purpose P2 (--network ... \| --standalone-network ...)` | Redraft onto a new network (see Re-export). |
 | `check MAPPING [--stage-gate JSON]` | Exit 1 with one problem per line: bad paths or hashes, unapproved proposals, missing BNET nodes, rows neither mapped nor `unmapped` with a real reason, invalid criteria. |
 | `criteria MAPPING --runs RUNS --approval RECORD_ID [--out FILE] [--merge-into VALIDATION_CRITERIA.yaml]` | Criteria entries from `runs.json` (scenario to saved trajectory CSV); refuses a mapping without a `data_mapping` approval of exactly its current bytes, and a scenario with no run. `--out` is written before the merge. The approval id appears in each declaration's "Required evidence" next to the mapping sha256. |
@@ -440,7 +442,7 @@ multicellular-configurator from a `DATA_INPUT` line (line 2, after `STAGE_GATE`)
 | capture | `recover.py`, `record_physicell_config.py` | the stage-B capture |
 | verify | `python3 scripts/physicell/verify_export.py runs/orchestrator/P/physicell_projection.json CAPTURE` | `runs/orchestrator/P/physicell_verification.<session>.<capture>.json`; exit 0 passed, 1 failed, 2 refused |
 | review B | validate-stage on the verified stage-B capture | before build or closure |
-| build (optional) | `physicell-build` skill: `python3 scripts/physicell/build.py --template template\|template_BM [--version 1.14.2] [--dest DIR] [--verification runs/orchestrator/P/physicell_verification.<session>.<capture>.json] [--jobs N]` | report `runs/orchestrator/physicell-build/<UTC>-<template>/report.{json,md}`; the run command is printed, never executed |
+| build (optional) | `physicell-build` skill: `python3 scripts/physicell/build.py --template template\|template_BM\|physiboss-tutorial [--version 1.14.2] [--dest DIR] [--verification runs/orchestrator/P/physicell_verification.<session>.<capture>.json] [--jobs N]` | report `runs/orchestrator/physicell-build/<UTC>-<template>/report.{json,md}`; the run command is printed, never executed |
 
 **Session anchor and dispatch lineage.** The design's `session` is a lineage anchor, never a live session: the
 basis capture's session when the design has a basis, otherwise the purpose `P`. Every configurator run is a new
@@ -455,7 +457,7 @@ the configurator never relies on a tool default or a typical value: the domain (
 `decay_rate`, `initial_condition` and `dirichlet` `{enabled, value}`, and each cell definition's `cycle_model` (a key
 of the `cycle_models` list `[{key, name}]` copied from the discovery run's `get_available_cycle_models`). Units must be
 the ones the exported XML writes: `micron` and `min` for the domain and `max_time`, `micron^2/min` and `1/min` for
-diffusion and decay, and `mmHg` for an added substrate's initial and Dirichlet values (server 2.5.2 writes `mmHg` there
+diffusion and decay, and `mmHg` for an added substrate's initial and Dirichlet values (server 2.6.0 writes `mmHg` there
 whatever the label, so an added substrate must be in `mmHg`); a basis substrate keeps its captured values and units,
 `from: "basis"`, and every basis cell definition and substrate is declared. `capture_dictionary.py` (and again the
 projection check) compares the stage-A capture with the design and names every mismatch: the cell definitions and
@@ -503,9 +505,9 @@ changes are allowed (setting values, the added links, the rules CSV rows and its
 difference fails. A failed or retried attempt keeps its own file. `build.py --verification` never trusts the file:
 it recomputes the verification (`verify_export.compute`) on the file's own projection and after capture and
 refuses unless it passes with the same entries, unexpected changes, bindings and projection. Settings with an
-intracellular MaBoSS model need `--template template_BM` (`template` is refused).
+intracellular MaBoSS model need `--template template_BM` or `physiboss-tutorial` (`template` is refused).
 
-**Limitations.** Server 2.5.2 cannot reload a captured configuration's input files into a new session, so a
+**Limitations.** Server 2.6.0 cannot reload a captured configuration's input files into a new session, so a
 design basis may have no input files (rules CSV, MaBoSS models, initial cells) and a projection's capture no
 enabled rules; a revised projection is re-applied from the stage-A capture. A design takes its MaBoSS models from
 one MaBoSS session (the `STAGE_GATE` upstream).
@@ -518,7 +520,7 @@ approval id.
 
 **Smoke test.** `python3 tests/integration/physicell_smoke.py` runs the chain in a temporary repo copy under
 `~/.cache`: fixture design, dictionary, projection and approvals, the real dispatch hook, `verify_export.py`, and,
-when `uv` can run `mcp-biomodelling-servers==2.5.2`, the real MaBoSS and PhysiCell servers in-process (stage A,
+when `uv` can run `mcp-biomodelling-servers==2.6.0`, the real MaBoSS and PhysiCell servers in-process (stage A,
 stage B by replay, verification, tampered captures failing). It also downloads and compiles PhysiCell
 (`build.py --template template`) and copies the verified settings into it; that part prints `SKIP` without
 network or an OpenMP compiler, or with `PHYSICELL_SMOKE_SKIP_BUILD=1`.

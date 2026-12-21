@@ -79,3 +79,7 @@ def verify_session(root: Path, session_id: str, expected_digest: str | None) -> 
     intact = expected_digest is None or digest_of(stored) == expected_digest
     changed = diff(stored, take(root, session_id))
     return {"passed": intact and not changed, "changed": changed, "identity_intact": intact}
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/data/snapshot.py is a library module: running it does nothing and validates nothing.")

@@ -125,3 +125,7 @@ def validate_simulations(ode: dict, project: Path, files: dict[str, Path], prefi
                 raise ValueError(f'invalid trajectory CSV: {name}') from error
         if trajectories[0] != trajectories[1]:
             raise ValueError('species and observable trajectories must share condition time grids')
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/codex/ode_simulation_artifacts.py is a library module: running it does nothing and validates nothing.")

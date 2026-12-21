@@ -327,7 +327,7 @@ python3 scripts/physicell/capture_dictionary.py runs/multicellular-configurator/
 python3 scripts/physicell/physicell_projection.py draft --purpose P --capture runs/multicellular-configurator/S/configs/C --design runs/orchestrator/P/physicell_design.json --design-approval RECORD_ID [--dictionary FILE] [--source ...] [--data ...]
 python3 scripts/physicell/physicell_projection.py check runs/orchestrator/P/physicell_projection.json
 python3 scripts/physicell/verify_export.py runs/orchestrator/P/physicell_projection.json runs/multicellular-configurator/S2/configs/C2   # exit 0 passed, 1 failed, 2 refused
-python3 scripts/physicell/build.py --template template|template_BM [--version 1.14.2] [--dest DIR] [--verification runs/orchestrator/P/physicell_verification.S2.C2.json] [--jobs N]
+python3 scripts/physicell/build.py --template template|template_BM|physiboss-tutorial [--version 1.14.2] [--dest DIR] [--verification runs/orchestrator/P/physicell_verification.S2.C2.json] [--jobs N]
 ```
 
 `physicell_design` and `physicell_projection` are governance stages of `state.py record`
@@ -360,6 +360,14 @@ access limits and separate existence/direction/sign/directness judgments. Metada
 or abstract access is not full-text review. No PMID is evidence merely because it
 appears in a report.
 
+Revalidate existing reports with
+`python3 scripts/evidence_contract.py <report.md> [<report.md> ...]`. It is read-only and
+applies the checks made when a report is written (path identity, Markdown contract and
+footer for edge reports; the ODE claim contract for `evidence/reports/<session>/ode/`).
+It prints `VALID` or `INVALID` with the reason per report and exits 0 only when every
+named report passes, 1 otherwise (a missing file is invalid), and 2 when no report is
+named, because nothing was validated.
+
 Candidate edges use `evidence/reports/<session>/candidates/A__B.md`; reviewed topology
 edges use the session root. Re-review requires explicit `.r2.md`, `.r3.md`, etc.,
 with an existing preceding revision. Codex's writer uses exclusive creation; the
@@ -377,6 +385,39 @@ fitted-for-dynamics and readout as defined in CLAUDE.md. Orchestrator-authored i
 live under `runs/orchestrator/<purpose>/`, with CHANGES.md containing original
 path/hash, exact ordered edits, evidence/PMIDs, authorization, output path/hash and
 reproducible command or patch. Biological values are not inferred from signed edges.
+
+### NeKo interaction resources and prepared Universes (backend 2.6.0)
+
+The resource a network is mined from is a researcher decision, like the path and
+consensus policies. A brief names either the `database` shortcut (`omnipath` or
+`signor`) or a prepared Universe. Backend 2.6.0 adds `create_universe`
+(OmniPath, SIGNOR, PSP, PhosphoSIGNOR, HuRI, or one external TSV/CSV/JSON table),
+`inspect_universe` and `create_network(universe_id=...)`. To request a Universe, state
+in the brief every provider with its options, the filters, `merge_effects`, and for
+an external table its path, format and column mapping; the network-curator never
+chooses these and never prepares a Universe on its own initiative. The table is a
+preserved source like any other input (`inputs/`, cited by path and sha256).
+
+The curator reports the Universe ID, its snapshot path and sha256. NeKo writes both
+the ID and the digest as the network's database name in `status`, in the history
+export and in the SIF provenance comments, so the captured exports identify the
+resource. The snapshot file itself is deliberately not captured (it can reach
+128 MiB): it stays in the server store
+(`<artifact root>/NeKo/<session>/universes/<universe id>.json`), and `recover.py`
+copies SIF and history exports only. A Universe is identified by its sha256 and its
+dimensions (node and interaction counts, unsigned and conflicting counts, sources and
+filter flags), which the curator's report and the invocation record's `create_universe`
+result both hold. Record the Universe ID, short sha256 and dimensions in the registry
+row's Artifacts and in the decision that chose the resource. A
+Universe belongs to the session that created it, so a session restored from its SIF
+starts without one. The server accepts a saved snapshot as an external JSON table
+(`resource_format='json'`); whether to re-import it is part of the restore
+authorization, and a restore brief names the resource for any further construction.
+
+NeKo 1.11.0 also changes PSP content (kinase-to-site edges are positive; unsigned
+site-to-protein effects and kinase links are no longer filtered out). A network
+rebuilt with 1.11.0 from the same seeds and policies can differ from a 1.10.x session;
+treat the difference as a finding for the researcher, not as an error to repair.
 
 ## Capture and validation
 

@@ -264,3 +264,7 @@ def verify_environment(prefix: Path, manifest: dict, *, graphviz_path: str | Non
         if not file.is_file() or not os.access(file, os.X_OK):
             errors.append(f"Missing executable: {file}")
     return {"passed": not errors, "errors": errors, "versions": versions}
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/setup_support/environment.py is a library module: running it does nothing and validates nothing.")

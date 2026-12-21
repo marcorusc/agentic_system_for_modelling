@@ -528,3 +528,7 @@ def build_wsl_command(
     for tool in validate_approved_tools(specialist, approved_tools):
         command.extend(["--approve-tool", tool])
     return command
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/codex/launcher_config.py is a library module: running it does nothing and validates nothing.")

@@ -70,3 +70,7 @@ class SpecialistExecutionResult:
     artifact_dir: Path | None = None
     event_stream: Path | None = None
     finished_at: str | None = None
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/codex/specialist_runtime/models.py is a library module: running it does nothing and validates nothing.")

@@ -20,8 +20,8 @@ CAPTURE = "cap-1"
 MABOSS = "maboss-session"
 STAGE_A = "mc-stage-a"  # the new session the configurator built the design in (never the design's anchor)
 REL = "runs/orchestrator/p1/physicell_design.json"
-RULES_REFUSAL = "the PhysiCell server (2.5.2) cannot reload a captured rules CSV"
-INPUT_FILES_REFUSAL = ("the PhysiCell server (2.5.2) cannot reload a captured configuration's input files (rules, "
+RULES_REFUSAL = "the PhysiCell server (2.6.0) cannot reload a captured rules CSV"
+INPUT_FILES_REFUSAL = ("the PhysiCell server (2.6.0) cannot reload a captured configuration's input files (rules, "
                        "MaBoSS, initial cells) into a new session; use a basis without input files")
 
 
@@ -582,7 +582,7 @@ class ServerArgumentTests(Base):
         data = self.new_configuration()
         data["substrates"][1] = substrate("drug", units="dimensionless", initial=0.0)
         errors = self.errors(data)
-        self.assertTrue(any("units 'dimensionless': server 2.5.2 writes initial_condition" in e for e in errors), errors)
+        self.assertTrue(any("units 'dimensionless': server 2.6.0 writes initial_condition" in e for e in errors), errors)
 
     def test_substrate_value_domains(self):
         data = self.new_configuration()

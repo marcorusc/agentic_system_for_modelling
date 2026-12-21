@@ -1035,7 +1035,7 @@ class RuntimeFileTests(unittest.TestCase):
 
     def test_lock_pins_biomass(self):
         text = (REPO / "setup" / "biomass-calibration.lock").read_text(encoding="utf-8")
-        self.assertIn("biomass==0.14.0", text)
+        self.assertIn("biomass==0.15.0", text)
         self.assertIn("--hash=sha256:", text)
         for line in text.splitlines():
             if line and not line.startswith((" ", "#")):

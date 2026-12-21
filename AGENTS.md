@@ -380,6 +380,10 @@ inlined rationale, evidence summary, supporting PMIDs/citations and the exact
 `configure_simulation_inputs` (typed user parameters with units, existing CSV with
 explicit enablement) and `export_configuration_bundle` (packaging, not a run or
 approval). Never let a specialist invent PMIDs, readout rules, rates or units.
+Backend 2.6.0 adds NeKo `create_universe` (a prepared resource snapshot, mined with
+`create_network(universe_id=...)` instead of a `database`): a write needing the same
+authorization, with providers, options, filters, `merge_effects` or the external
+table path named by the researcher; report its ID, sha256 and snapshot path.
 Approval binds to the exact NeKo state or MaBoSS `model_revision` reviewed; any
 later edit supersedes it (an edge-only topology edit may carry the review over with a
 `stage_delta`; see `validate-stage`). MaBoSS ordinary and mutant runs are durable run IDs;

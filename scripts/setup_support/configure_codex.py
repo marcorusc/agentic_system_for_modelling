@@ -339,3 +339,7 @@ def ensure_plugin(root: Path, executable: str, *, check: bool = False) -> None:
         )
         if problem is not None:
             raise SetupError(f"Codex modelling plugin verification failed: {problem}")
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/setup_support/configure_codex.py is a library module: running it does nothing and validates nothing.")

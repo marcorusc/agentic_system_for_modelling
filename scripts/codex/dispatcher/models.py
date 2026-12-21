@@ -38,3 +38,7 @@ class EventQuery(TaskQuery):
 
 class ListQuery(StrictInput):
     limit: int = Field(default=50, ge=1, le=200)
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/codex/dispatcher/models.py is a library module: running it does nothing and validates nothing.")

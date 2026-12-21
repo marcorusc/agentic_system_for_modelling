@@ -5,10 +5,11 @@ description: "Operational guide for the MaBoSS MCP server — sessions, loading 
 
 # MaBoSS Simulation Workflow
 
-Operational snapshot for `mcp-biomodelling-servers` 2.5.2. Tool names and
-parameters were checked against the live 2.5.2 schemas. Behaviour the schemas do
-not describe follows the 2.5.x server documentation. Recheck this skill when the
-server package is upgraded.
+Operational snapshot for `mcp-biomodelling-servers` 2.6.0. Tool names and
+parameters were checked against the live 2.6.0 schemas, which are identical to
+2.5.2 for MaBoSS (released package with pyMaBoSS `maboss` 0.8.17 and `cmaboss`
+1.0.0b34). Behaviour the schemas do not describe follows the 2.5.x server
+documentation. Recheck this skill when the server package is upgraded.
 
 MaBoSS runs stochastic simulations of Boolean models. It's a complete tool
 on its own — any BNET file can be loaded and simulated without ever

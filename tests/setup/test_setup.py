@@ -149,6 +149,16 @@ class SetupTests(unittest.TestCase):
             path.write_text(text)
         self.assertEqual(configure_claude.render(self.root, self.prefix), outputs)
 
+    def test_claude_refuses_an_agent_file_left_with_merge_conflict_markers(self):
+        path = self.root/'.claude/agents/network-curator.md'
+        original = path.read_text()
+        launch = next(line for line in original.splitlines(keepends=True) if line.startswith('      command: '))
+        path.write_text(original.replace(launch, '<<<<<<< Updated upstream\n' + launch + '=======\n'
+                                         '      command: "/old/uvx"\n>>>>>>> Stashed changes\n'))
+        with self.assertRaisesRegex(SetupError, r"network-curator\.md has unresolved merge-conflict markers.*"
+                                                r"git checkout HEAD -- \.claude/agents/network-curator\.md"):
+            configure_claude.render(self.root, self.prefix)
+
     def test_literature_hook_is_portable_and_setup_replaces_only_its_interpreter(self):
         path = self.root/'.claude/agents/literature-reviewer.md'
         original = path.read_text()

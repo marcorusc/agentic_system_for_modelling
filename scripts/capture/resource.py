@@ -24,3 +24,7 @@ def record_resource(stage: Path, metadata_file: Path | None):
     (stage / 'resource.original.json').write_bytes(original)
     (stage / 'resource.json').write_text(json.dumps(result, indent=2) + '\n')
     return result
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/capture/resource.py is a library module: running it does nothing and validates nothing.")

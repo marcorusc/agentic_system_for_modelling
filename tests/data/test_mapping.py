@@ -821,5 +821,128 @@ class RedraftTests(MappingFixture):
         self.assertIn("exists", err)
 
 
+class TwoSessionTests(MappingFixture):
+    """Proposal ids restart at P1 in every data session; a mapping may take P1 from two sessions."""
+
+    def setUp(self):
+        super().setUp()
+        self.sid2, self.base2 = self.second_session()
+
+    def second_session(self, aid="d4e5f6"):
+        sid, digest = session.new_session(self.root, "y", self.sid)
+        directory = session_dir(self.root, sid)
+        (directory / "proposals" / "P1_validation_targets.csv").write_text(TARGETS, encoding="utf-8")
+        (directory / "proposals" / "index.json").write_text(json.dumps([
+            {"id": "P1", "kind": "validation_targets", "target_layer": "maboss",
+             "path": "proposals/P1_validation_targets.csv"}]), encoding="utf-8")
+        manifest.build(self.root, sid, [])
+        (directory / "handoff_notes.json").write_text("{}", encoding="utf-8")
+        handoff.build(self.root, sid, "needs_approval", "handoff_notes.json")
+        base = f"runs/data-analyst/{sid}"
+        rel = f"{base}/handoff.json"
+        report = f"# Report\n\nHandoff: {rel} sha256={sha256_file(self.root / rel)}"
+        events = transcript_events(sid, digest) + [
+            {"type": "assistant", "message": {"role": "assistant", "content": [
+                {"type": "tool_use", "id": "t9", "name": "SubagentHandback", "input": {"message": report}}]}}]
+        transcript = self.troot / receive.project_slug(self.root) / "uuid-1" / "subagents" / f"agent-{aid}.jsonl"
+        transcript.write_text("".join(json.dumps(e) + "\n" for e in events), encoding="utf-8")
+        record(self.root, {"agent_type": "data-analyst", "agent_id": aid, "agent_transcript_path": str(transcript)})
+        state.update(self.root, "record", {
+            "id": "dec-data-9", "kind": "stage_approval", "stage": "data", "session_id": sid, "outputs": ["P1"],
+            "artifact": {"path": rel, "sha256": sha(self.root / rel)},
+            "approved_by": "researcher", "authorization": "researcher: ok"})
+        return sid, base
+
+    def draft_two(self, purpose="two"):
+        data = [(self.sid, "P1", "dec-data-1"), (self.sid2, "P1", "dec-data-9")]
+        return mapping.draft(self.root, purpose, data, (NEKO, BNET)).relative_to(self.root).as_posix()
+
+    def complete_two(self):
+        rel = self.draft_two()
+        data = self.load(rel)
+        data["contexts"] = {"LUAD_EGFR": [{"node": "EGFR", "state": 1}], "LUAD_wt": []}
+        data["perturbations"] = [{"id": "S1", "from": {"session": self.sid, "proposal": "P1", "row": "S1"},
+                                  "model": [{"node": "EGFR", "state": 0}]}]
+        data["readouts"] = [{"phenotype": "viability", "nodes": ["Proliferation"]}]
+        data["criteria"] = [{"criterion_id": "V1", "from": {"session": self.sid2, "proposal": "P1", "row": "V1"},
+                             "method": "scenario_contrast",
+                             "test": {"context": "LUAD_EGFR", "perturbation": "S1"},
+                             "reference": {"context": "LUAD_wt", "perturbation": "S1"},
+                             "options": {"readouts": ["Proliferation"], "margin": 0.05, "combine": "all",
+                                         "statistic": "final"}}]
+        data["unmapped"] = [{"from": {"session": self.sid, "proposal": "P1", "row": "S2"}, "reason": "MEK not a node"},
+                            {"from": {"session": self.sid2, "proposal": "P1", "row": "V2"}, "reason": "needs S2"}]
+        self.save(rel, data)
+        return rel, data
+
+    def test_draft_qualifies_refs_when_ids_repeat(self):
+        rel = self.draft_two()
+        data = self.load(rel)
+        self.assertEqual([(d["session"], d["proposal"]) for d in data["inputs"]["data"]],
+                         [(self.sid, "P1"), (self.sid2, "P1")])
+        self.assertEqual([u["from"] for u in data["unmapped"]],
+                         [{"session": s, "proposal": "P1", "row": r}
+                          for s, r in ((self.sid, "S1"), (self.sid, "S2"), (self.sid2, "V1"), (self.sid2, "V2"))])
+        errors = mapping.check(self.root, rel)
+        self.assertEqual(len(errors), 4, errors)
+        self.assertError(errors, "TODO")
+
+    def test_draft_still_refuses_the_same_proposal_twice(self):
+        with self.assertRaisesRegex(ValueError, "listed twice"):
+            mapping.draft(self.root, "dup", [(self.sid, "P1", "dec-data-1"), (self.sid, "P1", "dec-data-1")],
+                          (NEKO, BNET))
+
+    def test_complete_two_session_mapping_passes(self):
+        rel, _ = self.complete_two()
+        self.assertEqual(mapping.check(self.root, rel), [])
+
+    def test_unqualified_ref_to_a_repeated_id_is_ambiguous(self):
+        rel, data = self.complete_two()
+        errors = self.errors_after(rel, data, lambda d: d["perturbations"][0].update(
+            {"from": {"proposal": "P1", "row": "S1"}}))
+        self.assertError(errors, "ambiguous", "S1")
+
+    def test_ref_to_wrong_session_or_kind_rejected(self):
+        rel, data = self.complete_two()
+        errors = self.errors_after(rel, data, lambda d: d["perturbations"][0]["from"].update({"session": self.sid2}))
+        self.assertError(errors, "perturbations map perturbations rows")
+        errors = self.errors_after(rel, data, lambda d: d["perturbations"][0]["from"].update({"session": "data-x"}))
+        self.assertError(errors, "not a data input")
+
+    def test_row_coverage_is_per_session(self):
+        rel, data = self.complete_two()
+        errors = self.errors_after(rel, data, lambda d: d["unmapped"].pop())
+        self.assertError(errors, "V2", self.sid2)
+
+    def test_duplicate_input_entry_rejected(self):
+        rel, data = self.complete_two()
+        errors = self.errors_after(rel, data, lambda d: d["inputs"]["data"].append(d["inputs"]["data"][0]))
+        self.assertError(errors, "duplicate proposal")
+
+    def test_criteria_cite_the_session(self):
+        rel, _ = self.complete_two()
+        runs = []
+        for n, key in enumerate([("LUAD_EGFR", None), ("LUAD_EGFR", "S1"), ("LUAD_wt", None), ("LUAD_wt", "S1")]):
+            traj = f"runs/boolean-dynamics-modeler/mb-1/exports/inv1/two{n}.csv"
+            (self.root / traj).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / traj).write_text("Time,Proliferation\n0,0.5\n1,0.5\n", encoding="utf-8")
+            runs.append({"context": key[0], "perturbation": key[1], "trajectory": traj})
+        self.save("runs/orchestrator/two/runs.json", {"runs": runs})
+        state.update(self.root, "record", {
+            "id": "dec-map-2", "kind": "stage_approval", "stage": "data_mapping", "session_id": NEKO,
+            "outputs": ["S1", "V1"], "artifact": {"path": rel, "sha256": sha(self.root / rel)},
+            "approved_by": "researcher", "authorization": "researcher: mapping ok"})
+        result = mapping.criteria(self.root, rel, "runs/orchestrator/two/runs.json", "dec-map-2")
+        evidence = result["declarations"][0]["Required evidence"]
+        self.assertIn(f"data {self.sid2} P1 row V1", evidence)
+
+    def test_cli_repeated_data_flags_accumulate(self):
+        code, out, err = run_cli("draft", "--purpose", "cli2", "--data", f"{self.sid}:P1:dec-data-1",
+                                 "--data", f"{self.sid2}:P1:dec-data-9", "--network", f"{NEKO}:{BNET}")
+        self.assertEqual(code, 0, err)
+        data = self.load("runs/orchestrator/cli2/mapping.json")
+        self.assertEqual([d["session"] for d in data["inputs"]["data"]], [self.sid, self.sid2])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -153,3 +153,7 @@ class TaskManager:
         if any(thread.is_alive() for thread, _ in workers):
             raise RuntimeError("dispatcher still owns active workers; lease retained")
         self.lease.close()
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/codex/dispatcher/manager.py is a library module: running it does nothing and validates nothing.")

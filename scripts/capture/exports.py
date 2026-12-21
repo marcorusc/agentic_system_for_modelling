@@ -312,3 +312,7 @@ def _verify_existing(target: Path, relative_target: str, rows: list) -> dict:
         elif row.get('rejected'):
             rejected.append(row)
     return {'path': relative_target, 'copied': previous, 'missing': missing, 'rejected': rejected}
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/capture/exports.py is a library module: running it does nothing and validates nothing.")

@@ -36,8 +36,8 @@ important-paths summary, bounded literature queue, effective policies, history
 state, dimensions, warnings, and exact artifacts.
 
 The operational tool semantics were checked against the live
-`mcp-biomodelling-servers` 2.5.2 schemas and must be revalidated after server
-upgrades. Bimodal edges block BNET export; resolving them (`set_effect` under
+`mcp-biomodelling-servers` 2.6.0 schemas (NeKo `nekomata` 1.11.0) and must be
+revalidated after server upgrades. Bimodal edges block BNET export; resolving them (`set_effect` under
 manual-literature authorization, or `remove_bimodal_interactions`, which deletes
 them with their references and can disconnect the network) is a topology
 decision. Inputs and handoffs travel by path: do not request `sif_text` or
@@ -45,6 +45,31 @@ decision. Inputs and handoffs travel by path: do not request `sif_text` or
 all-pairs or open-ended connection strategies require size inspection and a
 non-mutating preview; prefer a targeted strategy when it answers the scientific
 question.
+
+## Prepared Universes (2.6.0)
+
+`create_universe` prepares a fixed resource snapshot from `omnipath`, `signor`,
+`psp`, `phosphosignor` or `huri`, or from one external TSV/CSV/JSON table;
+`inspect_universe` returns its dimensions only; `create_network(universe_id=...)`
+mines it instead of a `database` (never both), and later connection tools keep
+mining it. The resource is as consequential as `database`: request a Universe only
+when the researcher chose it, and state in the task the providers with every
+option (`representation`, `identifiers`, `effect_scope`, `organism`,
+`normalize_entities`, local paths), the filters (`only_signed`, `include_nodes`,
+`exclude_nodes`), `merge_effects`, and for an external table its path
+(`resource_file`, never `resource_text`), format and column mapping.
+`create_universe` is a write: list it in `approved_tools` for that invocation.
+A Universe belongs to the session that created it. Require the report to give
+`universe_id`, `sha256`, `snapshot_file`, counts (`unsigned_count`,
+`conflicting_count`), flags and warnings; status, history and SIF exports name the
+Universe and its digest as the network's `database_name`. The snapshot stays in
+the server store by design: a Universe is identified by its sha256 and those
+dimensions, not by a captured copy. With
+`merge_effects=false` construction can take the first duplicate row's sign;
+`true` keeps opposing signs as bimodal. `add_nodes(autoconnect=True)` adds direct
+edges among all current nodes, not only the new ones. `create_network` and
+`set_default_params` cap `max_len` at 4; a longer `apply_global_connection` search
+is a policy the researcher must name.
 
 ## Authorized interaction edits
 
@@ -79,7 +104,7 @@ This branch does not require BNET or Boolean-specific connectivity criteria.
 Only the isolated ODE specialist receives BioMASS; the network specialist retains
 NeKo alone. Existing topology policies and conclusive-export gates still apply.
 
-## Semantics and caveats (backend 2.5.0)
+## Semantics and caveats (backend 2.5.0, NeKo notes for 1.11.0)
 
 State all five consequential policies before construction/repair: path_policy,
 reuse_policy, max_len, only_signed, consensus. max_len limits the paths searched,
@@ -102,8 +127,13 @@ approval and renewed review/export.
 History states carry structured explanations; `list_network_history` pages with
 `offset`/`limit`, and `export_network(format='history')` writes retained snapshots
 for review without approving anything. Imported or pruned history reports its gaps.
-Resource identity is the database name recorded at construction; no release,
-download time or dataset fingerprint is tracked.
+Resource identity is the database name recorded at construction; for the
+`database` shortcuts no release, download time or dataset fingerprint is tracked,
+while a Universe records its ID and snapshot sha256. NeKo 1.11.0 makes PSP
+kinase-to-site edges positive whatever the site's effect on its protein and can
+return unsigned site-to-protein effects and kinase links that 1.10.x filtered
+out, so a network rebuilt from the same seeds and policies can differ from a
+1.10.x session, and its Boolean rules with it: treat differences as findings.
 
 Capture approved exports with scripts/capture/record_neko_boolean_handoff.py or
 record_neko_ode_handoff.py. NeKo→MaBoSS handoffs are version 2.1 and NeKo→BioMASS
