@@ -7,11 +7,24 @@ be JSON-quoted. Required fields are verdict, interaction_type, confidence,
 supporting_pmids, excluded_pmids, edge ([source, effect, target]), neko_session_id.
 The footer is authoritative for citation selection; prose is cross-checked.
 Existing reports are immutable; explicit revisions use .r2.md, .r3.md, etc.
+
+Run directly, this module revalidates existing reports (read-only) with the checks
+applied when a report is written:
+
+    python3 scripts/evidence_contract.py [--root PROJECT] REPORT.md [REPORT.md ...]
+
+Paths are absolute, or relative to the project root or the working directory. Edge reports are checked for
+path identity, Markdown contract and footer; ODE claim reports
+(evidence/reports/<session>/ode/<claim>.md) with the ODE claim contract. Exit 0 only
+when every named report is valid, 1 when any is not (including a missing file), 2
+when no report is named: nothing was validated.
 """
 from __future__ import annotations
 
 import json
+import os
 import re
+import sys
 from pathlib import Path
 
 SAFE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}\Z")
@@ -116,3 +129,93 @@ def report_identity(project: Path, candidate: Path) -> tuple[str, str, str, bool
     if candidate.resolve(strict=False) != candidate:
         raise ValueError("edge report path must be canonical")
     return parts[2], source, target, is_candidate, int(revision or 1)
+
+
+def revalidate(project: Path, candidate: Path) -> str:
+    """Apply the write-time checks to one existing report; return a one-line description of it."""
+    try:
+        parts = candidate.relative_to(project).parts
+    except ValueError:
+        raise ValueError(f"report is outside the project {project}") from None
+    ode = len(parts) >= 4 and parts[:2] == ("evidence", "reports") and parts[3] == "ode"
+    if ode:
+        from scripts.codex.ode_evidence import destination, validate_ode_report
+        if len(parts) != 5 or candidate.suffix != ".md" or destination(project, parts[2], candidate.stem) != candidate:
+            raise ValueError("ODE report path must be canonical")
+    else:
+        session, source, target, is_candidate, revision = report_identity(project, candidate)
+    if not candidate.is_file():
+        raise ValueError("report does not exist")
+    content = candidate.read_text(encoding="utf-8")
+    if ode:
+        claim = validate_ode_report(content, candidate.stem)
+        return f"{parts[2]}: ODE claim {claim['claim_id']}, {claim['kind']}, {claim['verdict']}, {len(claim['sources'])} sources"
+    from scripts.codex.write_literature_report import validate_report
+    parsed = validate_report(content, source, target, session)
+    kind = ("candidate, " if is_candidate else "") + (f"revision {revision}, " if revision > 1 else "")
+    return (f"{session}: {source} -> {target}, {kind}{parsed.verdict}, {parsed.interaction_type}, "
+            f"{parsed.confidence}, {len(parsed.pmids)} supporting PMIDs")
+
+
+def locate(project: Path, name: str) -> Path:
+    """The named report as a path below the resolved project root, whenever it lies in the project.
+
+    A relative name is taken from the project root, or from the working directory when it exists only there.
+    A project reached through a symlinked directory (macOS /tmp and /var, a linked checkout) is re-anchored at
+    the resolved root. Nothing below the root is resolved, so a symlinked report is still refused.
+    """
+    path = Path(name)
+    if not path.is_absolute():
+        rooted, local = project / path, Path.cwd() / path
+        path = local if os.path.lexists(local) and not os.path.lexists(rooted) else rooted
+    try:
+        path.relative_to(project)
+        return path
+    except ValueError:
+        pass
+    for ancestor in path.parents:
+        try:
+            if ancestor.resolve(strict=True) == project:
+                return project / path.relative_to(ancestor)
+        except OSError:
+            continue
+    return path
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+    parser = argparse.ArgumentParser(
+        description="Revalidate existing literature reports (read-only). Exit 0 only when every report is valid.")
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1],
+                        help="project root holding evidence/reports (default: this repository)")
+    parser.add_argument("reports", nargs="*", metavar="REPORT.md",
+                        help="report paths: absolute, or relative to --root or the working directory")
+    arguments = parser.parse_args(argv)
+    if not arguments.reports:
+        print("evidence_contract.py: no report path given; validated nothing.\n"
+              "usage: python3 scripts/evidence_contract.py [--root PROJECT] REPORT.md [REPORT.md ...]", file=sys.stderr)
+        return 2
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts.codex validators
+    try:
+        project = arguments.root.resolve(strict=True)
+    except OSError as error:
+        print(f"evidence_contract.py: project root: {error}; validated nothing.", file=sys.stderr)
+        return 2
+    valid = 0
+    for name in arguments.reports:
+        candidate = locate(project, name)
+        try:
+            shown = candidate.relative_to(project).as_posix()
+        except ValueError:
+            shown = str(candidate)
+        try:
+            print(f"VALID {shown} ({revalidate(project, candidate)})")
+            valid += 1
+        except (ValueError, OSError) as error:
+            print(f"INVALID {shown}: {error}")
+    print(f"{valid} of {len(arguments.reports)} reports valid")
+    return 0 if valid == len(arguments.reports) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

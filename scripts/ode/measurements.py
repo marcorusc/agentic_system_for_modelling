@@ -114,3 +114,7 @@ def check(rows, source_ids: set[str]) -> list[str]:
         if problem:
             errors.append(f"{label}: locator: {problem}")
     return errors
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/ode/measurements.py is a library module: running it does nothing and validates nothing.")

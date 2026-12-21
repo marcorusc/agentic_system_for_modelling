@@ -99,3 +99,7 @@ def replicate_seeds(sample_count: int, replicates: int, first_seed: int) -> list
     if replicates > 10000 or first_seed + sample_count * replicates > 2**31:
         raise ValueError('seed plan exceeds bounded signed 32-bit range')
     return [first_seed + sample_count * i for i in range(replicates)]
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/validate/validate_cycles.py is a library module: running it does nothing and validates nothing. Use scripts/validate/evaluate.py.")

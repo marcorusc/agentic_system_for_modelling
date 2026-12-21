@@ -97,3 +97,7 @@ def verified_inventory(project: Path, invocation: Path, session: str) -> tuple[l
     references = [{'path': path.relative_to(project).as_posix(), 'sha256': hashes[name]} for name, path in files.items()]
     return normalized, {'invocation_id': invocation.name, 'records': references,
                         'normalization': 'session_id restored only from same-invocation server catalogue'}
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/codex/ode_capture_inventory.py is a library module: running it does nothing and validates nothing.")

@@ -132,3 +132,7 @@ def verify_receipt(prefix: Path, entries: list[dict]) -> dict:
         return {"passed": True, "sources": entries, "errors": []}
     except (OSError, ValueError, KeyError, TypeError) as error:
         return {"passed": False, "errors": [str(error)]}
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/setup_support/backend_sources.py is a library module: running it does nothing and validates nothing.")

@@ -514,3 +514,7 @@ def stream_jsonl_process(
         last_event=last_event,
         cancelled=cancelled,
     )
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/codex/launcher_process.py is a library module: running it does nothing and validates nothing.")

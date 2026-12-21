@@ -30,3 +30,7 @@ def usage_summary(directory: Path, provenance: dict):
             'tool_calls': len(tool_ids) if has_stream else None,
             'wall_time_seconds': elapsed, 'cost_usd': None,
             'source': 'Codex sanitized events.jsonl turn.completed usage and unique tool item IDs; measured process elapsed time'}
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/capture/codex_usage.py is a library module: running it does nothing and validates nothing.")

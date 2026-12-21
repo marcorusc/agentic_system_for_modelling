@@ -360,6 +360,14 @@ access limits and separate existence/direction/sign/directness judgments. Metada
 or abstract access is not full-text review. No PMID is evidence merely because it
 appears in a report.
 
+Revalidate existing reports with
+`python3 scripts/evidence_contract.py <report.md> [<report.md> ...]`. It is read-only and
+applies the checks made when a report is written (path identity, Markdown contract and
+footer for edge reports; the ODE claim contract for `evidence/reports/<session>/ode/`).
+It prints `VALID` or `INVALID` with the reason per report and exits 0 only when every
+named report passes, 1 otherwise (a missing file is invalid), and 2 when no report is
+named, because nothing was validated.
+
 Candidate edges use `evidence/reports/<session>/candidates/A__B.md`; reviewed topology
 edges use the session root. Re-review requires explicit `.r2.md`, `.r3.md`, etc.,
 with an existing preceding revision. Codex's writer uses exclusive creation; the

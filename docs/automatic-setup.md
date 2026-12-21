@@ -201,6 +201,28 @@ The adapter accepts the repository's existing inline YAML structure and rejects
 unsupported layouts instead of guessing. These Claude edits are machine-specific;
 review them before committing or sharing a checkout.
 
+### Updating a configured checkout
+
+A framework update that changes the backend pins edits the same launch lines setup
+rewrote, so git refuses the update while those files are modified ("Your local changes
+to the following files would be overwritten"). Restore them, update, then run setup
+again with the same options:
+
+```text
+git checkout -- .claude/agents
+<merge or pull the updated framework>
+python scripts/setup.py --client claude --environment-mode plugin --with-biomass
+```
+
+Do not stash the launch lines and re-apply them after the update. That conflicts, setup
+refuses a file with conflict markers, and resolving in favour of the old file keeps an
+outdated agent definition, because setup regenerates only the transport block. The same
+holds on a `model/*` branch: restore the agent files before merging the updated
+framework into it. A managed environment also needs a new `--env-prefix` (see above);
+plugin mode needs nothing else. Restart the client afterwards so the specialists start
+with the new launch, and rerun the ODE readiness check
+([ODE workflow](ode-workflow.md)) before ODE work.
+
 Each changed file is backed up under `.setup/backups`, then replaced atomically.
 Identical files are not rewritten. This is atomic per file, not a transaction over
 all files; if a later step fails, backups and completed changes remain available

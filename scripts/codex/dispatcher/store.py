@@ -176,3 +176,7 @@ class TaskStore:
                                 break
             return {"task_id": task_id, "execution_state": record["execution_state"],
                     "events": events, "next_sequence": events[-1]["sequence"] if events else after_sequence}
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/codex/dispatcher/store.py is a library module: running it does nothing and validates nothing.")

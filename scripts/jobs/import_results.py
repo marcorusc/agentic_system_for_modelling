@@ -152,7 +152,8 @@ def check_env(members: dict[str, Path]) -> None:
         raise ValueError(f"env_report: Python {version!r} is not the pinned Python 3.12.x")
     packages = report.get("packages") if isinstance(report.get("packages"), dict) else {}
     if packages.get("biomass") != PIN_BIOMASS:
-        raise ValueError(f"env_report: biomass {packages.get('biomass')!r} is not the pinned biomass {PIN_BIOMASS}")
+        raise ValueError(f"env_report: biomass {packages.get('biomass')!r} is not the pinned biomass {PIN_BIOMASS}; "
+                         "a job built before a backend upgrade is rebuilt (scripts/jobs/build.py) from a new export")
 
 
 def check_restarts(results: dict, settings: dict, fit: list[dict]) -> list[dict]:

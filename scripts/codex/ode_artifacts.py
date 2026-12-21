@@ -327,3 +327,7 @@ def validate_completion(handoff: dict, project: Path, files: dict[str, Path]) ->
         if bundle not in files or not bundle.endswith('.zip'):
             raise ValueError('preserved ODE requires a listed bundle')
         validate_bundle(files[bundle], directory, inventory)
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/codex/ode_artifacts.py is a library module: running it does nothing and validates nothing.")

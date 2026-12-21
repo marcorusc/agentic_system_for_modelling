@@ -76,3 +76,7 @@ def staged_capture(project: Path, target: Path) -> Iterator[Path]:
         stage = Path(temporary)
         yield stage
         publish_capture(stage, target)
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/capture/artifact_capture.py is a library module: running it does nothing and validates nothing.")

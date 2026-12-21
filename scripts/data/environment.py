@@ -146,3 +146,7 @@ def ensure(root: Path, uv: str, *, check: bool, with_cellprofiler: bool) -> dict
         return result
     result["passed"] = not result["errors"]
     return result
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/data/environment.py is a library module: running it does nothing and validates nothing.")

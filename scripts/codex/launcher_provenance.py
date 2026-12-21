@@ -164,3 +164,7 @@ def record_invocation(
         except (OSError, ValueError) as error:
             raise InvocationRecordingError(str(error), target) from error
     return target
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/codex/launcher_provenance.py is a library module: running it does nothing and validates nothing.")

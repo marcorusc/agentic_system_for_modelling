@@ -361,3 +361,7 @@ def require_physicell_projection_approval(root: Path, record_id: str, rel: str, 
     return _require_physicell_approval(
         root, record_id, rel, sha256, "physicell_projection", _physicell_projection_facts,
         ("the projection's capture is of PhysiCell session", "the entry ids of the projection"))
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/data/approvals.py is a library module: running it does nothing and validates nothing.")

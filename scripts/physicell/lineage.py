@@ -122,3 +122,7 @@ def dispatched_with(root: Path, session: str, key: str, rel: str, sha256: str, i
                  f"the design, approval, record_session_id): {'; '.join(unverified)}")
     raise ValueError(f"lineage: no invocation record {where} has as its line 2 the DATA_INPUT line naming {key} "
                      f"{rel} with sha256 {sha256}{hint}")
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/physicell/lineage.py is a library module: running it does nothing and validates nothing.")

@@ -146,3 +146,7 @@ def conda_platform(executable: str) -> str:
     if not isinstance(value, str) or not value:
         raise SetupError("Conda did not report a package platform")
     return value
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/setup_support/detect.py is a library module: running it does nothing and validates nothing.")

@@ -158,7 +158,7 @@ class IntrospectTests(OdeFixture):
     def test_introspect_refuses_wrong_requirements_and_missing_names(self):
         path = self.root / "bad.zip"
         make_zip(path, requirements="biomass==0.14.0\n")
-        with self.assertRaisesRegex(ValueError, "requirements"):
+        with self.assertRaisesRegex(ValueError, "found .biomass==0.14.0.*export the model again"):
             model_zip.introspect(path)
         make_zip(path, species="X = 1\n")
         with self.assertRaisesRegex(ValueError, "NAMES"):

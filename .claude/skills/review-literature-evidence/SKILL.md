@@ -108,6 +108,14 @@ lists must be disjoint and exactly match the Supporting and Excluded sections.
 Use only supporting_pmids to justify a decision. Valid enums and a complete example
 are in docs/agentic-operations.md and scripts/evidence_contract.py.
 
+To revalidate reports that already exist, the orchestrator runs
+`python3 scripts/evidence_contract.py <report.md> [<report.md> ...]` (read-only; paths
+absolute or relative to the project root). It applies the write-time checks, prints
+`VALID` or `INVALID` with the reason for each report, and exits 0 only when every named
+report passes. Without a report path it validates nothing and exits 2; never read that,
+or an import of the module, as a passed validation. An invalid report is not corrected
+in place: it needs an explicit `.rN.md` revision.
+
 Canonical reports are write-once. Proposed edges use
 `evidence/reports/<session>/candidates/<source>__<target>.md`; each manual edge needs
 its own dedicated report before topology inclusion. Explicit re-review creates

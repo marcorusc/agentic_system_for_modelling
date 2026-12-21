@@ -143,3 +143,7 @@ def record_input(
     }
     append(session, entry)
     return entry
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/data/ledger.py is a library module: running it does nothing and validates nothing.")

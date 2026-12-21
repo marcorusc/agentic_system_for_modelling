@@ -125,8 +125,11 @@ def introspect(zip_path: Path) -> dict:
     """{"parameters", "species", "observables"} of an export zip; ValueError if it is not a BioMASS 0.15.0 export."""
     try:
         with zipfile.ZipFile(zip_path) as zf:
-            if _read(zf, "requirements.txt") != REQUIREMENTS:
-                raise ValueError(f"requirements.txt must be exactly {REQUIREMENTS!r}")
+            found = _read(zf, "requirements.txt")
+            if found != REQUIREMENTS:
+                raise ValueError(f"requirements.txt must be exactly {REQUIREMENTS!r}, found {found[:60]!r}: an export "
+                                 "of another BioMASS release cannot be calibrated; export the model again with the "
+                                 "ode-modeler on the pinned backend")
             pkg = find_package(zf.namelist())
             files = {rel: pkg + rel for rel in ("name2idx/parameters.py", "name2idx/species.py", "observable.py")}
             return {
@@ -228,3 +231,7 @@ def integrity(zip_path: Path) -> bytes:
             return _read(zf, "model/integrity.json").encode("utf-8")
     except zipfile.BadZipFile as exc:
         raise ValueError(f"not a zip file: {exc}") from exc
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/ode/model_zip.py is a library module: running it does nothing and validates nothing.")

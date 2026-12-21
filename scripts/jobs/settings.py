@@ -121,3 +121,7 @@ def canonical(data: dict) -> bytes:
 def digest(data: dict) -> str:
     """sha256 of the canonical JSON of the settings (whitespace and key order do not matter)."""
     return hashlib.sha256(canonical(data)).hexdigest()
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/jobs/settings.py is a library module: running it does nothing and validates nothing.")

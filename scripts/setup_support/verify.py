@@ -115,3 +115,7 @@ def verify(root: Path, prefix: Path | None, clients: dict, *, with_biomass: bool
                             "Literature requires configured PubMed or explicitly authorized Codex web search.",
                             "Claude inline isolation requires a client-level inspection; CLI server listing alone cannot prove it.",
                             "Claude independent reviewers require client-level execution verification."]}
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/setup_support/verify.py is a library module: running it does nothing and validates nothing.")

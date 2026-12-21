@@ -114,3 +114,7 @@ def number(value, label, *, positive=False):
     if type(value) not in (int, float) or not math.isfinite(value) or (positive and value <= 0):
         raise ValueError(f'{label} must be a finite' + (' positive' if positive else '') + ' number')
     return value
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/validate/common.py is a library module: running it does nothing and validates nothing. Use scripts/validate/evaluate.py.")

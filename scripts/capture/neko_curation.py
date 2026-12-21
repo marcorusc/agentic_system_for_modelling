@@ -50,3 +50,7 @@ def copy_curation(source: Path, reference: dict, reserved: set[str]):
     if file.name in reserved:
         raise ValueError('curation companion basename conflicts with capture contents')
     return file.name, content, file
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/capture/neko_curation.py is a library module: running it does nothing and validates nothing.")

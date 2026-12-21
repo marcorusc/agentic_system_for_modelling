@@ -262,3 +262,7 @@ def capture_tree(root: Path, capture_rel: str) -> tuple[dict, ET.Element]:
             "xml_path": (rel / "package/config" / XML_NAME).as_posix(), "xml_sha256": xml_sha,
             "rules_path": rules_path, "rules_sha256": rules_sha, "manifest": manifest,
             "manifest_sha256": hashlib.sha256(manifest_raw).hexdigest()}, tree
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/physicell/settings_xml.py is a library module: running it does nothing and validates nothing.")

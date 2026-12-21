@@ -58,3 +58,7 @@ def write_config(path: Path, text: str, backups: Path) -> dict:
     atomic_write(path, content)
     return {"path": str(path), "sha256": digest(content), "changed": True,
             "backup": str(backup) if backup else None}
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/setup_support/state.py is a library module: running it does nothing and validates nothing.")

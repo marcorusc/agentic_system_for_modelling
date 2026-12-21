@@ -14,6 +14,9 @@ test, pooling or implicit tolerance is applied; the margin is researcher-approve
 from __future__ import annotations
 from scripts.validate.common import number
 
+if __name__ == "__main__":
+    raise SystemExit("scripts/validate/scenario_contrast.py is a library module: running it does nothing and validates nothing. Use scripts/validate/evaluate.py.")
+
 ROLES = ('test_control', 'test_perturbed', 'reference_control', 'reference_perturbed')
 OPTIONS = {'readouts', 'margin', 'combine', 'statistic', 'tail_points', 'direction'}
 DIRECTIONS = ('drop', 'rise')

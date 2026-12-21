@@ -8,8 +8,12 @@ upgrade: the governance, gate and capture scripts are unchanged, apart from the 
 version the calibration jobs pin.
 
 **Existing models, before the next dispatch:** rerun setup so the specialist launches
-are regenerated, then restart the client. A managed environment needs a new
-`--env-prefix`. The ODE readiness check must be completed for 2.6.0 before ODE work
+are regenerated, then restart the client. In a checkout where setup has already run,
+git refuses the update while the agent files carry setup's launch lines: restore them
+first (`git checkout -- .claude/agents`), update, then rerun setup; on a `model/*`
+branch do the same before merging the updated framework
+(`docs/automatic-setup.md`, "Updating a configured checkout"). A managed environment
+needs a new `--env-prefix`. The ODE readiness check must be completed for 2.6.0 before ODE work
 (its live isolation step needs a client session started after the upgrade). A BioMASS
 export or calibration job made with BioMASS 0.14.0 is refused: re-export the model with
 2.6.0 and rebuild the job.
@@ -48,8 +52,52 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
   and the solver call the runtime mirrors are unchanged in 0.15.0. The BioMASS skill's
   syntax reference and its provenance hashes are refreshed from the 2.6.0 server.
 
+### Added
+
+- **A third build template, `physiboss-tutorial`**, for `scripts/physicell/build.py` and the
+  `physicell-build` skill: the release's PhysiBoSS tutorial project, whose `custom.cpp`
+  switches a substrate's Dirichlet supply periodically (user parameters `treatment`,
+  `treatment_substrate`, `treatment_period`, `treatment_duration`). The build report
+  records the sha256 of `main.cpp`, `Makefile` and every `custom_modules/` file.
+- **A direction for `scenario_contrast`**: the optional `direction: "rise"` scores a
+  perturbation expected to increase a readout (perturbed minus control). `drop` stays
+  the default and the output is unchanged when the option is absent.
+
+These two additions and the first three fixes below were made while modelling
+(2026-11-19 to 2026-12-03) and had stayed on the model branches.
+
 ### Fixed
 
+- **Mappings can combine several data sessions.** Proposal ids restart at `P1` in every
+  data session, so a mapping using a `validation_targets` and a `perturbations` proposal
+  from two sessions was refused. Inputs are keyed by (session, proposal); a row reference
+  names the session when an id repeats, and repeated `--data` flags accumulate.
+- **`recover.py` on a reviewer after the stop hook.** Claude Code appends the
+  SubagentStop hook's own result to the transcript after the recorder has run, so a later
+  re-recording was refused as changed. Trailing SubagentStop hook events are ignored; any
+  other added event still makes the transcript differ.
+- **A MaBoSS output that is zero at every time point.** The backend omits that column from
+  `nodes.csv`. The validators read an absent output as zero only when the run manifest
+  beside the trajectory is a complete MaBoSS run that lists exactly this file and
+  requested the output, and report each use as `absent_outputs_read_as_zero`.
+- **`scripts/evidence_contract.py` run directly validated nothing and exited 0**, even for
+  a file that does not exist, which could be read as a passed validation (user report).
+  It now revalidates the report paths it is given with the write-time checks (edge and
+  ODE claim reports, read-only), prints `VALID` or `INVALID` per report, and exits 0 only
+  when every report passes, 1 otherwise and 2 when no report is named. Paths may be
+  absolute or relative to the project root or the working directory, and a project
+  reached through a symlinked directory (macOS `/tmp`, a linked checkout) is accepted; a
+  symlinked report is still refused. The `review-literature-evidence` skills and
+  `docs/agentic-operations.md` give the command.
+- **Library modules no longer exit 0 when run directly.** Every module under `scripts/`
+  that is not a command now stops with a non-zero status and says that it validated
+  nothing (the validators name `scripts/validate/evaluate.py`). A test requires each new
+  module to be a command or to carry the guard. The calibration bundle's `compare.py` is
+  left byte-identical.
+- **Clearer refusals after an update.** Setup names an agent file left with merge-conflict
+  markers and the command that restores it, instead of "Unsupported command field". A
+  BioMASS export or job result from another BioMASS release is refused with the version
+  found and the remedy (export again on the pinned backend, rebuild the job).
 - `tests/integration/physicell_smoke.py` imported `recorded_reviews` inside the
   in-process server script instead of the module, so its real-server step stopped with a
   `NameError`.
@@ -63,8 +111,23 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
   (37 NeKo, 26 MaBoSS, 36 PhysiCell and 22 BioMASS tools).
 - `tests/integration/biomass_smoke.py` (8/8), `ode_calibration_smoke.py` (BioMASS 0.15.0)
   and `physicell_smoke.py` (real MaBoSS and PhysiCell servers) pass on 2.6.0.
+- Robustness, from a fresh clone in a path with spaces and non-ASCII characters: the
+  suites pass on Python 3.11, 3.12, 3.13 and 3.14, with an empty home and the C locale,
+  without `.git`, and on 3.11 and 3.13 inside the 2.6.0 backend environment; setup in
+  plugin mode configures and probes all four servers there.
+- Existing models: this framework merges into `model/tnf-cell-fate` and
+  `model/breast-cancer-cell-cycle` without conflicts and the suites pass on both merged
+  trees. On the archived TNF model the validators, mapping, seed, design and projection
+  checks, all 51 governance records and 8 gate checks give byte-identical output with
+  1.2.1 on 2.5.2 and with this framework on 2.6.0. A captured NeKo 1.10.3 network (85
+  nodes, 431 edges) rebuilt from its SIF on NeKo 1.11.0 exports a byte-identical SIF.
+  All 110 TNF literature reports revalidate with `scripts/evidence_contract.py`.
+- `scripts/physicell/build.py --template physiboss-tutorial` downloads and compiles
+  PhysiCell 1.14.2 with the tutorial's custom modules (Linux, g++ 15).
+- Updating a checkout set up on 1.2.1: restoring the agent files, updating and rerunning
+  setup gives the same agent files as a fresh setup.
 - Not yet rerun on 2.6.0: the live `ode-modeler` isolation step of the ODE readiness
-  check, and `tests/integration/data_smoke.py`.
+  check, and `tests/integration/data_smoke.py`. Not tested: macOS (CI only).
 
 ### Known limitations
 

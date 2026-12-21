@@ -581,3 +581,7 @@ def execute(request: SpecialistInvocationRequest, *,
     transition(ExecutionState.SUCCEEDED if code == 0 else
                ExecutionState.CANCELLED if code == 130 else ExecutionState.FAILED)
     return execution
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/codex/specialist_runtime/executor.py is a library module: running it does nothing and validates nothing.")

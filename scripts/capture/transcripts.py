@@ -34,3 +34,7 @@ def find_transcript(root: Path, agent_id: str, transcript_root: Path) -> Path:
         raise ValueError(f"exactly one transcript required for agent {agent_id}, "
                          f"found {len(matches)}: {', '.join(map(str, matches))}")
     return matches[0]
+
+
+if __name__ == "__main__":
+    raise SystemExit("scripts/capture/transcripts.py is a library module: running it does nothing and validates nothing.")
