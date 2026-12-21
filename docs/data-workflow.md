@@ -442,7 +442,7 @@ multicellular-configurator from a `DATA_INPUT` line (line 2, after `STAGE_GATE`)
 | capture | `recover.py`, `record_physicell_config.py` | the stage-B capture |
 | verify | `python3 scripts/physicell/verify_export.py runs/orchestrator/P/physicell_projection.json CAPTURE` | `runs/orchestrator/P/physicell_verification.<session>.<capture>.json`; exit 0 passed, 1 failed, 2 refused |
 | review B | validate-stage on the verified stage-B capture | before build or closure |
-| build (optional) | `physicell-build` skill: `python3 scripts/physicell/build.py --template template\|template_BM [--version 1.14.2] [--dest DIR] [--verification runs/orchestrator/P/physicell_verification.<session>.<capture>.json] [--jobs N]` | report `runs/orchestrator/physicell-build/<UTC>-<template>/report.{json,md}`; the run command is printed, never executed |
+| build (optional) | `physicell-build` skill: `python3 scripts/physicell/build.py --template template\|template_BM\|physiboss-tutorial [--version 1.14.2] [--dest DIR] [--verification runs/orchestrator/P/physicell_verification.<session>.<capture>.json] [--jobs N]` | report `runs/orchestrator/physicell-build/<UTC>-<template>/report.{json,md}`; the run command is printed, never executed |
 
 **Session anchor and dispatch lineage.** The design's `session` is a lineage anchor, never a live session: the
 basis capture's session when the design has a basis, otherwise the purpose `P`. Every configurator run is a new
@@ -505,7 +505,7 @@ changes are allowed (setting values, the added links, the rules CSV rows and its
 difference fails. A failed or retried attempt keeps its own file. `build.py --verification` never trusts the file:
 it recomputes the verification (`verify_export.compute`) on the file's own projection and after capture and
 refuses unless it passes with the same entries, unexpected changes, bindings and projection. Settings with an
-intracellular MaBoSS model need `--template template_BM` (`template` is refused).
+intracellular MaBoSS model need `--template template_BM` or `physiboss-tutorial` (`template` is refused).
 
 **Limitations.** Server 2.6.0 cannot reload a captured configuration's input files into a new session, so a
 design basis may have no input files (rules CSV, MaBoSS models, initial cells) and a projection's capture no

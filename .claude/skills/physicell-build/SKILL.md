@@ -1,6 +1,6 @@
 ---
 name: physicell-build
-description: Set up and compile PhysiCell (template or template_BM) from a pinned release, optionally with a verified captured configuration copied in. Use when the researcher asks to set up, install or compile PhysiCell. Orchestrator only; no specialist.
+description: Set up and compile PhysiCell (template, template_BM or physiboss-tutorial) from a pinned release, optionally with a verified captured configuration copied in. Use when the researcher asks to set up, install or compile PhysiCell. Orchestrator only; no specialist.
 ---
 
 # PhysiCell build
@@ -19,12 +19,18 @@ and calibrating PhysiCell is someone else's job.
 - `template`: plain PhysiCell.
 - `template_BM`: PhysiBoSS/MaBoSS designs (a design with intracellular Boolean models).
   It needs internet access to fetch MaBoSS during `make template_BM`, and `python3`.
+- `physiboss-tutorial`: the release's PhysiBoSS tutorial project
+  (`sample_projects_intracellular/boolean/tutorial`), whose `custom.cpp` adds
+  `treatment_function` (periodic switching of a substrate's Dirichlet supply, driven by the
+  user parameters `treatment`, `treatment_substrate`, `treatment_period`, `treatment_duration`).
+  Same needs as `template_BM`. The report records the sha256 of `main.cpp`, `Makefile` and
+  every `custom_modules/` file (`sources`).
 
 ## Run
 
 From the repository root:
 
-`python3 scripts/physicell/build.py --template template|template_BM [--version 1.14.2] [--dest DIR] [--jobs N]`
+`python3 scripts/physicell/build.py --template template|template_BM|physiboss-tutorial [--version 1.14.2] [--dest DIR] [--jobs N]`
 
 - It checks the toolchain before downloading anything: `make`, `curl` (or `git`),
   and a compiler that builds an OpenMP program (`$PHYSICELL_CPP`, `g++`, then `g++-NN`).

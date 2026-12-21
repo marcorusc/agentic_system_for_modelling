@@ -49,10 +49,16 @@ shutil.copy(os.environ["FAKE_ARCHIVE"], args[args.index("-o") + 1])
     "make": """
 args = sys.argv[1:]
 pathlib.Path(os.environ["FAKE_LOG"]).open("a").write("make " + " ".join(args) + "\\n")
-if args[:1] in (["template"], ["template_BM"]):
+if args[:1] in (["template"], ["template_BM"], ["physiboss-tutorial"]):
     cfg = pathlib.Path("config"); cfg.mkdir()
     (cfg / "PhysiCell_settings.xml").write_text("template xml")
     (cfg / "cell_rules.csv").write_text("template rules")
+    if args[0] == "physiboss-tutorial":
+        pathlib.Path("main.cpp").write_text("tutorial main")
+        pathlib.Path("Makefile").write_text("tutorial makefile")
+        (pathlib.Path("custom_modules")).mkdir()
+        (pathlib.Path("custom_modules") / "custom.cpp").write_text("void treatment_function () {}")
+        (pathlib.Path("custom_modules") / "custom.h").write_text("header")
     print("template ready")
 elif os.environ.get("FAKE_MAKE_FAIL"):
     print("\\n".join(f"compile line {i}" for i in range(100))); print("error: boom"); sys.exit(2)
@@ -170,6 +176,8 @@ class ToolchainTests(Base):
         build.toolchain(self.env, "template")
         with self.assertRaisesRegex(ValueError, "python3"):
             build.toolchain(self.env, "template_BM")
+        with self.assertRaisesRegex(ValueError, "python3.*physiboss-tutorial"):
+            build.toolchain(self.env, "physiboss-tutorial")
 
 
 class BuildTests(Base):
@@ -220,6 +228,23 @@ else:
         self.assertTrue((self.dest / "PhysiCell-1.15.0-template_BM/project").is_file())
         self.assertIn("make template_BM", self.log.read_text())
         self.assertTrue(folder.name.endswith("-template_BM"))
+
+    def test_physiboss_tutorial_records_its_sources(self):
+        folder, report = self.build("physiboss-tutorial")
+        self.assertEqual(report["status"], "ok", report)
+        self.assertTrue((self.dest / "PhysiCell-1.14.2-physiboss-tutorial/project").is_file())
+        self.assertIn("make physiboss-tutorial", self.log.read_text())
+        self.assertTrue(folder.name.endswith("-physiboss-tutorial"))
+        self.assertEqual(report["sources"], [
+            {"path": "main.cpp", "sha256": sha(b"tutorial main")},
+            {"path": "Makefile", "sha256": sha(b"tutorial makefile")},
+            {"path": "custom_modules/custom.cpp", "sha256": sha(b"void treatment_function () {}")},
+            {"path": "custom_modules/custom.h", "sha256": sha(b"header")}])
+        self.assertIn("custom_modules/custom.cpp sha256", (folder / "report.md").read_text())
+
+    def test_sources_list_only_files_present(self):
+        _, report = self.build()
+        self.assertEqual(report["sources"], [])
 
     def test_existing_destination_is_refused_untouched(self):
         existing = self.dest / "PhysiCell-1.14.2-template"
@@ -574,6 +599,7 @@ class SettingsCopyTests(Base):
                           b"<cell_rules>")
         (self.folder / "package/config/PhysiCell_settings.xml").write_bytes(xml)
         self.rewrite_manifest(lambda m: m.update(package_xml_sha256=sha(xml)))
+        self.after_xml = xml
         self.after = sx.capture(self.root, CAPTURE_REL)
         self.write_verification()
 
@@ -585,6 +611,10 @@ class SettingsCopyTests(Base):
         self.assertFalse(self.dest.exists())
         _, report = self.build("template_BM", verification=VERIFICATION)
         self.assertEqual(report["status"], "ok", report)
+        _, report = self.build("physiboss-tutorial", verification=VERIFICATION)
+        self.assertEqual(report["status"], "ok", report)
+        config = self.dest / "PhysiCell-1.14.2-physiboss-tutorial/config"
+        self.assertEqual((config / "PhysiCell_settings.xml").read_bytes(), self.after_xml)
 
     def test_binding_mismatch_is_refused(self):
         self.write_verification(after={**self.after, "xml_sha256": "0" * 64})

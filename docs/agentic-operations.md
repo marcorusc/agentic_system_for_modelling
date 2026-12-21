@@ -327,7 +327,7 @@ python3 scripts/physicell/capture_dictionary.py runs/multicellular-configurator/
 python3 scripts/physicell/physicell_projection.py draft --purpose P --capture runs/multicellular-configurator/S/configs/C --design runs/orchestrator/P/physicell_design.json --design-approval RECORD_ID [--dictionary FILE] [--source ...] [--data ...]
 python3 scripts/physicell/physicell_projection.py check runs/orchestrator/P/physicell_projection.json
 python3 scripts/physicell/verify_export.py runs/orchestrator/P/physicell_projection.json runs/multicellular-configurator/S2/configs/C2   # exit 0 passed, 1 failed, 2 refused
-python3 scripts/physicell/build.py --template template|template_BM [--version 1.14.2] [--dest DIR] [--verification runs/orchestrator/P/physicell_verification.S2.C2.json] [--jobs N]
+python3 scripts/physicell/build.py --template template|template_BM|physiboss-tutorial [--version 1.14.2] [--dest DIR] [--verification runs/orchestrator/P/physicell_verification.S2.C2.json] [--jobs N]
 ```
 
 `physicell_design` and `physicell_projection` are governance stages of `state.py record`
