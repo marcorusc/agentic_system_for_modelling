@@ -6,7 +6,9 @@ Usage: recover.py --specialist NAME --agent-id AID [--session ID] [--transcript-
 Claude Code does not reliably fire SubagentStop for background subagents. This finds
 the agent transcript, binds its scientific session, and (unless the invocation is
 already captured and indexed) runs the normal recorder on a synthetic SubagentStop
-payload, then checks the recorder-written report.md. For a bound invocation (recorded
+payload, then checks the recorder-written report.md. A reviewer run that stopped before its
+final message (turn limit, interruption) is kept as a trace without a report.md and fails here:
+there is no review to cite. For a bound invocation (recorded
 or already recorded) it then copies the run's server exports into
 runs/<specialist>/<session>/exports/<agentId>/ (scripts/capture/exports.py) and lists
 them. Prints ``RECOVERED <specialist> <session-or-unbound> <status>``, or
@@ -79,6 +81,10 @@ def recover(root: Path, specialist: str, agent_id: str, session: str | None,
         result = record(root, {"agent_type": specialist, "agent_id": agent_id,
                                "agent_transcript_path": str(transcript), "stop_hook_active": False,
                                "hook_event_name": "SubagentStop"})
+        if result["status"] == "incomplete-review":
+            raise ValueError(f"the {specialist} run {agent_id} ended without a final report (turn limit or "
+                             f"interruption); its trace is kept in {result['invocation_path']} and cannot be cited "
+                             "as a review; dispatch a new reviewer run")
         return {"status": "recorded", "session_id": None, "capture_path": result["invocation_path"],
                 "report_md": None, "review": result["report"], "transcript": str(transcript), "exports": None}
     bound = _bind(root, transcript, specialist, agent_id, session)

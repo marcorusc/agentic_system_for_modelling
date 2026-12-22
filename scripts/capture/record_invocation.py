@@ -144,24 +144,31 @@ def materialize_report(project, specialist, session, final_report):
 # under runs/<role>/<agent id>/ and a stage_review record cites that report.md (state.checked_review).
 REVIEWERS = ('scientific-reviewer', 'reproducibility-auditor')
 
-def record_review(project, target, metadata, events, prompts, calls, report):
+def record_review(project, target, metadata, events, prompts, calls, report, finished=True):
     """Record one reviewer run: its brief, its report and what it read, written only by this recorder.
 
     The report is the reviewer's final message, never text the orchestrator supplies. invocation.json binds
     the report and the brief by sha256, so a stage_review can prove that this role produced this report
-    from a brief naming the reviewed artifact."""
+    from a brief naming the reviewed artifact.
+
+    A run that stopped before its final message (turn limit, interruption) is kept as a trace only: record
+    type `incomplete-review`, its last text as last_output.md, and no report.md for a stage_review to cite."""
     task = ('\n\n'.join(prompts) + '\n').encode('utf-8')
-    metadata = {**metadata, 'record_type': 'review', 'report_sha256': hashlib.sha256(report).hexdigest(),
+    # Finished runs keep the keys and key order of earlier records: a retry must reproduce them byte for byte.
+    bound = {'report_sha256': hashlib.sha256(report).hexdigest()} if finished else {}
+    metadata = {**metadata, 'record_type': 'review' if finished else 'incomplete-review', **bound,
                 'task_sha256': hashlib.sha256(task).hexdigest()}
     files = {
         'transcript.jsonl': ''.join(json.dumps(event) + '\n' for event in events).encode('utf-8'),
         'task.txt': task,
         'tool_calls.json': (json.dumps(calls, indent=2) + '\n').encode('utf-8'),
-        'report.md': report,
+        'report.md' if finished else 'last_output.md': report,
         'invocation.json': (json.dumps(metadata, indent=2) + '\n').encode('utf-8'),
     }
     publish_invocation(project, target, files)
     relative = target.relative_to(project).as_posix()
+    if not finished:
+        return {'status': 'incomplete-review', 'session_id': None, 'invocation_path': relative, 'report': None}
     return {'status': 'review', 'session_id': None, 'invocation_path': relative,
             'report': {'path': f'{relative}/report.md', 'sha256': metadata['report_sha256']}}
 
@@ -215,6 +222,7 @@ def record(project, payload):
         integrity = data_integrity(project, transcript, session, invocation)
     calls, prompts, final, usage_rows, timestamps = [], [], [], {}, []
     handback = None  # Claude Code SubagentHandback tool_use carries the final report
+    open_call = False  # the last assistant turn was a tool call: the run stopped before a final message
     for event in events:
         if not isinstance(event, dict): raise ValueError('transcript events must be objects')
         if event.get('timestamp'):
@@ -239,6 +247,9 @@ def record(project, payload):
                     handback = block['input']['message']
                 elif block.get('type') == 'text': text.append(block.get('text', ''))
             if event.get('type') == 'assistant' and text: final = text
+            if event.get('type') == 'assistant':
+                if any(block.get('type') == 'tool_use' for block in content): open_call = True
+                elif ''.join(text).strip(): open_call = False
             if event.get('type') == 'user' and text: prompts.extend(text)
     if handback is not None: final = [handback]
     def total(key):
@@ -256,7 +267,8 @@ def record(project, payload):
     if integrity is not None: metadata['integrity'] = integrity
     final_bytes = ('\n\n'.join(final) + '\n').encode('utf-8')
     if review:
-        return record_review(project, target, metadata, events, prompts, calls, final_bytes)
+        finished = handback is not None or (not open_call and bool(final_bytes.strip()))
+        return record_review(project, target, metadata, events, prompts, calls, final_bytes, finished)
     if session is not None:
         stored_meta = target / 'invocation.json'
         stored_report = None

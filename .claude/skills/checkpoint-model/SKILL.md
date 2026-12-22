@@ -12,10 +12,12 @@ Coordinate the main session to:
 3. Record current NeKo history, MaBoSS settings, and PhysiCell workflow state when applicable.
 4. Record artifact and handoff paths and hashes.
 5. Record parameters, output nodes, initial states, mutations, mappings, and warnings.
-6. Record registry rows, handoff progress, validation results and the active stage in
+6. Record registry rows, handoff progress and validation results in
    `CURRENT_STATE.md` with `python3 scripts/state.py <operation> --input <file.json>`
    (`registry-add`, `registry-supersede`, `registry-handoff`, `validation`); never edit
-   the file directly.
+   those tables directly. `state.py` has no operation for the prose sections (objective,
+   active stage, completed work, warnings, unresolved questions, next action): update
+   those by editing that section only.
 7. Record accepted and rejected choices in `DECISIONS.md` with `state.py decision` or
    `state.py record`.
 8. Do not edit `runs/index.json`: the capture scripts maintain it. Confirm every
