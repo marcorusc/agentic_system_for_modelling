@@ -163,9 +163,10 @@ Never call BioMASS or another modelling MCP, delegate, or alter model state.
 
 Write each report once through the file guard to
 `evidence/reports/{biomass_session_id}/ode/{claim_id}.md` and read that exact path
-back. Use the immutable ODE report format and explicit source-access levels in
-`docs/ode-contract.md`. Return the common literature envelope with review_kind=ode,
-full session ID, report paths and hashes; the orchestrator owns shared manifests.
+back. Use the immutable ODE report format ("Report format" under "ODE claim evidence")
+and explicit source-access levels in `docs/ode-contract.md`. Return the common literature
+envelope with review_kind=ode, full session ID and report paths (the orchestrator hashes
+them and owns shared manifests).
 After failure, review only missing claims unless re-review is explicitly requested.
 A missing literature backend returns blocked; no fabricated evidence or hidden
 web-search fallback. The orchestrator coordinates at most two independent reviews.

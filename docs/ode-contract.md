@@ -136,6 +136,52 @@ An interrupted operation can leave a hidden staging directory and a lock file. N
 
 Claim reviews retain the source branch's distinct `mechanism`, `kinetic-law` and `quantity` schema. Reports explicitly record source access, biological context, support/conflict, PMID/DOI, limitations and locations. Reported quantities keep their original text and units, with null for unavailable units; no conversion is inferred. A supported claim requires accessible supporting evidence.
 
+### Report format
+
+The report writer and the reviewer's Write hook accept exactly this shape
+(`scripts/codex/ode_evidence.py`). The first line carries the claim ID; the five fields
+appear once each; the five sections are non-empty and in this order. `Sources` and
+`Reported quantities` are bare JSON arrays (no code fence; `[]` when there is no quantity).
+
+````markdown
+## ODE claim: CLAIM_ID
+
+**Claim:** RAF phosphorylates MEK
+**Kind:** mechanism
+**Verdict:** supported
+**Confidence:** medium
+**Biological context:** human epithelial cells, growth-factor stimulation
+
+### Evidence summary
+Two to four sentences on what the sources show.
+
+### Sources
+[{"pmid": "12345678", "doi": "10.1000/example.1", "location": "Results, Fig. 2",
+  "access": "full-text", "limitations": "single cell line", "context": "HeLa cells",
+  "finding": "what this source shows for the claim", "stance": "supports"}]
+
+### Conflicts
+None found, or where sources disagree.
+
+### Reported quantities
+[{"name": "kcat", "value": "3.5", "units": "1/s", "source": "12345678",
+  "location": "Table 1"}]
+
+### Open questions
+What the available text cannot resolve.
+````
+
+- `Kind`: `mechanism`, `kinetic-law` or `quantity`. `Verdict` and `Confidence` use the
+  edge-report values.
+- Each source has every key shown. `pmid` is a string of digits or `null`, `doi` a bare
+  `10.` identifier or `null`, and at least one of the two is present. `access` is
+  `metadata`, `abstract`, `full-text` or `unavailable`; `stance` is `supports`,
+  `contradicts`, `context` or `excluded`.
+- A `supported` verdict needs a `supports` source with `abstract` or `full-text` access;
+  a `supported` `quantity` claim also needs a reported quantity.
+- Each quantity has every key shown, as text; `units` is text or `null` (never
+  inferred); `source` is the `pmid` or `doi` of a listed source.
+
 The orchestrator writes one immutable report with:
 
 ```text
