@@ -226,7 +226,8 @@ Calibration is a portable job the researcher approves step by step; no specialis
    hook) scores the held-out rows once, passing only the
    accepted parameters at their best values (every other parameter keeps the bundled model's default,
    recorded as `effective_parameters`), and writes `holdout_score.json` with `n_rows`, the hold-out rows that
-   received a prediction. It never overwrites, and the file appears only complete (temp file, fsync, then a
+   received a prediction, the time (`scored_at`) and each hold-out row's data, target and prediction
+   (`predictions`). It never overwrites, and the file appears only complete (temp file, fsync, then a
    hard link that fails if it exists; the job folder's filesystem must support hard links, or nothing is
    written), so a failed write leaves the hold-out unscored. `n_rows` counts only hold-out rows that are not 1
    by construction. A job whose `job.json` has no `runtime_version` or an older one than the framework's

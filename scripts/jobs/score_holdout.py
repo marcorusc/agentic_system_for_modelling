@@ -16,7 +16,9 @@ the hold-out would no longer be a hold-out.
     runs `launch.py local validate <job-id> --use holdout --params <file> --partial --out <file>`: n_rows = the
     hold-out rows with a finite prediction that are not 1 by construction ("trivial"), failed = the hold-out
     rows (other than contrast references, which get none, and trivial rows) without one, params = the effective
-    values (accepted + model defaults);
+    values of the fitted names (accepted + model defaults), predictions = the hold-out rows of the report;
+  * holdout_score.json also keeps `scored_at` and those rows (`predictions`: data, target and prediction per
+    hold-out measurement), so the score can be read row by row without a second look at the hold-out;
   * holdout_score.json appears only complete (temp file, fsync, os.link, which fails if it exists): a failed
     write leaves none, so the hold-out can still be scored once (the job folder's filesystem must support hard
     links); a job without the current runtime_version in job.json is refused ("rebuild this job");
@@ -41,7 +43,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from scripts.data import approvals  # noqa: E402
-from scripts.data.common import finite_number, project_root, sha256_file, strict_json  # noqa: E402
+from scripts.data.common import finite_number, project_root, sha256_file, strict_json, utc_now  # noqa: E402
 from scripts.jobs import launch  # noqa: E402
 from scripts.jobs.runtime.compare import PENALTY  # noqa: E402
 
@@ -70,7 +72,9 @@ def default_runner(root: Path, job_id: str, params_file: Path) -> dict:
     if not finite_number(score):
         raise ValueError("the hold-out score is not a finite number")
     n_rows, failed = predicted_rows(report)
-    return {"score": float(score), "n_rows": n_rows, "failed": failed, "params": report.get("params")}
+    rows = {mid: row for mid, row in report["predictions"].items() if isinstance(row, dict) and row.get("use") == "holdout"}
+    return {"score": float(score), "n_rows": n_rows, "failed": failed, "params": report.get("params"),
+            "predictions": rows}
 
 
 def score_holdout(root, job_id: str, approval_id: str, *, runner=None) -> Path:
@@ -118,12 +122,13 @@ def score_holdout(root, job_id: str, approval_id: str, *, runner=None) -> Path:
     if type(n_rows) is not int or n_rows < 1:
         raise ValueError(f"no informative hold-out row received a prediction (n_rows {n_rows!r}): the mapping has no "
                          "scored use=holdout measurement that is not 1 by construction; nothing was written")
-    effective = outcome.get("params")
-    result = {"kind": "holdout_score", "schema_version": 1, "job_id": job_id,
+    effective, rows = outcome.get("params"), outcome.get("predictions")
+    result = {"kind": "holdout_score", "schema_version": 1, "job_id": job_id, "scored_at": utc_now(),
               "proposal": {"path": rel, "sha256": digest}, "approval": approval_id,
               "accepted": list(accepted), "parameters": params,
               "effective_parameters": effective if isinstance(effective, dict) else None,
               "use": "holdout", "score": float(score), "n_rows": n_rows,
+              "predictions": rows if isinstance(rows, dict) else None,
               "note": "Scored once on the held-out measurements; accepted parameters at their best values, every "
                       "other parameter at the bundled model default (effective_parameters)."}
     data = (json.dumps(result, indent=2, allow_nan=False) + "\n").encode()

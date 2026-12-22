@@ -161,6 +161,9 @@ def main(argv: list[str] | None = None) -> int:
         for row in exports["missing"]:
             print(f"export WARNING: {row['tool']} {row['format']} source missing (not captured): "
                   f"{row['source_path']}")
+        for row in exports.get("unreadable", []):
+            print(f"export WARNING: {row['tool']} result could not be read from the transcript (too large, or "
+                  "not structured): the files of this call are not in the exports folder")
         for row in exports["rejected"]:
             print(f"export REFUSED: {row['tool']} {row['format']} {row['source_path']}: {row['reason']}")
         if exports["path"]:

@@ -196,7 +196,10 @@ after the artifact root changed) or files absent from the earlier capture. A fil
 `exports.json` is refused. If export capture fails after recording, the error says
 `export capture failed (invocation recorded at <path>)`.
 recover.py prints one `export:` line per copied file (`export WARNING:` / `export REFUSED:`
-for the others) before its `RECOVERED` line. For boolean-dynamics-modeler it then runs
+for the others) before its `RECOVERED` line. An export result that cannot be read from the
+transcript (Claude Code stores a very large result as a pointer) gives
+`export WARNING: <tool> result could not be read`: its files are not in the exports folder, so
+capture them with their own recorder. For boolean-dynamics-modeler it then runs
 `server_tmp.py clean` (orphaned MaBoSS `maboss-run-*` temp directories; see
 docs/agentic-operations.md) and prints its `TMP CLEANUP` summary line, or
 `TMP CLEANUP WARNING: ...` without failing; for other specialists `RECOVERED` stays last. ode-modeler uses

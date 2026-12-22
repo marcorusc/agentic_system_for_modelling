@@ -124,6 +124,11 @@ These two additions and the first three fixes below were made while modelling
   Python still wins and nothing is downloaded at gate time. The error now tells a refused
   manifest from a missing or old contract package and names the remedy
   (`tests/codex/test_contract_python.py`).
+- **An export that `recover.py` cannot read is reported.** Claude Code stores a very large
+  tool result as a pointer. `recover.py` found no path in such an export result and skipped
+  it without a word (a MaBoSS handoff export in a live pipeline). It now prints
+  `export WARNING: <tool> result could not be read`; the exports folder and its manifest
+  are unchanged.
 - **Mappings can combine several data sessions.** Proposal ids restart at `P1` in every
   data session, so a mapping using a `validation_targets` and a `perturbations` proposal
   from two sessions was refused. Inputs are keyed by (session, proposal); a row reference
@@ -132,6 +137,10 @@ These two additions and the first three fixes below were made while modelling
   SubagentStop hook's own result to the transcript after the recorder has run, so a later
   re-recording was refused as changed. Trailing SubagentStop hook events are ignored; any
   other added event still makes the transcript differ.
+- **The hold-out score file says when it was scored and shows its rows.** `holdout_score.json`
+  held only the score and the row count, and the per-row report was deleted with the
+  temporary folder, so the one-time score could not be read row by row. It now keeps
+  `scored_at` and, per hold-out measurement, the data, target and prediction (`predictions`).
 - **A MaBoSS output that is zero at every time point.** The backend omits that column from
   `nodes.csv`. The validators read an absent output as zero only when the run manifest
   beside the trajectory is a complete MaBoSS run that lists exactly this file and
