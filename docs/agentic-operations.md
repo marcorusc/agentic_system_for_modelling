@@ -467,7 +467,8 @@ final message as the immutable `report.md`), immutable invocation records, resou
 metadata, index recovery and usage tables. The server still chooses its original artifact root;
 these repository helpers capture exports without fixing category B server behavior.
 Missing usage/resource fields remain null, not invented. Artifact copy and index
-publication are separate recoverable operations.
+publication are separate recoverable operations. A later run on the same session keeps
+the first `report.md`; its own report is `invocation/<agentId>/final_report.md`.
 
 Claude Code 2.1.311 does not reliably fire `SubagentStop` for background subagents, so
 after every specialist completion the orchestrator runs `python3 scripts/capture/recover.py

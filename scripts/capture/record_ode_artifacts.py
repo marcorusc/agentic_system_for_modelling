@@ -84,7 +84,8 @@ def main() -> int:
     parser.add_argument('--capture-id', required=True)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--inventory', type=Path)
-    source.add_argument('--invocation', type=Path, help='Recorded successful ODE invocation; verify catalogue ownership before capture')
+    source.add_argument('--invocation', type=Path, help='Recorded successful ODE invocation (Codex runtime records only; under Claude pass --inventory); '
+                             'verify catalogue ownership before capture')
     arguments = parser.parse_args()
     try:
         project = Path(__file__).resolve().parents[2]

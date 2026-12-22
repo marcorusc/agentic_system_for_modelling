@@ -69,7 +69,8 @@ one-time hold-out scoring.
 
 The procedure is in [ODE workflow](ode-workflow.md). In outline:
 
-1. **Mapping.** A measurement table is mapped onto a captured, accepted model revision.
+1. **Mapping.** A measurement table is mapped onto a captured model revision (approving the
+   mapping accepts it as calibration model; a provisional capture is enough).
    `ode_mapping.py draft`, fill with the researcher, `check`.
 2. **Approval.** The researcher approves the mapping (`ode_mapping`).
 3. **Build and launch.** `build.py` writes the bundle. A launcher runs it; `fetch` places
