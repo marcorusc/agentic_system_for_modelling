@@ -97,6 +97,9 @@ executable is installed or needed.
 | `discrete_time` | int | 0/1 toggle for discrete time mode |
 | `thread_count` | int | Parallel threads (environment-dependent) |
 
+Each trajectory row is the time window that starts at its label: the `0.0` row is already an
+average over the first window, not the initial state, and the last row is `max_time - time_tick`.
+
 Stationary-distribution computation is never enabled automatically; it is an
 explicit, approved setting.
 

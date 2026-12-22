@@ -166,6 +166,9 @@ registered with `Derived from` = the old session (the restore run never passes t
 old ID to a NeKo tool: two bound sessions block recording); it needs fresh stage approvals
 (approvals bind to session/state). The old session's literature reports remain
 evidence for identical edges, cited from `evidence/reports/<old session>/`, never copied.
+A MaBoSS session also ends with its run: a later run (e.g. the handoff export) is a new session that re-imports the
+same approved handoff and repeats approved edits, has the same `Derived from`, supersedes the old row and must
+report the same model revision as the reviewed runs.
 Handoff is pending during review, approved only after researcher sign-off, exported
 only after a verified conclusive artifact exists. Downstream sessions require the
 exact upstream exported session: NeKo -> MaBoSS -> PhysiCell. These approvals do not

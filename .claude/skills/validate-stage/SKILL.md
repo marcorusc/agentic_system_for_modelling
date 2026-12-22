@@ -63,6 +63,8 @@ Preserve the independent reviewer and auditor requirements.
    dispatch that applies a PhysiCell design or projection, add `--design <the design; for a projection, the
    design it names>`: the dispatch resolves the gate per design handoff, so without `--design` a design that
    imports several handoffs of one MaBoSS session can be refused here while the dispatch accepts it.
+   `outputs` is the handoff's declared list, exact and in order: the `output_nodes` of the NeKo export, which
+   a MaBoSS export keeps. A subset or another order is refused; another selection needs a new NeKo export.
    Prefix the task with `STAGE_GATE {"upstream_session_id":"...","outputs":["..."]}`.
    The Agent/Task hook checks the durable records again. An approved standalone
    source uses `standalone_decision_id` instead; never invent an exemption.

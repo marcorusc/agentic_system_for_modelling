@@ -74,6 +74,19 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
   `source_transcript_sha256` hashes, that an oversized tool result is recorded as a
   pointer, that a later run keeps the session's first `report.md`, and that
   `record_ode_artifacts.py --invocation` reads Codex runtime records only.
+- **Boolean and PhysiCell instructions state the conventions a live pipeline tripped on** (text
+  only). A MaBoSS session ends with its run, so a later run is a new session re-importing
+  the same approved handoff with the same model revision. The `output_nodes` of the NeKo
+  export are the exact ordered list every later approval and `STAGE_GATE` names. The NeKo
+  export also writes a lineage sidecar its result does not list, and a restored session's
+  history has no inference policies. MaBoSS trajectory rows are time windows labelled by
+  their start. A single contrast is stated against a null-reference context. For PhysiCell:
+  file names are fixed constants (`maboss_import_<n>`, `cell_rules.csv`,
+  `PhysiCell_settings.xml`), cycle rates stay library defaults until a stage-B setting
+  (`live`: 0.0 1/min), an omitted steepness means 10 in PhysiCell 1.14.2, PhysiBoSS timing
+  has no route yet and its built-in values are named, and a value stated only in
+  conversation must be saved under `inputs/` before it can be cited. A stale limitation
+  bullet is corrected: conformance does check each carrier's `.bnd`/`.cfg` bytes.
 
 ### Added
 

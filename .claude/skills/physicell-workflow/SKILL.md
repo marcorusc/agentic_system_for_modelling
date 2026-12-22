@@ -84,6 +84,7 @@ after `STAGE_GATE`, names an approved `physicell_design.json` (stage A) or
   (`add_single_cell_type()` with the declared `cycle_model` key), and import each handoff onto its cell definition
   (`import_maboss_handoff()`).
   Pass every tool argument explicitly from the design: domain, substrate parameters and Dirichlet settings, cycle models. Never use a tool default or a typical value. If the design lacks a value a tool requires, return blocked. Add no rule, link or other value.
+  File names are fixed constants, not design values: `import_maboss_handoff()` with `artifact_prefix` `maboss_import_<n>` (n = the handoff's 0-based position in the design's `intracellular` list) and `replace_existing` false; exports named `cell_rules.csv` and `PhysiCell_settings.xml`.
   The orchestrator compares the stage-A capture with the design (`capture_dictionary.py`) before it is used.
 - Design: apply exactly the approved design (build it). Then, after the last structural call (any tool other
   than the read-only listings, status and help tools and the three exports: `export_xml_configuration`,
@@ -103,7 +104,8 @@ after `STAGE_GATE`, names an approved `physicell_design.json` (stage A) or
 - `add_single_cell_type()` — once per cell type
 - `configure_cell_parameters()` — once per cell type (repeatable to revise)
 - `set_substrate_interaction()` — once per cell-type/substrate pair
-- `add_single_cell_rule()` — once per signal-behavior relationship
+- `add_single_cell_rule()` — once per signal-behavior relationship (the tool reports no base
+  value: it is the behaviour's value in the XML)
 - PhysiBoSS input links, output links, and mutations — each repeatable
 
 These tools use **patch semantics**: omitted values are preserved, not
@@ -157,7 +159,7 @@ Preferred typed workflow:
 3. `configure_physiboss_settings()` — timing and inheritance.
 4. `add_physiboss_input_link()` — PhysiCell signals → Boolean nodes.
 5. `add_physiboss_output_link()` — Boolean nodes → cell behaviors; optional
-   integer `steepness` (omission preserves the library default).
+   integer `steepness` (omission writes no element, and PhysiCell 1.14.2 then uses 10).
 6. `apply_physiboss_mutation()` — optional fixed-node perturbations.
 
 Standalone files with no handoff manifest: `set_maboss_context()` +

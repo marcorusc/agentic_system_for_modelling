@@ -256,7 +256,8 @@ parsed by scripts. The orchestrator translates them into the exact, checked `map
 `inputs/` and may show an example structure in chat. Who reads what: papers go to the
 orchestrator (or `literature-reviewer` for edge evidence); small tables and stated observations
 go to the orchestrator; raw omics and microscopy go to `data-analyst`, whose approved proposal
-is then cited. Briefs never contain data values.
+is then cited. A value stated only in conversation is not citable: save it as a file under
+`inputs/` first. Briefs never contain data values.
 
 | Route | Path |
 |---|---|
@@ -337,7 +338,10 @@ Rules enforced by `check`:
   missing nodes and the dispatch hook refuses the same mapping;
 - criterion methods are `scenario_contrast`, `ordered_peaks` and `canonical_cycles`;
   `boolean_structure` is declared directly in `VALIDATION_CRITERIA.yaml`;
-- `scenario_contrast` needs different test and reference contexts.
+- `scenario_contrast` needs different test and reference contexts. It compares two contrasts (four
+  trajectories), so a single one (perturbed against control in one context) is stated against a
+  null-reference context: a context in which the perturbation cannot change the readout, at the cost
+  of that extra context's runs.
 
 Rules enforced by `criteria`: `runs.json` is under `runs/orchestrator/`, trajectories are
 saved artifacts under `runs/boolean-dynamics-modeler/`, and one trajectory cannot serve two
@@ -467,6 +471,8 @@ basis's), the MaBoSS models on exactly the declared cells, each holding exactly 
 bytes (the captured dependency sha256 equals the handoff manifest's `bnd_file`/`cfg_file` sha256; a stale or other
 export is refused), no PhysiBoSS link and no enabled rules ruleset. The library
 default substrate `substrate` that `create_simulation_domain` inserts is accepted only untouched.
+The design fixes the cycle model only: its rates stay the library defaults (`live`: 0.0 1/min, so cells
+never divide) until a stage-B `setting` entry sets them.
 
 **Values.** A quantity is `{value, value_unit, transform, factor, target_unit?, target_unit_justification?, model_value}` (a `setting` entry
 carries these keys itself). The model value is `value*factor`
@@ -512,7 +518,9 @@ intracellular MaBoSS model need `--template template_BM` or `physiboss-tutorial`
 **Limitations.** Server 2.6.0 cannot reload a captured configuration's input files into a new session, so a
 design basis may have no input files (rules CSV, MaBoSS models, initial cells) and a projection's capture no
 enabled rules; a revised projection is re-applied from the stage-A capture. A design takes its MaBoSS models from
-one MaBoSS session (the `STAGE_GATE` upstream).
+one MaBoSS session (the `STAGE_GATE` upstream). PhysiBoSS timing has no route yet: no entry kind sets a cell definition's PhysiBoSS settings, so the export leaves them empty and PhysiCell
+1.14.2 uses its built-in values: time step 12, time tick 0.5, scaling 1.0, time stochasticity 0, no state
+inheritance, start time 0 (the source states no units).
 
 **Registry and tags.** Each configurator run is a new session; when its row is added, supersede the previous
 configurator row of this configuration (discovery, then stage A). The stage-A row has `Derived from` = the

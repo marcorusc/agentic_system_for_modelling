@@ -104,6 +104,7 @@ projection, its capture's session).
    `cycle_model` key); a `variant_of` cell definition is created like any other.
 3. Import each `intracellular` handoff onto its cell definition with `import_maboss_handoff`.
 Pass every tool argument explicitly from the design: domain, substrate parameters and Dirichlet settings, cycle models. Never use a tool default or a typical value. If the design lacks a value a tool requires, return blocked. Add no rule, link or other value.
+File names are fixed constants, not design values: `import_maboss_handoff` with `artifact_prefix` `maboss_import_<n>` (n = the handoff's 0-based position in the design's `intracellular` list) and `replace_existing` false; exports named `cell_rules.csv` and `PhysiCell_settings.xml`.
 The orchestrator compares the stage-A capture with the design before anything else uses it.
 
 - **Design.** Apply exactly the approved design: build it as above. Then, after the last structural call (any tool
