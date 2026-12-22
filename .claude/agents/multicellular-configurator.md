@@ -82,7 +82,7 @@ projection, its capture's session).
 - MCP sessions end with each run: `record_session_id` is a lineage anchor, never a live session.
   Create a new PhysiCell session for either form. Never pass `record_session_id` to any tool.
   Report the new full session ID; the orchestrator registers it (stage A: `Derived from` = the `STAGE_GATE`
-  upstream MaBoSS session or standalone decision id, plus the basis capture's session with a basis; stage B:
+  upstream MaBoSS session or standalone decision id, the basis capture's session in Artifacts; stage B:
   `Derived from` = the stage-A session).
 - Read only the file that line names; for a design, also the MaBoSS handoff manifests it lists;
   for a projection, also the design its `design.path` names and the MaBoSS handoff manifests that design lists.

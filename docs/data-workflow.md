@@ -397,8 +397,8 @@ closed: any error denies the dispatch.
 pair. The orchestrator writes `runs.json`, runs `mapping.py criteria ... --merge-into
 VALIDATION_CRITERIA.yaml` (or declares the emitted entries with `state.py
 validation-declare`), then `scripts/validate/evaluate.py`. Registry rows carry the lineage
-(a NeKo session `Derived from` the data session with proposal ids and short hashes, or from
-`seeds.json` the `data_seeds` decision id with the path and short hash in Artifacts; a standalone
+(`Derived from` holds one identifier: a NeKo session `Derived from` the data session with proposal ids and short
+hashes in Artifacts, or from `seeds.json` the `data_seeds` decision id with the path and short hash in Artifacts; a standalone
 MaBoSS session `Derived from` the standalone decision id; a
 MaBoSS row with the mapping path and short hash), and mapped states, perturbations and
 readouts get the `data-derived` tag, citing (data session, proposal id, sha256) or
@@ -436,6 +436,7 @@ multicellular-configurator from a `DATA_INPUT` line (line 2, after `STAGE_GATE`)
 | capture | `scripts/capture/recover.py`, `scripts/capture/record_physicell_config.py` | `runs/multicellular-configurator/<session>/configs/<capture>` |
 | dictionary | `python3 scripts/physicell/capture_dictionary.py runs/multicellular-configurator/<session>/invocation/<id>/tool_calls.json CAPTURE runs/orchestrator/P/physicell_design.json` | `runs/orchestrator/P/physicell_dictionary.json` (write-new), only for a capture that conforms to the design |
 | review A | validate-stage on the stage-A capture: independent scientific review and reproducibility audit | before the projection is drafted against it |
+| capture approval (after review A, and again after review B) | `stage_approval`, stage `multicellular`, `artifact` the capture's `capture.json` path and sha256, `session_id` the capture's session, `outputs` the cell definition and substrate names (stage A) or the entry ids (stage B) | |
 | projection | `python3 scripts/physicell/physicell_projection.py draft --purpose P --capture CAPTURE --design DESIGN --design-approval RECORD_ID [--dictionary FILE] [--source ...] [--data ...]`, then `check runs/orchestrator/P/physicell_projection.json` | entries: `physiboss_input`, `physiboss_output`, `rule`, `setting` |
 | projection approval | `stage_approval`, stage `physicell_projection`, `artifact` the projection path and sha256, `session_id` the capture's session, `outputs` the entry ids | |
 | apply | configurator, line 2 `DATA_INPUT {"projection": "runs/orchestrator/P/physicell_projection.json", "sha256": "...", "approval": "<record id>", "record_session_id": "<the capture's session>"}` | a new session replays the projection's design exactly, applies only the entries, exports the rules CSV before the XML |
@@ -513,9 +514,10 @@ design basis may have no input files (rules CSV, MaBoSS models, initial cells) a
 enabled rules; a revised projection is re-applied from the stage-A capture. A design takes its MaBoSS models from
 one MaBoSS session (the `STAGE_GATE` upstream).
 
-**Registry and tags.** Each configurator run is a new session. The stage-A row has `Derived from` = the
-`STAGE_GATE` upstream MaBoSS session or the standalone decision id (plus the basis capture's session with a basis);
-its Artifacts cite the design path and short sha256. The stage-B row has `Derived from` = the stage-A session; its
+**Registry and tags.** Each configurator run is a new session; when its row is added, supersede the previous
+configurator row of this configuration (discovery, then stage A). The stage-A row has `Derived from` = the
+`STAGE_GATE` upstream MaBoSS session or the standalone decision id;
+its Artifacts cite the design path and short sha256 and, with a basis, the basis capture's session. The stage-B row has `Derived from` = the stage-A session; its
 Artifacts cite the projection path and short sha256 and the verification file. Applied values are tagged `data-derived`, citing the projection path, short sha256 and
 approval id.
 

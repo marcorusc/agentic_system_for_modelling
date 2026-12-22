@@ -216,8 +216,9 @@ Calibration is a portable job the researcher approves step by step; no specialis
    applies exactly the `accept` parameters at their `best` values (only when the session's current revision equals
    `proposal.model.revision`; otherwise it returns `blocked`) and re-applies every other configured value unchanged
    (`configure_model` replaces the configuration), then reports the new revision. Tag the values
-   `data-calibrated`; register the new revision with Derived from = the calibrated session, the job id,
-   proposal short hash and approval id. The new revision needs the usual review and approval.
+   `data-calibrated`, citing the job id, proposal short hash and approval id. The session keeps its one
+   registry row (`state.py` refuses a second): cite the new revision in the state prose of `CURRENT_STATE.md`
+   and in its own review and approval records. The new revision needs the usual review and approval.
 8. **Hold-out.** `score_holdout.py <job-id> --approval <id>` (the same approval and job-binding checks as the
    hook) scores the held-out rows once, passing only the
    accepted parameters at their best values (every other parameter keeps the bundled model's default,

@@ -51,6 +51,18 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
   and `scripts/jobs/import_results.py` require it. The differential-evolution defaults
   and the solver call the runtime mirrors are unchanged in 0.15.0. The BioMASS skill's
   syntax reference and its provenance hashes are refreshed from the 2.6.0 server.
+- **Registry and review instructions say what the scripts do** (text only, from two live
+  pipelines). `Derived from` holds one identifier, and proposal ids, hashes and a basis
+  capture's session go in Artifacts (`state.py` refuses a second identifier). A session has
+  one registry row, so a calibrated ODE revision is cited in the state prose and its own
+  review and approval, not in a new row. `Artifacts` cells hold paths and short hashes, not
+  status words. `runs/index.json` is described as what it is: an index of captured handoffs,
+  configurations and invocation records. The job-folder refusal applies to
+  modelling-specialist briefs. The approval of a PhysiCell capture has stated fields, and
+  the previous configurator row is superseded when the next is added. In validate-stage,
+  the four outcomes are the orchestrator's `stage_review` vocabulary, not the reviewers',
+  and literal gate, validator and hash output is saved to a file both briefs name.
+  `check_isolation.py`'s `live_inventory_verified: false` is explained.
 
 ### Added
 

@@ -127,7 +127,7 @@ The step-by-step procedure is in [data workflow](data-workflow.md). In outline:
   margin; only trajectory values within 1e-4 outside [0,1] (engine floating point) are clamped
   and counted in `metrics.clamped_values`.
 - **Lineage:** a NeKo session built from a data session has `Derived from` = that session and
-  cites proposal ids and short hashes; one built from `seeds.json` has `Derived from` = the
+  cites proposal ids and short hashes in Artifacts; one built from `seeds.json` has `Derived from` = the
   `data_seeds` decision id (Artifacts cite the path and short hash). A MaBoSS row cites the
   mapping path and short hash; from a standalone network its `Derived from` = the standalone
   decision id. Mapped states, perturbations and readouts get the `data-derived` tag, citing a

@@ -188,8 +188,8 @@ outline:
   (replaced files kept as `.template-backup`); MaBoSS settings need `template_BM`. The report
   records the verification sha256 and never runs `./project`.
 - **Registry** (CLAUDE.md): stage-A row `Derived from` = the `STAGE_GATE` upstream MaBoSS session
-  or standalone decision id, plus the basis capture's session with a basis; Artifacts cite the
-  design path and short sha256. Stage-B row `Derived from` = the stage-A session; Artifacts cite the
+  or standalone decision id; Artifacts cite the design path and short sha256 and, with a basis,
+  the basis capture's session. Stage-B row `Derived from` = the stage-A session; Artifacts cite the
   projection and the verification file. Applied values are tagged `data-derived`.
 - **Review:** validate-stage on the stage-A capture before a projection is drafted, and on the
   verified stage-B capture before build or closure, with the reviewers' PhysiCell checklists.

@@ -20,7 +20,13 @@ The main orchestrator must:
    (`registry-handoff`); never edit its tables or the governance records directly. The
    active-stage section has no `state.py` operation: edit that section only.
 
-Return one status: `approved`, `approved_with_limitations`, `revision_required`, or `blocked`.
+The `stage_review` outcome you record is one of `approved`, `approved_with_limitations`, `revision_required`
+or `blocked`. That is your vocabulary, not the reviewers': each reviewer returns its own recommendation as its
+definition states it, so name no status values in a reviewer brief.
+
+Save the literal output of every gate, validator and `sha256sum` command the reviewers should rely on to a
+file under `runs/orchestrator/reviews/<session>/` and name that file in both briefs: reviewers cannot run
+commands, and a quoted line is not a record.
 
 
 ## Data stages and mappings
