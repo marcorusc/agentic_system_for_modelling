@@ -67,8 +67,9 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
   only). The ODE readiness status records the complete check on 2.6.0 (2026-12-22). A
   baseline with no override is the default condition `control`, declared with no
   condition. Approving the `ode_mapping` is the acceptance of its model revision as
-  calibration model, and a provisional capture is enough. One `manifest.json` per
-  completion, with a place for a later revision's. BioMASS 0.15.0's solver defaults are
+  calibration model, and a provisional capture is enough. Each completion has one
+  `manifest.json`; a later revision's completion keeps its own in a separate folder of the
+  session directory. BioMASS 0.15.0's solver defaults are
   named (LSODA, rtol = atol = 1e-8). Evidence is stored one record per stance, and the
   state `restore_session` returns counts as the inspection. The capture notes say what
   `source_transcript_sha256` hashes, that an oversized tool result is recorded as a

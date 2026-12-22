@@ -41,7 +41,7 @@ requirements below.
 | `export_approval` | Approved/exported revision: decision ID, immutable approval snapshot path, SHA-256 |
 | `bundle_path` | Provisional/exported status: listed, verified ZIP |
 
-`manifest.json` must contain the common identity fields and the identical `ode` object. The validator wants exactly one per completion, not per session: a later revision's completion keeps its own, for example under `runs/ode-modeler/<session>/completions/<capture>/`. A Markdown report and hashed artifact entries accompany it. Unknown scientific units stay explicitly unknown; the validator does not infer mechanisms or numerical assumptions.
+`manifest.json` must contain the common identity fields and the identical `ode` object. The validator wants exactly one per completion, not per session: a later revision's completion keeps its own manifest in a separate folder of the session directory and lists it by path. No script fixes that folder's name; it is never the recorder-published `runs/ode-modeler/<session>/captures/<capture>/`, which is not edited after publication. A Markdown report and hashed artifact entries accompany it. Unknown scientific units stay explicitly unknown; the validator does not infer mechanisms or numerical assumptions.
 
 ## Read-only specialist and parent completion
 
