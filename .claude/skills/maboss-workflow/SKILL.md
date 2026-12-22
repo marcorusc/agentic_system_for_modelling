@@ -177,7 +177,7 @@ network may come from a standalone approval (a researcher BNET, `STAGE_GATE` wit
   reported separately; a saving failure is never retried automatically and
   earlier runs remain intact. Report the phase and diagnostic record.
 
-## Durable runs, seeds and artifact analyses (backend 2.5.0)
+## Durable runs, seeds and artifact analyses
 
 Ordinary and mutant runs share one preservation path. Each run ID records the
 full session ID, source model revision, run kind, requested mutations,

@@ -373,9 +373,9 @@ scripts/figures/network_map.py (docs/agentic-operations.md); a figure is a deriv
 view, never evidence or a model artifact.
 Record timezone-aware ISO-8601 timestamps and preserve source timezone provenance.
 
-## Backend 2.5.0 write tools and revision binding
+## Backend write tools and revision binding
 
-The released `mcp-biomodelling-servers` 2.5.0 adds writes that need the same
+Since `mcp-biomodelling-servers` 2.5.0 the backend has writes that need the same
 explicit per-invocation authorization (`approved_tools`) as other mutations:
 NeKo `edit_interactions` (manual-literature edges between existing nodes, with
 inlined rationale, evidence summary, supporting PMIDs/citations and the exact
