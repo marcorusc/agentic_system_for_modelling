@@ -341,8 +341,9 @@ BioMASS session ID. Send at most 13 literal coherent mechanism/kinetic-law/quant
 claims, two independent reviews at most across both modes. Existing edge review
 stays the default. Reports use the immutable ODE paths above; the parent validates
 and writes Codex drafts through the approved report writer. Standalone input has
-null upstream lineage and exact source/request provenance. No calibration,
-sensitivity analysis or ODE-to-PhysiCell coupling is included.
+null upstream lineage and exact source/request provenance. No in-specialist
+calibration, sensitivity analysis or ODE-to-PhysiCell coupling is included; applying
+an approved calibration proposal is Claude-only (the Codex runtime refuses it).
 
 ## Agentic-system maintenance contracts (2026-10-05)
 
@@ -362,7 +363,8 @@ hashes, exact edits, evidence, authorization and reproduction command/patch.
 Edge evidence is immutable and ends with the validated JSON-compatible YAML footer.
 Use supporting_pmids only; candidates have dedicated reports and explicit revisions.
 Final rules/manual edges carry database-default, literature-derived, manual-literature,
-fitted-for-dynamics or readout provenance, with definitions in CLAUDE.md.
+data-derived, data-calibrated, fitted-for-dynamics or readout provenance, with
+definitions in CLAUDE.md.
 Supported scripts/validate read-only analyses of captured artifacts are permitted
 for the orchestrator; bounded/incomplete results are not proofs. This exception
 permits no direct modelling MCP calls, new model state or unapproved numerical use.
