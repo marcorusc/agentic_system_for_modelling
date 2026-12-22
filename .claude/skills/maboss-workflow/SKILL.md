@@ -78,14 +78,14 @@ executable is installed or needed.
 
 ## Tool categories
 
-- **Session management:** `create_session`, `list_sessions`, `list_artifact_sessions` (sessions with files on disk, including past server runs), `set_default_session`, `delete_session`
+- **Session management:** `create_session`, `list_sessions`, `list_artifact_sessions` (sessions with files on disk, including past server runs), `set_default_session`. `delete_session` exists on the server but is blocked for this specialist: deleting a session needs explicit researcher approval and is not done here
 - **Pipeline:** `import_neko_handoff`, `bnet_to_bnd_and_cfg`, `build_simulation`, `run_simulation`
 - **Handoff and export:** `import_neko_handoff`, `export_maboss_handoff`, `export_maboss_bnd_cfg`. `export_handoff_bundle` (inline copy of a manifest and its files) is not used here
 - **Inspection (read-only):** `get_maboss_nodes` (with `selected_nodes` for rules/rates/revision), `get_maboss_initial_state`, `get_maboss_logical_rules`, `get_maboss_mutations`, `update_maboss_parameters` (no args)
 - **Configuration:** `update_maboss_parameters` (global `parameters`, or per-node `rates` with `expected_revision`), `set_maboss_output_nodes`, `set_maboss_initial_state`, `change_maboss_rule` (validates the new rule and restores the previous one if invalid)
 - **Summary readouts:** `edit_maboss_readouts` (`add` / `set_rule`; see below)
 - **Analysis:** `get_simulation_result`, `simulate_mutation`, `visualize_network_trajectories`
-- **Housekeeping:** `list_generated_files` (accepts a persisted full session ID after restart), `clean_generated_files`
+- **Housekeeping:** `list_generated_files` (accepts a persisted full session ID after restart). `clean_generated_files` is blocked for this specialist, like `delete_session`
 
 ## Key parameters for `update_maboss_parameters`
 
