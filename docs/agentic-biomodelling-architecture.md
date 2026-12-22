@@ -151,6 +151,7 @@ change.
 | `SubagentStop` (project) | `.claude/scripts/record_specialist_invocation.py` | Persists each specialist invocation (task, tool calls and results, final output, usage) |
 | `PreToolUse` on `Write` (each modelling specialist) | `.claude/scripts/specialist_report_guard.py` | Allows only `runs/<this specialist>/<session>/report.md`, for a session seen in this invocation's MCP calls |
 | `PreToolUse` on `Read`/`Write` (literature reviewer) | `.claude/scripts/literature_file_guard.py` | Allows writes only under `evidence/reports/…`. Blocks full reads of `literature_queue.json` and SIF files |
+| `PreToolUse` on `Write`/`Edit`/`MultiEdit`/`NotebookEdit` (project) | `.claude/scripts/recorder_write_guard.py` | Refuses file-tool writes to recorded reviewer runs and invocation records (the recorder is their only writer) and to `evidence/reports/` by anyone but the literature reviewer |
 
 ODE dispatch is deliberately not gated by the stage hook. It has its own source,
 readiness and whole-model approval contract (section 5.5).
