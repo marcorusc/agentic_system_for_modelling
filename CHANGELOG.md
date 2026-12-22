@@ -116,6 +116,11 @@ These two additions and the first three fixes below were made while modelling
   `nodes.csv`. The validators read an absent output as zero only when the run manifest
   beside the trajectory is a complete MaBoSS run that lists exactly this file and
   requested the output, and report each use as `absent_outputs_read_as_zero`.
+- **The PhysiCell build report keeps the compiler output and records the MaBoSS library.**
+  The download progress meter that `make` prints while fetching MaBoSS filled most of the
+  40-line output tail; its rewritten lines now count as the one line the terminal showed.
+  The report also lists the sha256 of each MaBoSS library file the build fetched
+  (`maboss_library`), which was on record nowhere.
 - **`scripts/evidence_contract.py` run directly validated nothing and exited 0**, even for
   a file that does not exist, which could be read as a passed validation (user report).
   It now revalidates the report paths it is given with the write-time checks (edge and

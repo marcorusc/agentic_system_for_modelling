@@ -24,7 +24,8 @@ and calibrating PhysiCell is someone else's job.
   `treatment_function` (periodic switching of a substrate's Dirichlet supply, driven by the
   user parameters `treatment`, `treatment_substrate`, `treatment_period`, `treatment_duration`).
   Same needs as `template_BM`. The report records the sha256 of `main.cpp`, `Makefile` and
-  every `custom_modules/` file (`sources`).
+  every `custom_modules/` file (`sources`). For `template_BM` and `physiboss-tutorial` it also records the
+  sha256 of each MaBoSS library file the build fetched (`maboss_library`).
 
 ## Run
 

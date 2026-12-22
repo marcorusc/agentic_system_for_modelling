@@ -16,6 +16,7 @@ Steps, in order (the toolchain and the verification are checked before anything 
              (sample_projects_intracellular/boolean/tutorial: its main.cpp, custom_modules with treatment_function,
              Makefile and config folders). The sha256 of main.cpp, Makefile and every custom_modules/ file after this
              step is recorded as `sources`, so the custom code compiled into the project is on record.
+             After the build, the sha256 of each MaBoSS library file `make` fetched is recorded as `maboss_library`.
   settings   optional, --verification runs/orchestrator/<p>/physicell_verification.*.json: it must be a
              physicell_verification, schema_version 1, passed true, and its `after` capture must re-bind byte for
              byte (settings_xml.capture). The verification is then recomputed (verify_export.compute on the file's
@@ -80,11 +81,16 @@ def _which(name: str, env: dict) -> str | None:
 
 
 def _tail(text: str, lines: int = TAIL_LINES) -> str:
-    return "\n".join((text or "").splitlines()[-lines:])
+    # a progress meter rewrites its line with carriage returns: keep what the terminal showed last
+    shown = [line.rsplit("\r", 1)[-1] for line in (text or "").replace("\r\n", "\n").rstrip("\n").split("\n")]
+    return "\n".join(shown[-lines:])
 
 
 def _run(argv: list[str], env: dict, cwd: Path | None = None, timeout: int | None = None):
-    return subprocess.run(argv, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
+    # captured as bytes: text mode would turn a progress meter's carriage returns into line breaks
+    done = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, timeout=timeout)
+    done.stdout, done.stderr = (stream.decode(errors="replace") for stream in (done.stdout, done.stderr))
+    return done
 
 
 def _output(done) -> str:
@@ -283,6 +289,15 @@ def project_sources(project: Path) -> list[dict]:
             for p in paths if p.is_file() and not p.is_symlink()]
 
 
+def maboss_library(project: Path) -> list[dict]:
+    """[{path, sha256}] of the MaBoSS library files the build fetched (PhysiBoSS templates only), else []."""
+    lib = project / "addons" / "PhysiBoSS" / "MaBoSS" / "engine" / "lib"
+    if not lib.is_dir() or lib.is_symlink():
+        return []
+    return [{"path": p.relative_to(project).as_posix(), "sha256": sha256_file(p)}
+            for p in sorted(lib.iterdir()) if p.is_file() and not p.is_symlink()]
+
+
 def _scan_members(archive: tarfile.TarFile, stage: Path) -> None:
     """ValueError for any member that could write outside `stage` or is not a plain file, directory or link."""
     base = stage.resolve()
@@ -389,6 +404,9 @@ def _markdown(report: dict) -> str:
     if report.get("sources"):
         lines += ["", "## Project sources after `make " + report["template"] + "`", ""]
         lines += [f"- {s['path']} sha256 {s['sha256']}" for s in report["sources"]]
+    if report.get("maboss_library"):
+        lines += ["", "## MaBoSS library fetched by `make`", ""]
+        lines += [f"- {s['path']} sha256 {s['sha256']}" for s in report["maboss_library"]]
     settings = report.get("settings")
     if settings:
         lines += ["", "## Settings copy", "", f"- verification: {settings['verification']} (sha256 {settings['verification_sha256']})"]
@@ -443,7 +461,8 @@ def build(root: Path, template: str, version: str = DEFAULT_VERSION, dest: str |
     report = {"kind": "physicell_build", "schema_version": 1, "status": "ok", "template": template,
               "version": version, "url": URL.format(version=version), "started_at": utc_now(),
               "toolchain": tool, "jobs": jobs, "project_dir": str(final), "archive_sha256": None, "git_commit": None,
-              "project_sha256": None, "steps": [], "run_command": RUN_COMMAND, "settings": None, "sources": []}
+              "project_sha256": None, "steps": [], "run_command": RUN_COMMAND, "settings": None, "sources": [],
+              "maboss_library": []}
     make_env = dict(env, PHYSICELL_CPP=tool["compiler"])
     try:
         project, report["archive_sha256"], report["git_commit"] = download(tool, env, version, template, dest)
@@ -457,6 +476,7 @@ def build(root: Path, template: str, version: str = DEFAULT_VERSION, dest: str |
             report["settings"] = {"verification": verified.rel,
                                   "verification_sha256": hashlib.sha256(verified.raw).hexdigest(), "files": files}
         _make("make", ["make", "-j", str(jobs)], project, make_env, report["steps"])
+        report["maboss_library"] = maboss_library(project)
         binary = project / "project"
         if not binary.is_file():
             raise StepFailed("make", "make succeeded but produced no `project` executable", report["steps"][-1]["tail"])
