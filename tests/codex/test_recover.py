@@ -145,6 +145,21 @@ class RecoverTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "refusing overwrite"):
             self.run_recover(specialist="scientific-reviewer")
 
+    def test_request_echo_events_do_not_duplicate_tool_calls(self):
+        # Claude Code also logs each API request; those events repeat earlier tool blocks
+        path = self.place()
+        echo = {"type": "api-request-blob", "message": {"content": [
+            block for event in events() for block in event["message"]["content"] if isinstance(block, dict)]}}
+        rows = events()
+        path.write_text("".join(json.dumps(e) + "\n" for e in rows[:3] + [echo] + rows[3:]), encoding="utf-8")
+        result = self.run_recover()
+        folder = self.root / result["capture_path"]
+        calls = json.loads((folder / "tool_calls.json").read_text())
+        self.assertEqual([(c["type"], c.get("id", c.get("tool_use_id"))) for c in calls],
+                         [("tool_use", "call"), ("tool_result", "call"), ("tool_use", "hand")])
+        self.assertEqual(json.loads((folder / "invocation.json").read_text())["usage"]["tool_calls"], 2)
+        self.assertEqual(len((folder / "transcript.jsonl").read_text().splitlines()), 5)  # the trace keeps every event
+
     def test_reviewer_recorded_by_the_stop_hook_is_recovered_after_the_hook_event_is_appended(self):
         # Claude Code appends the SubagentStop hook's own result to the agent transcript after the hook
         # (the recorder) has run. That trailing event is not part of the run: recover re-verifies the capture.

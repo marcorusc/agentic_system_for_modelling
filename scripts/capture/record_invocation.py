@@ -237,9 +237,12 @@ def record(project, payload):
             usage_rows[message['id']] = message['usage']
         if isinstance(content, list):
             text = []
+            # A call is the assistant's block and its result the user's; other events (the logged
+            # API requests) repeat both.
+            own = {'assistant': 'tool_use', 'user': 'tool_result'}.get(event.get('type'))
             for block in content:
                 if not isinstance(block, dict): raise ValueError('transcript blocks must be objects')
-                if block.get('type') in {'tool_use', 'tool_result'}: calls.append(block)
+                if own and block.get('type') == own: calls.append(block)
                 if (event.get('type') == 'assistant' and block.get('type') == 'tool_use'
                         and block.get('name') == 'SubagentHandback'
                         and isinstance(block.get('input'), dict)
