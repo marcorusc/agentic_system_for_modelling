@@ -77,7 +77,8 @@ prints `RECOVER FAILED: ... ended without a final report`; dispatch a new review
 `state.py record` and the gate accept a review reference only if it is such a report, its
 `invocation.json` names that reviewer role and the sha256 of the report and of the brief, and the brief
 contains the reviewed artifact's sha256. A PreToolUse hook (`recorder_write_guard.py`) refuses file-tool
-writes to reviewer folders and invocation records. This raises the cost of an unreviewed approval from
+writes to reviewer folders and invocation records, and to `evidence/reports/` by any session other than
+the literature reviewer. This raises the cost of an unreviewed approval from
 citing any file to fabricating recorder output with a shell command; it is not a sandbox, and the
 researcher's approval remains self-reported. Separate researcher approval is still required
 before producing a conclusive export. A `stage_review` contains:

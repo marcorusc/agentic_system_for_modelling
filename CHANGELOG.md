@@ -162,6 +162,11 @@ These two additions and the first three fixes below were made while modelling
 - `tests/integration/physicell_smoke.py` imported `recorded_reviews` inside the
   in-process server script instead of the module, so its real-server step stopped with a
   `NameError`.
+- **Only the literature reviewer writes literature reports.** The main session could create
+  or edit a file under `evidence/reports/` with a file tool (seen in a live test). The
+  existing write guard (`recorder_write_guard.py`) now refuses such writes from every
+  session except the literature-reviewer subagent, whose own guard keeps checking the
+  report.
 
 ### Verification
 
