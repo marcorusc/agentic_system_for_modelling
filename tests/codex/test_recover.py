@@ -171,6 +171,60 @@ class RecoverTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "refusing overwrite"):
             self.run_recover(specialist="scientific-reviewer")
 
+    def cut_off(self, last_text=None, aid=AID):
+        """A reviewer transcript that stopped on a tool call: the turn limit was reached before any report."""
+        ev = [{"type": "user", "timestamp": "2026-10-05T00:00:00Z", "message": {"content": "Review X sha256 abc"}}]
+        if last_text:
+            ev.append({"type": "assistant", "timestamp": "2026-10-05T00:00:01Z", "message": {"content": [
+                {"type": "text", "text": last_text}]}})
+        ev += [{"type": "assistant", "timestamp": "2026-10-05T00:00:02Z", "message": {"content": [
+                    {"type": "tool_use", "id": "r1", "name": "Read", "input": {"file_path": "a.md"}}]}},
+               {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "r1", "content": "text"}]}}]
+        d = self.troot / project_slug(self.root) / "uuid-1" / "subagents"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"agent-{aid}.jsonl").write_text("".join(json.dumps(e) + "\n" for e in ev), encoding="utf-8")
+
+    def test_a_reviewer_cut_off_before_its_report_is_kept_as_a_trace_but_is_no_review(self):
+        # with no text at all, and with interim narration that must not pass for a report
+        for number, last_text in enumerate((None, "Let me read the next file.")):
+            aid = f"agent-cut-{number}"
+            self.cut_off(last_text, aid)
+            for role in ("scientific-reviewer", "reproducibility-auditor"):
+                with self.assertRaisesRegex(ValueError, "ended without a final report") as caught:
+                    self.run_recover(specialist=role, agent=aid)
+                self.assertIn(f"runs/{role}/{aid}", str(caught.exception))
+                self.assertIn("dispatch a new", str(caught.exception))
+                folder = self.root / "runs" / role / aid
+                meta = json.loads((folder / "invocation.json").read_text())
+                self.assertEqual(meta["record_type"], "incomplete-review")
+                self.assertNotIn("report_sha256", meta)
+                self.assertFalse((folder / "report.md").exists())  # nothing a stage_review could cite
+                self.assertTrue((folder / "transcript.jsonl").is_file())
+                self.assertTrue((folder / "tool_calls.json").is_file())
+                self.assertEqual((folder / "last_output.md").read_text(), (last_text or "") + "\n")
+                with self.assertRaisesRegex(ValueError, "ended without a final report"):  # identical retry
+                    self.run_recover(specialist=role, agent=aid)
+
+    def test_a_reviewer_with_an_empty_final_message_is_no_review(self):
+        d = self.troot / project_slug(self.root) / "uuid-1" / "subagents"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"agent-{AID}.jsonl").write_text("".join(json.dumps(e) + "\n" for e in (
+            {"type": "user", "message": {"content": "Review X"}},
+            {"type": "assistant", "message": {"content": [{"type": "text", "text": "  \n"}]}})), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "ended without a final report"):
+            self.run_recover(specialist="scientific-reviewer")
+
+    def test_cut_off_reviewer_cli_fails_without_a_review_reference(self):
+        self.cut_off()
+        env = {**os.environ, "CLAUDE_PROJECT_DIR": str(self.root)}
+        done = subprocess.run([sys.executable, str(ROOT / "scripts/capture/recover.py"), "--specialist",
+                               "reproducibility-auditor", "--agent-id", AID, "--transcript-root", str(self.troot)],
+                              env=env, text=True, capture_output=True)
+        self.assertEqual(done.returncode, 1)
+        self.assertNotIn("review:", done.stdout)
+        self.assertNotIn("RECOVERED", done.stdout)
+        self.assertTrue(done.stderr.startswith("RECOVER FAILED: the reproducibility-auditor run"), done.stderr)
+
     def test_reviewer_cli_prints_the_reference_for_the_review_record(self):
         self.place(session=None)
         env = {**os.environ, "CLAUDE_PROJECT_DIR": str(self.root)}

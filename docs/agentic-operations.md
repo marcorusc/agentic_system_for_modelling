@@ -71,7 +71,10 @@ reviewed artifact's path and sha256, and after it finishes
 `python3 scripts/capture/recover.py --specialist <reviewer> --agent-id <agentId>` records the run under
 `runs/<reviewer>/<agentId>/` (`report.md` is the reviewer's own final message; `task.txt`,
 `tool_calls.json`, `transcript.jsonl` and `invocation.json` beside it) and prints the `review:`
-reference. `state.py record` and the gate accept a review reference only if it is such a report, its
+reference. A reviewer that stopped before its final message (turn limit, interruption) left no review:
+its run is kept as a trace (`incomplete-review`, `last_output.md`, no `report.md`) and `recover.py`
+prints `RECOVER FAILED: ... ended without a final report`; dispatch a new reviewer run.
+`state.py record` and the gate accept a review reference only if it is such a report, its
 `invocation.json` names that reviewer role and the sha256 of the report and of the brief, and the brief
 contains the reviewed artifact's sha256. A PreToolUse hook (`recorder_write_guard.py`) refuses file-tool
 writes to reviewer folders and invocation records. This raises the cost of an unreviewed approval from
