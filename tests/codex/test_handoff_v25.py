@@ -230,6 +230,8 @@ class ODECurationTests(unittest.TestCase):
         relocation = json.loads((target.parent / 'relocation.json').read_text())
         self.assertEqual(relocation['curation_sha256'], self.manifest['curation_file']['sha256'])
         self.assertIn('original backend manifest', relocation['curation_binding'])
+        # written into every capture: it names no backend version, which would go stale
+        self.assertNotRegex(relocation['curation_binding'], r'\d+\.\d+')
         self.assertTrue(relocation_of(self.manifest, imported, ('network_file', 'curation_file')))
 
     def test_completion_accepts_the_original_backend_upstream_only_with_relocation(self):
@@ -490,6 +492,7 @@ class BackendV25CaptureTests(unittest.TestCase):
         self.assertTrue((target / 'parent/curation/export.abc.history.json').is_file())
         relocation = json.loads((target / 'relocation.json').read_text())
         self.assertIn('original backend manifest', relocation['parent_curation_binding'])
+        self.assertNotRegex(relocation['parent_curation_binding'], r'\d+\.\d+')
         data = json.loads(captured.read_text())
         self.assertEqual(data['readouts'], model.readouts)
         gate.verify_manifest(self.project, data, 'maboss-to-physicell', 'maboss-session', ['A', 'R'])

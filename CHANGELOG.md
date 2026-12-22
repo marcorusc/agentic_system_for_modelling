@@ -133,6 +133,10 @@ These two additions and the first three fixes below were made while modelling
   data session, so a mapping using a `validation_targets` and a `perturbations` proposal
   from two sessions was refused. Inputs are keyed by (session, proposal); a row reference
   names the session when an id repeats, and repeated `--data` flags accumulate.
+- Captures of curation-bearing handoffs no longer write "Backend 2.5.0" into
+  `relocation.json` (`curation_binding`, `parent_curation_binding`): the note named the
+  release that introduced the binding, which read as wrong on a 2.6.0 capture. Existing
+  captures are unchanged.
 - **`recover.py` on a reviewer after the stop hook.** Claude Code appends the
   SubagentStop hook's own result to the transcript after the recorder has run, so a later
   re-recording was refused as changed. Trailing SubagentStop hook events are ignored; any
