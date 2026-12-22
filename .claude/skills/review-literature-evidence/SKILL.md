@@ -17,9 +17,11 @@ For every claim:
 8. Evaluate edge existence, direction, sign, directness, and context match separately.
 9. Record conflicting evidence.
 10. State when only an abstract was reviewed.
-11. Return a JSON-compatible evidence matrix and concise narrative.
+11. Assess each PMID against the checklist fields below. The checklist is a working aid:
+    the deliverable is the report file and footer described under "Evidence records
+    and executable checks" and in the reviewer definition, not this matrix.
 
-Suggested fields:
+Checklist fields:
 
 ```json
 {
@@ -64,7 +66,7 @@ re-review uses a new claim ID and identifies what it supersedes.
   orchestrator's own read of a `network-curator` report.
 - Acting on that evidence — changing topology, removing an edge, switching
   databases — is a consequential decision and requires human approval per the
-  Scientific rules above, regardless of whether the review that informed it was
+  CLAUDE.md "Scientific rules", regardless of whether the review that informed it was
   user-directed or autonomous.
 - When invoking `literature-reviewer`, extract the exact edge subset to review
   from `literature_queue.json` yourself and inline it as literal
