@@ -46,8 +46,8 @@ configurations active.
 9. Optionally integrate intracellular MaBoSS models via PhysiBoSS.
 10. Optionally `configure_simulation_inputs()` for approved user parameters
     or an existing initial-cell CSV (see below).
-11. `get_simulation_summary()`, then export the XML and rules CSV, or a
-    portable `export_configuration_bundle()`.
+11. `get_simulation_summary()`, then export the rules CSV (when rules exist)
+    and then the XML, or a portable `export_configuration_bundle()`.
 
 **Existing configuration:**
 1. `validate_xml_file()`
