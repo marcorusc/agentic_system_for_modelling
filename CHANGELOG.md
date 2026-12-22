@@ -85,6 +85,11 @@ These two additions and the first three fixes below were made while modelling
   NeKo and MaBoSS skills no longer carry example policies, sample counts or output
   nodes that could be read as defaults, and CLAUDE.md and AGENTS.md name the isolation
   command, where the 5-edge delta limit is enforced, and all seven provenance tags.
+- **Appending a table row no longer damages earlier rows.** `state.py` stripped the outer
+  backticks of every cell it read back, so each `data-product` (or any other row append)
+  rewrote earlier cells holding several code spans with unbalanced backticks, e.g. the
+  `Source` cell of `DATA_DICTIONARY.md`. Only a cell that is a single code span is now read
+  as its content; other cells are kept as written. Found by the live pipeline test.
 - **The stage gate works after a plugin-mode setup.** `--environment-mode plugin` creates
   no modelling environment, so the gate had no Python with the backend contract package
   and refused every curation-bearing (2.x) handoff with "v2 contract validation failed"

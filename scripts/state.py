@@ -210,6 +210,15 @@ def cell(value):
     return value
 
 
+def plain(value):
+    """A cell that is one code span reads as its content; any other cell is kept as written.
+
+    Stripping the outer backticks of every cell broke cells holding several code spans: each
+    rewrite of the table (appending a row) left them with unbalanced backticks."""
+    inner = value[1:-1]
+    return inner if len(value) >= 2 and value[0] == value[-1] == "`" and "`" not in inner else value
+
+
 def table(text, headers):
     lines = text.splitlines()
     matches = [i for i, line in enumerate(lines) if [x.strip() for x in line.strip().strip("|").split("|")] == headers]
@@ -221,7 +230,7 @@ def table(text, headers):
     end = start
     rows = []
     while end < len(lines) and lines[end].startswith("|"):
-        values = [x.strip().strip("`") for x in lines[end].strip().strip("|").split("|")]
+        values = [plain(x.strip()) for x in lines[end].strip().strip("|").split("|")]
         if len(values) != len(headers):
             raise ValueError("malformed state row")
         if values[0] != "_(none yet)_":
