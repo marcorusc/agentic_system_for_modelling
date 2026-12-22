@@ -242,9 +242,23 @@ else:
             {"path": "custom_modules/custom.h", "sha256": sha(b"header")}])
         self.assertIn("custom_modules/custom.cpp sha256", (folder / "report.md").read_text())
 
+    def test_progress_meter_rewrites_do_not_fill_the_tail(self):
+        # a download inside make rewrites one line with carriage returns; the tail keeps what was shown last
+        self.fake("make", FAKES["make"].replace('print("built")', 'print("fetching\\r 10%\\r 50%\\r100% done"); print("built")'))
+        _, report = self.build()
+        self.assertEqual(report["steps"][-1]["tail"].splitlines(), ["100% done", "built"])
+
+    def test_fetched_maboss_library_is_hashed(self):
+        lib = "addons/PhysiBoSS/MaBoSS/engine/lib"
+        self.fake("make", FAKES["make"].replace('print("built")', f'p = pathlib.Path("{lib}"); p.mkdir(parents=True); '
+                                                '(p / "libMaBoSS-static.a").write_text("library"); print("built")'))
+        folder, report = self.build("template_BM")
+        self.assertEqual(report["maboss_library"], [{"path": f"{lib}/libMaBoSS-static.a", "sha256": sha(b"library")}])
+        self.assertIn(f"{lib}/libMaBoSS-static.a sha256", (folder / "report.md").read_text())
+
     def test_sources_list_only_files_present(self):
         _, report = self.build()
-        self.assertEqual(report["sources"], [])
+        self.assertEqual((report["sources"], report["maboss_library"]), ([], []))
 
     def test_existing_destination_is_refused_untouched(self):
         existing = self.dest / "PhysiCell-1.14.2-template"

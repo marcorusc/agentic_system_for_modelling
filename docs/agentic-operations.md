@@ -11,6 +11,8 @@ for its pure artifact-contract validators. No helper below calls modelling MCPs.
 Without that flag it also checks `~/.claude.json`; supply `--codex-config PATH`
 to inspect a user Codex configuration. Setup checks skill snapshots against the
 installed/pinned backend version. An unsafe registration or permission is a failure.
+Its `live_inventory_verified` is always false: the script reads configuration and starts no server, so the
+live check is the orchestrator's own tool list.
 The four Claude transports use distinct `neko-agent`, `maboss-agent`,
 `physicell-agent`, `biomass-agent` names and remain specialist-inline only.
 
@@ -52,6 +54,7 @@ in provenance; convert before comparing dates across midnight.
 | `validation` | Supported artifact-validator JSON output; only updates already declared criterion IDs |
 | `checkpoint` | Full content-commit SHA and `summary`; no self-referential metadata commit |
 | `data-product` | Exactly `name`, `type`, `meaning`, `unit`, `identifiers`, `source_session` (data session ID), `path`, `sha256` (verified), `release`, `decision_id`, `notes`; appends a `DATA_DICTIONARY.md` row. `decision_id` must be the `id` of the researcher's `stage_approval` (stage `data`, same `session_id`, `artifact` = that session's unchanged `handoff.json`), recorded with `record` after `receive.py` prints `RECEIVED <id> OK`; the product must be a handoff artifact and a proposal's id must be in the record's `outputs` (see [data workflow](data-workflow.md)) |
+| `ode-authorization` | Exactly `decision_id`, `session_id`, `action` (`preserve_ode_candidates` or `export_model_bundle`), one-line `scope` and `instruction`, plus `revision` for `export_model_bundle`; appends the plain-text block of `docs/ode-contract.md` to `DECISIONS.md` and returns it as `block` for the session snapshot |
 
 An artifact reference is `{"path":"repository/relative/file","sha256":"..."}`.
 Hashes are verified, not accepted as annotations. A validation result contains
@@ -77,7 +80,8 @@ prints `RECOVER FAILED: ... ended without a final report`; dispatch a new review
 `state.py record` and the gate accept a review reference only if it is such a report, its
 `invocation.json` names that reviewer role and the sha256 of the report and of the brief, and the brief
 contains the reviewed artifact's sha256. A PreToolUse hook (`recorder_write_guard.py`) refuses file-tool
-writes to reviewer folders and invocation records. This raises the cost of an unreviewed approval from
+writes to reviewer folders and invocation records, and to `evidence/reports/` by any session other than
+the literature reviewer. This raises the cost of an unreviewed approval from
 citing any file to fabricating recorder output with a shell command; it is not a sandbox, and the
 researcher's approval remains self-reported. Separate researcher approval is still required
 before producing a conclusive export. A `stage_review` contains:
@@ -324,7 +328,7 @@ Discovery (a new configuration only): dispatch the multicellular-configurator wi
 to call `get_available_cycle_models`; the design's `cycle_models` copies the recorded `{key, name}` output. The
 stage-A capture passes validate-stage before the projection is drafted against it, the verified stage-B capture
 before build or closure. Registry: stage A `Derived from` = the `STAGE_GATE` upstream MaBoSS session or standalone
-decision id (plus the basis capture's session), Artifacts the design path and short sha256; stage B `Derived from` =
+decision id, Artifacts the design path and short sha256 (plus the basis capture's session); stage B `Derived from` =
 the stage-A session, Artifacts the projection path and short sha256 and the verification file.
 
 ```
@@ -465,7 +469,8 @@ final message as the immutable `report.md`), immutable invocation records, resou
 metadata, index recovery and usage tables. The server still chooses its original artifact root;
 these repository helpers capture exports without fixing category B server behavior.
 Missing usage/resource fields remain null, not invented. Artifact copy and index
-publication are separate recoverable operations.
+publication are separate recoverable operations. A later run on the same session keeps
+the first `report.md`; its own report is `invocation/<agentId>/final_report.md`.
 
 Claude Code 2.1.311 does not reliably fire `SubagentStop` for background subagents, so
 after every specialist completion the orchestrator runs `python3 scripts/capture/recover.py

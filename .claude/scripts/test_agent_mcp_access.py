@@ -197,7 +197,7 @@ PHYSICELL_DATA_RULES = (
     "`record_session_id` is a lineage anchor, never a live session", "Create a new PhysiCell session for either form",
     "Never pass `record_session_id` to any tool", "Report the new full session ID",
     "the orchestrator registers it (stage A: `Derived from` = the `STAGE_GATE`\n  upstream MaBoSS session or standalone "
-    "decision id, plus the basis capture's session with a basis; stage B:\n  `Derived from` = the stage-A session).",
+    "decision id, the basis capture's session in Artifacts; stage B:\n  `Derived from` = the stage-A session).",
     "Never infer units", "get_available_cycle_models()",
     "take names and values only from the verified files named on the `DATA_INPUT` line",
     "Never re-add a captured configuration's rules by hand; if the captured configuration has a rules CSV, return blocked.",

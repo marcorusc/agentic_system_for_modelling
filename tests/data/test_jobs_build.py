@@ -55,7 +55,8 @@ class SettingsTests(unittest.TestCase):
             self.assertEqual(data["restarts"], restarts)
             self.assertEqual(len(data["seeds"]), restarts)
             self.assertEqual(data["optimizer_options"], {
-                "strategy": "best1bin", "maxiter": 50, "popsize": 3, "tol": 1e-4, "mutation": 0.1,
+                # the BioMASS defaults, except mutation: 0.1 stops early with few fitted parameters
+                "strategy": "best1bin", "maxiter": 50, "popsize": 3, "tol": 1e-4, "mutation": [0.5, 1.0],
                 "recombination": 0.5, "polish": False})
             self.assertEqual(data["workers"], 1)
             self.assertEqual(data["reproduce_rtol"], 1e-3)

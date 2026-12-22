@@ -69,7 +69,8 @@ one-time hold-out scoring.
 
 The procedure is in [ODE workflow](ode-workflow.md). In outline:
 
-1. **Mapping.** A measurement table is mapped onto a captured, accepted model revision.
+1. **Mapping.** A measurement table is mapped onto a captured model revision (approving the
+   mapping accepts it as calibration model; a provisional capture is enough).
    `ode_mapping.py draft`, fill with the researcher, `check`.
 2. **Approval.** The researcher approves the mapping (`ode_mapping`).
 3. **Build and launch.** `build.py` writes the bundle. A launcher runs it; `fetch` places
@@ -109,7 +110,7 @@ The procedure is in [ODE workflow](ode-workflow.md). In outline:
 - **Settings:** restarts, seed per restart, `optimizer_options`, `workers`, parallel
   restarts (capped at cores // workers, 1 for `workers: -1`), SLURM limits, good-fit margin and `reproduce_rtol` (default 1e-3). BioMASS
   defaults: `best1bin`, `maxiter=50`, `popsize=3`, `tol=1e-4`, `mutation=0.1`,
-  `recombination=0.5`, `polish=False`, `workers=1`.
+  `recombination=0.5`, `polish=False`, `workers=1`. The templates use them except `mutation=[0.5, 1.0]`.
 - **Objective:** the unweighted sum of squared differences over `use=fit` rows. `error` is
   reported only. A solver failure or non-finite prediction scores 1e12.
 - **`job.json`** (`kind: biomass-calibration`): job id, mapping path, hash and approval,
@@ -123,7 +124,8 @@ The procedure is in [ODE workflow](ode-workflow.md). In outline:
 - **Ode-modeler `DATA_INPUT`** (line 1): `{"calibration", "sha256", "approval", "record_session_id",
   "accept"}`; `record_session_id` = the proposal's ODE session, `accept` = the approval's `outputs`.
 - **Lineage:** values get the tag `data-calibrated`, citing job id, proposal hash and
-  approval id. The new revision's row has Derived from = the calibrated session.
+  approval id. The session keeps its one registry row; the new revision is cited in the state prose and
+  in its own review and approval records.
 
 ## 6. Guardrails and threat model
 
@@ -147,7 +149,8 @@ The procedure is in [ODE workflow](ode-workflow.md). In outline:
 ## 7. Known limitations
 
 - **Restart agreement is a heuristic,** not identifiability analysis.
-- **BioMASS defaults stop early** with few fitted parameters. Raise `popsize` and `maxiter`.
+- **The BioMASS default `mutation` 0.1 stops early** with few fitted parameters. The settings templates use
+  `[0.5, 1.0]`; raise `popsize` if restarts still disagree. A higher `maxiter` alone does not help.
 - **`biomass==0.15.0` is pinned** (0.14.0 until server 2.6.0). A server upgrade changes it, and import refuses a
   mismatch: an export or job made with the earlier pin is refused, so re-export the model and rebuild the job.
 - **No offline installs.** Lab machines need internet and a POSIX shell.

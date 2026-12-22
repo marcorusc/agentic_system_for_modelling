@@ -45,15 +45,67 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
   record and the registry row. The skills also
   record that `add_nodes(autoconnect=True)` can add edges among nodes already present
   and that `max_len` above 4 is accepted only by `apply_global_connection`.
+- The calibration settings templates widen `mutation` to `[0.5, 1.0]`. With the BioMASS
+  default 0.1 and two fitted parameters, four of five restarts of a live job stopped after
+  14 to 22 of 200 generations at scores 60 to 160 times the best one. Rerun on the same
+  bundle and seeds, `[0.5, 1.0]` brought all five restarts to the best score in 37 to 51
+  generations, and `tol` 0 did not help. The advice in `docs/ode-workflow.md`,
+  `docs/data-workflow.md`, `docs/data-to-ode-calibration-architecture.md` and
+  `scripts/jobs/settings.py` named the wrong lever (`maxiter`) and is corrected. Existing
+  settings files and jobs are unchanged.
 - **BioMASS 0.15.0 in calibration jobs.** `setup/biomass-calibration.lock` now locks
   `biomass==0.15.0` (only BioMASS upgraded, plus its new `jinja2`/`markupsafe`
   dependencies; numpy, scipy and pandas pins unchanged), and `scripts/ode/model_zip.py`
   and `scripts/jobs/import_results.py` require it. The differential-evolution defaults
   and the solver call the runtime mirrors are unchanged in 0.15.0. The BioMASS skill's
   syntax reference and its provenance hashes are refreshed from the 2.6.0 server.
+- **Registry and review instructions say what the scripts do** (text only, from two live
+  pipelines). `Derived from` holds one identifier, and proposal ids, hashes and a basis
+  capture's session go in Artifacts (`state.py` refuses a second identifier). A session has
+  one registry row, so a calibrated ODE revision is cited in the state prose and its own
+  review and approval, not in a new row. `Artifacts` cells hold paths and short hashes, not
+  status words. `runs/index.json` is described as what it is: an index of captured handoffs,
+  configurations and invocation records. The job-folder refusal applies to
+  modelling-specialist briefs. The approval of a PhysiCell capture has stated fields, and
+  the previous configurator row is superseded when the next is added. In validate-stage,
+  the four outcomes are the orchestrator's `stage_review` vocabulary, not the reviewers',
+  and literal gate, validator and hash output is saved to a file both briefs name.
+  `check_isolation.py`'s `live_inventory_verified: false` is explained.
+- **Capture and ODE instructions answer what a live ODE pipeline had to work out** (text
+  only). The ODE readiness status records the complete check on 2.6.0 (2026-12-22). A
+  baseline with no override is the default condition `control`, declared with no
+  condition. Approving the `ode_mapping` is the acceptance of its model revision as
+  calibration model, and a provisional capture is enough. Each completion has one
+  `manifest.json`; a later revision's completion keeps its own in a separate folder of the
+  session directory. BioMASS 0.15.0's solver defaults are
+  named (LSODA, rtol = atol = 1e-8). Evidence is stored one record per stance, and the
+  state `restore_session` returns counts as the inspection. The capture notes say what
+  `source_transcript_sha256` hashes, that an oversized tool result is recorded as a
+  pointer, that a later run keeps the session's first `report.md`, and that
+  `record_ode_artifacts.py --invocation` reads Codex runtime records only.
+- **Boolean and PhysiCell instructions state the conventions a live pipeline tripped on** (text
+  only). A MaBoSS session ends with its run, so a later run is a new session re-importing
+  the same approved handoff with the same model revision. The `output_nodes` of the NeKo
+  export are the exact ordered list every later approval and `STAGE_GATE` names. The NeKo
+  export also writes a lineage sidecar its result does not list, and a restored session's
+  history has no inference policies. MaBoSS trajectory rows are time windows labelled by
+  their start. A single contrast is stated against a null-reference context. For PhysiCell:
+  file names are fixed constants (`maboss_import_<n>`, `cell_rules.csv`,
+  `PhysiCell_settings.xml`), cycle rates stay library defaults until a stage-B setting
+  (`live`: 0.0 1/min), an omitted steepness means 10 in PhysiCell 1.14.2, PhysiBoSS timing
+  has no route yet and its built-in values are named, and a value stated only in
+  conversation must be saved under `inputs/` before it can be cited. A stale limitation
+  bullet is corrected: conformance does check each carrier's `.bnd`/`.cfg` bytes.
 
 ### Added
 
+- **`state.py ode-authorization` writes the ODE authorization blocks.** `docs/ode-contract.md`
+  requires a plain-text `Decision:` / `Status:` / `Session:` / `Action:` block in `DECISIONS.md`
+  for provisional saving and for conclusive export, but no script could write it, while direct
+  edits of `DECISIONS.md` are forbidden; in a live pipeline the orchestrator edited the file by
+  hand. The new operation appends the block (with one-line scope and instruction), refuses a
+  repeated decision ID or a line break that could forge a second block, and returns the text to
+  save as the session snapshot.
 - **Network figures for reports** (`scripts/figures/network_map.py`). The orchestrator draws a
   captured NeKo SIF or a BNET as an SBGN activity-flow map with
   [momapy](https://github.com/momapy/momapy) 0.17.0: an SVG for the report, the SBGN-ML
@@ -109,18 +161,36 @@ These two additions and the first three fixes below were made while modelling
   Python still wins and nothing is downloaded at gate time. The error now tells a refused
   manifest from a missing or old contract package and names the remedy
   (`tests/codex/test_contract_python.py`).
+- **An export that `recover.py` cannot read is reported.** Claude Code stores a very large
+  tool result as a pointer. `recover.py` found no path in such an export result and skipped
+  it without a word (a MaBoSS handoff export in a live pipeline). It now prints
+  `export WARNING: <tool> result could not be read`; the exports folder and its manifest
+  are unchanged.
 - **Mappings can combine several data sessions.** Proposal ids restart at `P1` in every
   data session, so a mapping using a `validation_targets` and a `perturbations` proposal
   from two sessions was refused. Inputs are keyed by (session, proposal); a row reference
   names the session when an id repeats, and repeated `--data` flags accumulate.
+- Captures of curation-bearing handoffs no longer write "Backend 2.5.0" into
+  `relocation.json` (`curation_binding`, `parent_curation_binding`): the note named the
+  release that introduced the binding, which read as wrong on a 2.6.0 capture. Existing
+  captures are unchanged.
 - **`recover.py` on a reviewer after the stop hook.** Claude Code appends the
   SubagentStop hook's own result to the transcript after the recorder has run, so a later
   re-recording was refused as changed. Trailing SubagentStop hook events are ignored; any
   other added event still makes the transcript differ.
+- **The hold-out score file says when it was scored and shows its rows.** `holdout_score.json`
+  held only the score and the row count, and the per-row report was deleted with the
+  temporary folder, so the one-time score could not be read row by row. It now keeps
+  `scored_at` and, per hold-out measurement, the data, target and prediction (`predictions`).
 - **A MaBoSS output that is zero at every time point.** The backend omits that column from
   `nodes.csv`. The validators read an absent output as zero only when the run manifest
   beside the trajectory is a complete MaBoSS run that lists exactly this file and
   requested the output, and report each use as `absent_outputs_read_as_zero`.
+- **The PhysiCell build report keeps the compiler output and records the MaBoSS library.**
+  The download progress meter that `make` prints while fetching MaBoSS filled most of the
+  40-line output tail; its rewritten lines now count as the one line the terminal showed.
+  The report also lists the sha256 of each MaBoSS library file the build fetched
+  (`maboss_library`), which was on record nowhere.
 - **`scripts/evidence_contract.py` run directly validated nothing and exited 0**, even for
   a file that does not exist, which could be read as a passed validation (user report).
   It now revalidates the report paths it is given with the write-time checks (edge and
@@ -130,11 +200,26 @@ These two additions and the first three fixes below were made while modelling
   reached through a symlinked directory (macOS `/tmp`, a linked checkout) is accepted; a
   symlinked report is still refused. The `review-literature-evidence` skills and
   `docs/agentic-operations.md` give the command.
+- **`tool_calls.json` lists each tool call once.** Recent Claude Code transcripts also log
+  each API request, and the recorder copied the tool blocks those events repeat, so about
+  half of the entries were duplicates (the `usage.tool_calls` count was already right).
+  It now takes a call from the assistant's event and a result from the user's event only;
+  `transcript.jsonl` still keeps every event. A reviewer run recorded before this change
+  keeps its file, so running `recover.py` on it again reports
+  `existing invocation content changed; refusing overwrite`; the stored record stays valid.
 - **Library modules no longer exit 0 when run directly.** Every module under `scripts/`
   that is not a command now stops with a non-zero status and says that it validated
   nothing (the validators name `scripts/validate/evaluate.py`). A test requires each new
   module to be a command or to carry the guard. The calibration bundle's `compare.py` is
   left byte-identical.
+- **The calibration proposal shows early stops and does not call one restart agreement.** In
+  a live calibration four of five restarts stopped after 14 to 22 of 200 generations, yet the
+  report showed no generation count, printed `poorly constrained: no` from a single good
+  restart, and listed "good restarts: 2" for restart number 2. `import_results.py` now
+  records `generations` per restart (the rows of its trace) and `max_generations`, sets
+  `poorly_constrained` to null (`n/a (1 good restart)`) when only one restart is good, and
+  prints "good restarts: 1 of 5 (restart 2)". A job imported before this change keeps its
+  proposal; importing it again is refused because the files would differ.
 - **Clearer refusals after an update.** Setup names an agent file left with merge-conflict
   markers and the command that restores it, instead of "Unsupported command field". A
   BioMASS export or job result from another BioMASS release is refused with the version
@@ -142,6 +227,11 @@ These two additions and the first three fixes below were made while modelling
 - `tests/integration/physicell_smoke.py` imported `recorded_reviews` inside the
   in-process server script instead of the module, so its real-server step stopped with a
   `NameError`.
+- **Only the literature reviewer writes literature reports.** The main session could create
+  or edit a file under `evidence/reports/` with a file tool (seen in a live test). The
+  existing write guard (`recorder_write_guard.py`) now refuses such writes from every
+  session except the literature-reviewer subagent, whose own guard keeps checking the
+  report.
 
 ### Verification
 

@@ -1,6 +1,6 @@
 """Verify relocated NeKo history companions with the backend's own parser.
 
-Backend 2.5.0 binds ``curation_file`` to the model artifact's original absolute
+The backend (since 2.5.0) binds ``curation_file`` to the model artifact's original absolute
 path, so ``verify_handoff_manifest`` rejects any relocated copy. Captures verify
 the live original first, then check that each relocated reference differs only
 in its path and that the copied companion bytes parse against the original
@@ -11,7 +11,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-CURATION_NOTE = ('Backend 2.5.0 binds curation_file to the original model path; import the '
+CURATION_NOTE = ('The backend binds curation_file to the original model path; import the '
                  'original backend manifest. This copy is the immutable gate/approval record.')
 
 

@@ -21,8 +21,8 @@ class RecorderWriteGuardTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
 
-    def run_guard(self, tool: str, path: str | None, raw: str | None = None, cwd: str | None = None):
-        event = {"tool_name": tool, "tool_input": {} if path is None else {"file_path": path}}
+    def run_guard(self, tool: str, path: str | None, raw: str | None = None, cwd: str | None = None, **caller):
+        event = {"tool_name": tool, "tool_input": {} if path is None else {"file_path": path}, **caller}
         if cwd is not None:
             event["cwd"] = cwd
         return subprocess.run([sys.executable, str(GUARD)], input=json.dumps(event) if raw is None else raw,
@@ -55,11 +55,27 @@ class RecorderWriteGuardTests(unittest.TestCase):
 
     def test_other_writes_and_tools_pass(self) -> None:
         for path in ("MODEL_SPEC.md", "runs/orchestrator/reviews/summary.md", "runs/network-curator/s1/notes.md",
-                     "runs/orchestrator/p1/invocation-notes.md", "evidence/reports/s1/A__B.md",
+                     "runs/orchestrator/p1/invocation-notes.md", "evidence/notes.md",
                      str(self.root.parent / "elsewhere/runs/scientific-reviewer/x.md")):
             with self.subTest(path=path):
                 self.assertEqual(self.run_guard("Write", path).returncode, 0)
         self.assertEqual(self.run_guard("Read", "runs/scientific-reviewer/a1/report.md").returncode, 0)
+
+    def test_only_the_literature_reviewer_writes_evidence_reports(self) -> None:
+        reviewer = {"agent_type": "literature-reviewer", "agent_id": "a1"}
+        for path in ("evidence/reports/s1/A__B.md", "evidence/reports/s1/candidates/A__B.r2.md",
+                     "evidence/Reports/s1/ode/C1.md", str(self.root / "evidence/reports/s1/A__B.md")):
+            with self.subTest(path=path):
+                self.assertEqual(self.run_guard("Write", path, **reviewer).returncode, 0)
+                for caller in ({}, {"agent_type": "network-curator", "agent_id": "a1"},
+                               {"agent_type": "literature-reviewer"}, {"agent_type": "literature-reviewer", "agent_id": " "}):
+                    for tool in ("Write", "Edit"):
+                        result = self.run_guard(tool, path, **caller)
+                        self.assertEqual(result.returncode, 2, (caller, result))
+                        self.assertIn("dispatch the literature-reviewer", result.stderr)
+                        self.assertNotIn("recover.py", result.stderr)
+        # the reviewer is still refused where the recorder is the only writer
+        self.assertEqual(self.run_guard("Write", "runs/scientific-reviewer/a1/report.md", **reviewer).returncode, 2)
 
     def test_malformed_events_block(self) -> None:
         self.assertEqual(self.run_guard("Write", None).returncode, 2)

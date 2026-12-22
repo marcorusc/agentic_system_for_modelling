@@ -41,7 +41,7 @@ requirements below.
 | `export_approval` | Approved/exported revision: decision ID, immutable approval snapshot path, SHA-256 |
 | `bundle_path` | Provisional/exported status: listed, verified ZIP |
 
-`manifest.json` must contain the common identity fields and the identical `ode` object. A Markdown report and hashed artifact entries accompany it. Unknown scientific units stay explicitly unknown; the validator does not infer mechanisms or numerical assumptions.
+`manifest.json` must contain the common identity fields and the identical `ode` object. The validator wants exactly one per completion, not per session: a later revision's completion keeps its own manifest in a separate folder of the session directory and lists it by path. No script fixes that folder's name; it is never the recorder-published `runs/ode-modeler/<session>/captures/<capture>/`, which is not edited after publication. A Markdown report and hashed artifact entries accompany it. Unknown scientific units stay explicitly unknown; the validator does not infer mechanisms or numerical assumptions.
 
 ## Read-only specialist and parent completion
 
@@ -91,6 +91,8 @@ Session: FULL_BIOMASS_SESSION_ID
 Action: preserve_ode_candidates
 ```
 
+Write it with `python3 scripts/state.py ode-authorization --input <json file>` (`decision_id`, `session_id`, `action`, and one line each of `scope` and `instruction`); never edit `DECISIONS.md` by hand. The command appends the block, followed by `Scope:`, `Instruction:` and `Recorded:` lines, and prints it as `block`: save exactly that text as the snapshot file in the ODE session directory.
+
 Do not request a fresh approval merely to populate this record or save a later candidate within that same scope. A new or expanded scientific scope still requires the applicable researcher decision. The session-bound record can authorize preservation of successive candidate revisions; it cannot approve their assumptions or authorize their simulation.
 
 ### Conclusive export approval
@@ -105,7 +107,7 @@ Revision: rev_0123456789abcdef0123456789abcdef
 Action: export_model_bundle
 ```
 
-The block retains the source branch's meaning of conclusive export approval. A provisional export of the same tool is governed by the workflow record above. Later unrelated decisions may be appended without invalidating the snapshot. A different model revision needs the appropriate new scientific acceptance; an old approval does not transfer automatically.
+Write it with the same command, `action` `export_model_bundle` plus the exact `revision`. The block retains the source branch's meaning of conclusive export approval. A provisional export of the same tool is governed by the workflow record above. Later unrelated decisions may be appended without invalidating the snapshot. A different model revision needs the appropriate new scientific acceptance; an old approval does not transfer automatically.
 
 These checks establish consistency, not proof of researcher identity or scientific truth. The orchestrator must derive the records from actual user authorization and apply the exact tool permissions when dispatching work.
 

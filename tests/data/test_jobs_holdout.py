@@ -76,6 +76,19 @@ class HoldoutTests(HoldoutFixture):
         self.assertIn("model default", data["note"])
         self.assertEqual(data["proposal"]["sha256"], sha((self.root / self.proposal_rel).read_bytes()))
         self.assertFalse(list(self.job_dir.glob(".holdout-*")))
+        # when it was scored, and the rows behind the score (none from a runner that returns none)
+        self.assertRegex(data["scored_at"], r"\A\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00\Z")
+        self.assertIsNone(data["predictions"])
+
+    def test_the_scored_rows_are_kept_in_the_file(self):
+        self.make_proposal()
+        self.approve_calibration()
+        rows = {"h1": {"use": "holdout", "role": "fit_target", "target": 1.2, "prediction": 1.1}}
+
+        def runner(root, job_id, params_file):
+            return {"score": 0.01, "n_rows": 1, "failed": [], "params": dict(NOMINAL), "predictions": rows}
+        path = score_holdout.score_holdout(self.root, self.job_id, "cal-1", runner=runner)
+        self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["predictions"], rows)
 
     def test_failed_holdout_predictions_write_nothing(self):
         # PR 16 review score_holdout.py:115: a solver failure (PENALTY) is never the one-time hold-out score
@@ -113,7 +126,8 @@ class HoldoutTests(HoldoutFixture):
         with mock.patch.object(score_holdout.launch, "validate", side_effect=fake_validate):
             reports.append({"score": 0.5, "params": effective, "predictions": rows})
             self.assertEqual(score_holdout.default_runner(self.root, self.job_id, params),
-                             {"score": 0.5, "n_rows": 1, "failed": ["h2"], "params": effective})
+                             {"score": 0.5, "n_rows": 1, "failed": ["h2"], "params": effective,
+                              "predictions": {k: rows[k] for k in ("h1", "h2", "h3")}})  # hold-out rows only
             reports.append({"score": 0.0, "params": effective, "predictions": {"f1": rows["f1"]}})
             self.assertEqual(score_holdout.default_runner(self.root, self.job_id, params)["n_rows"], 0)
             reports.append({"score": 0.0, "params": effective})

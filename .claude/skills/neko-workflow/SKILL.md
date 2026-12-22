@@ -60,7 +60,10 @@ Boolean-model simulation, `export_neko_handoff` hands off to
    - `export_neko_handoff(biological_context=..., output_nodes=[...])` —
      typed MaBoSS transfer, default choice. Records sanitized Boolean
      nodes, declared outputs, package versions, history state, artifact
-     digests and a typed history companion (`curation_file`).
+     digests and a typed history companion (`curation_file`). It also writes
+     `<bnet>.lineage.json` beside the BNET: the tool result does not list it, and
+     the capture collects it. `output_nodes` is the exact ordered list every later
+     approval and `STAGE_GATE` must name; another selection needs a new export.
    - `export_network(format='bnet')` — standalone BNET only, no provenance.
      Fails unless the network is fully connected and has no bimodal
      interactions; run `analyze_connectivity()` first. `format='sif'` has no
@@ -98,7 +101,8 @@ explicitly authorizes a restore:
    lines; Grep count mode, pattern `^[^#\s]`). A mismatch is a blocker.
 3. Report the new full session ID as derived from the old session, the SIF path and
    its `exports.json` sha256, and the counts compared. The pre-import history exists
-   only in the captured history export.
+   only in the captured history export, and so do the inference policies: the server
+   records them only on a connection operation, so cite the old export for them.
 4. Finish with the SIF + history exports (step 9).
 
 ## Tool categories

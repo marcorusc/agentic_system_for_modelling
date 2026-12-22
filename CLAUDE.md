@@ -21,7 +21,8 @@ Durable files, never chat or memory, define scientific state:
 - evidence/reports/<neko-session>/<source>__<target>.md: immutable edge reviews;
   candidates/ contains proposed-edge reports, .r2.md etc. explicit revisions.
   Never overwrite evidence or reuse another session's report location.
-- inputs/: preserved user sources; runs/index.json: script-maintained artifact/usage index.
+- inputs/: preserved user sources; runs/index.json: script-maintained index of captured handoffs and
+  configurations and of specialist invocation records; cite every other file by path and sha256.
 
 ## Main-agent role and isolation
 
@@ -67,8 +68,8 @@ Only the canonical line may carry a `DATA_INPUT` payload (prose mentions are fin
 starting a line or followed by `{` soon after or on the next line is refused); name a `runs/data-analyst` path nowhere else in
 these briefs; the dispatch hook refuses it (a bare data session id without `DATA_INPUT` too,
 and any data session other than the one `DATA_INPUT` names). Seeds and mapping files may be named only on the
-`DATA_INPUT` line (the hook refuses any other, recognised by content). Registry: a NeKo session built from seeds has `Derived from`
-= the data session (proposal ids and short hashes) or, for `seeds.json`, the `data_seeds` decision id
+`DATA_INPUT` line (the hook refuses any other, recognised by content). Registry (`Derived from` holds one identifier): a NeKo session built from seeds has `Derived from`
+= the data session (Artifacts cites the proposal ids and short hashes) or, for `seeds.json`, the `data_seeds` decision id
 (Artifacts cites the path and short hash); a MaBoSS row cites the mapping path and short hash, and
 from a standalone network has `Derived from` = the standalone decision id. Tag mapped states,
 perturbations and readouts `data-derived`.
@@ -165,6 +166,9 @@ registered with `Derived from` = the old session (the restore run never passes t
 old ID to a NeKo tool: two bound sessions block recording); it needs fresh stage approvals
 (approvals bind to session/state). The old session's literature reports remain
 evidence for identical edges, cited from `evidence/reports/<old session>/`, never copied.
+A MaBoSS session also ends with its run: a later run (e.g. the handoff export) is a new session that re-imports the
+same approved handoff and repeats approved edits, has the same `Derived from`, supersedes the old row and must
+report the same model revision as the reviewed runs.
 Handoff is pending during review, approved only after researcher sign-off, exported
 only after a verified conclusive artifact exists. Downstream sessions require the
 exact upstream exported session: NeKo -> MaBoSS -> PhysiCell. These approvals do not
@@ -271,7 +275,7 @@ mapping, job id, sha256) and refuses anything else, incl. any other proposal or 
 brief; the modeler takes the session and the parameter names only from that line. Score the hold-out once with
 `scripts/jobs/score_holdout.py <job-id> --approval <id>`. Restart agreement and poorly-constrained flags are
 heuristics, not identifiability proofs. The hook also refuses ODE briefs naming a data-analyst path/session
-id or an orchestrator seeds/mapping/ode_mapping/calibration file without a `DATA_INPUT` line. Any brief naming a
+id or an orchestrator seeds/mapping/ode_mapping/calibration file without a `DATA_INPUT` line. Any modelling-specialist brief naming a
 path under a job folder (`runs/orchestrator/<p>/jobs/`, e.g. report.md) or `inputs/calibration-results/` is
 refused, except the ode-modeler's `DATA_INPUT` proposal and its own job folder. Hold-out scoring
 uses the bundled model with only the accepted values (the rest keep the model defaults), writes nothing when a
@@ -295,8 +299,8 @@ session: the stage-A capture is bound to the design by that DATA_INPUT line in i
 (a new session replays the design, then applies only the entries) -> `recover.py`, capture ->
 `scripts/physicell/verify_export.py <projection> <capture>` -> validate-stage on the verified capture before build
 or closure; use only a passed verification, optionally with the `physicell-build` skill. Registry: the stage-A row
-has `Derived from` = the `STAGE_GATE` upstream MaBoSS session or standalone decision id (plus the basis capture's
-session with a basis), Artifacts the design path and short sha256; the stage-B row has `Derived from` = the stage-A
+has `Derived from` = the `STAGE_GATE` upstream MaBoSS session or standalone decision id, Artifacts the design path and
+short sha256 (plus the basis capture's session with a basis); the stage-B row has `Derived from` = the stage-A
 session, Artifacts the projection path and short sha256 and the verification file. Limitations: a design basis may have no input files (rules, MaBoSS, initial cells), since
 the server cannot reload them; a design takes its MaBoSS models from one MaBoSS session. Applied values are tagged
 `data-derived` (projection path, short sha256, approval id). See docs/data-workflow.md.

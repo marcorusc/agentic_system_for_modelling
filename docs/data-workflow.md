@@ -256,7 +256,8 @@ parsed by scripts. The orchestrator translates them into the exact, checked `map
 `inputs/` and may show an example structure in chat. Who reads what: papers go to the
 orchestrator (or `literature-reviewer` for edge evidence); small tables and stated observations
 go to the orchestrator; raw omics and microscopy go to `data-analyst`, whose approved proposal
-is then cited. Briefs never contain data values.
+is then cited. A value stated only in conversation is not citable: save it as a file under
+`inputs/` first. Briefs never contain data values.
 
 | Route | Path |
 |---|---|
@@ -337,7 +338,10 @@ Rules enforced by `check`:
   missing nodes and the dispatch hook refuses the same mapping;
 - criterion methods are `scenario_contrast`, `ordered_peaks` and `canonical_cycles`;
   `boolean_structure` is declared directly in `VALIDATION_CRITERIA.yaml`;
-- `scenario_contrast` needs different test and reference contexts.
+- `scenario_contrast` needs different test and reference contexts. It compares two contrasts (four
+  trajectories), so a single one (perturbed against control in one context) is stated against a
+  null-reference context: a context in which the perturbation cannot change the readout, at the cost
+  of that extra context's runs.
 
 Rules enforced by `criteria`: `runs.json` is under `runs/orchestrator/`, trajectories are
 saved artifacts under `runs/boolean-dynamics-modeler/`, and one trajectory cannot serve two
@@ -397,8 +401,8 @@ closed: any error denies the dispatch.
 pair. The orchestrator writes `runs.json`, runs `mapping.py criteria ... --merge-into
 VALIDATION_CRITERIA.yaml` (or declares the emitted entries with `state.py
 validation-declare`), then `scripts/validate/evaluate.py`. Registry rows carry the lineage
-(a NeKo session `Derived from` the data session with proposal ids and short hashes, or from
-`seeds.json` the `data_seeds` decision id with the path and short hash in Artifacts; a standalone
+(`Derived from` holds one identifier: a NeKo session `Derived from` the data session with proposal ids and short
+hashes in Artifacts, or from `seeds.json` the `data_seeds` decision id with the path and short hash in Artifacts; a standalone
 MaBoSS session `Derived from` the standalone decision id; a
 MaBoSS row with the mapping path and short hash), and mapped states, perturbations and
 readouts get the `data-derived` tag, citing (data session, proposal id, sha256) or
@@ -412,8 +416,8 @@ in docs/ode-workflow.md): `ode_mapping.py` -> researcher approval (`ode_mapping`
 `calibration_proposal.json` -> researcher approval of the accepted parameters (`ode_calibration`) ->
 ode-modeler `DATA_INPUT {"calibration": ..., "sha256": ..., "approval": ..., "record_session_id": ..., "accept": [...]}`
 on line 1 -> `score_holdout.py`. Calibrated values carry the `data-calibrated` tag (job id,
-proposal sha256, approval id). Caveats for the researcher: BioMASS differential-evolution defaults stop
-early with few fitted parameters (raise `popsize`/`maxiter`); restart agreement and the
+proposal sha256, approval id). Caveats for the researcher: the BioMASS default `mutation` 0.1 stops
+early with few fitted parameters (the templates set `[0.5, 1.0]`; raise `popsize` if restarts still disagree); restart agreement and the
 `poorly_constrained` flag are heuristics; the hold-out is scored once. A calibration proposal or an
 `ode_mapping.json` may be named only on the `DATA_INPUT` line of its dispatch. The dispatch hook also refuses an ODE brief that names a data-analyst path or session id, or an orchestrator seeds/mapping/ode_mapping/calibration file other than the `DATA_INPUT` artifact, without a `DATA_INPUT` line.
 For every gated specialist it refuses any path under a calibration job folder (`runs/orchestrator/<p>/jobs/`:
@@ -436,6 +440,7 @@ multicellular-configurator from a `DATA_INPUT` line (line 2, after `STAGE_GATE`)
 | capture | `scripts/capture/recover.py`, `scripts/capture/record_physicell_config.py` | `runs/multicellular-configurator/<session>/configs/<capture>` |
 | dictionary | `python3 scripts/physicell/capture_dictionary.py runs/multicellular-configurator/<session>/invocation/<id>/tool_calls.json CAPTURE runs/orchestrator/P/physicell_design.json` | `runs/orchestrator/P/physicell_dictionary.json` (write-new), only for a capture that conforms to the design |
 | review A | validate-stage on the stage-A capture: independent scientific review and reproducibility audit | before the projection is drafted against it |
+| capture approval (after review A, and again after review B) | `stage_approval`, stage `multicellular`, `artifact` the capture's `capture.json` path and sha256, `session_id` the capture's session, `outputs` the cell definition and substrate names (stage A) or the entry ids (stage B) | |
 | projection | `python3 scripts/physicell/physicell_projection.py draft --purpose P --capture CAPTURE --design DESIGN --design-approval RECORD_ID [--dictionary FILE] [--source ...] [--data ...]`, then `check runs/orchestrator/P/physicell_projection.json` | entries: `physiboss_input`, `physiboss_output`, `rule`, `setting` |
 | projection approval | `stage_approval`, stage `physicell_projection`, `artifact` the projection path and sha256, `session_id` the capture's session, `outputs` the entry ids | |
 | apply | configurator, line 2 `DATA_INPUT {"projection": "runs/orchestrator/P/physicell_projection.json", "sha256": "...", "approval": "<record id>", "record_session_id": "<the capture's session>"}` | a new session replays the projection's design exactly, applies only the entries, exports the rules CSV before the XML |
@@ -466,6 +471,8 @@ basis's), the MaBoSS models on exactly the declared cells, each holding exactly 
 bytes (the captured dependency sha256 equals the handoff manifest's `bnd_file`/`cfg_file` sha256; a stale or other
 export is refused), no PhysiBoSS link and no enabled rules ruleset. The library
 default substrate `substrate` that `create_simulation_domain` inserts is accepted only untouched.
+The design fixes the cycle model only: its rates stay the library defaults (`live`: 0.0 1/min, so cells
+never divide) until a stage-B `setting` entry sets them.
 
 **Values.** A quantity is `{value, value_unit, transform, factor, target_unit?, target_unit_justification?, model_value}` (a `setting` entry
 carries these keys itself). The model value is `value*factor`
@@ -511,11 +518,14 @@ intracellular MaBoSS model need `--template template_BM` or `physiboss-tutorial`
 **Limitations.** Server 2.6.0 cannot reload a captured configuration's input files into a new session, so a
 design basis may have no input files (rules CSV, MaBoSS models, initial cells) and a projection's capture no
 enabled rules; a revised projection is re-applied from the stage-A capture. A design takes its MaBoSS models from
-one MaBoSS session (the `STAGE_GATE` upstream).
+one MaBoSS session (the `STAGE_GATE` upstream). PhysiBoSS timing has no route yet: no entry kind sets a cell definition's PhysiBoSS settings, so the export leaves them empty and PhysiCell
+1.14.2 uses its built-in values: time step 12, time tick 0.5, scaling 1.0, time stochasticity 0, no state
+inheritance, start time 0 (the source states no units).
 
-**Registry and tags.** Each configurator run is a new session. The stage-A row has `Derived from` = the
-`STAGE_GATE` upstream MaBoSS session or the standalone decision id (plus the basis capture's session with a basis);
-its Artifacts cite the design path and short sha256. The stage-B row has `Derived from` = the stage-A session; its
+**Registry and tags.** Each configurator run is a new session; when its row is added, supersede the previous
+configurator row of this configuration (discovery, then stage A). The stage-A row has `Derived from` = the
+`STAGE_GATE` upstream MaBoSS session or the standalone decision id;
+its Artifacts cite the design path and short sha256 and, with a basis, the basis capture's session. The stage-B row has `Derived from` = the stage-A session; its
 Artifacts cite the projection path and short sha256 and the verification file. Applied values are tagged `data-derived`, citing the projection path, short sha256 and
 approval id.
 
