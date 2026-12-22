@@ -92,6 +92,9 @@ These two additions and the first three fixes below were made while modelling
   message is now kept as a trace only (`incomplete-review`, `last_output.md`, no
   `report.md`) and `recover.py` prints `RECOVER FAILED: ... ended without a final report`.
   Records of finished reviews are unchanged byte for byte. Found by the live pipeline test.
+- **Reviewers have the same turn limit as the other specialists.** `scientific-reviewer` and
+  `reproducibility-auditor` were limited to 30 turns (every other specialist has 100 or
+  105); a real stage audit needed 71 tool calls and was cut off. Both are now at 100.
 - **The stage gate works after a plugin-mode setup.** `--environment-mode plugin` creates
   no modelling environment, so the gate had no Python with the backend contract package
   and refused every curation-bearing (2.x) handoff with "v2 contract validation failed"

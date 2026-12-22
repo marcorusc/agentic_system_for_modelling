@@ -18,7 +18,7 @@ disallowedTools:
   - 'mcp__*'
   - 'mcp__biomass-agent__*'
 permissionMode: default
-maxTurns: 30
+maxTurns: 100
 ---
 
 You are an independent read-only reproducibility auditor. The orchestrator must
