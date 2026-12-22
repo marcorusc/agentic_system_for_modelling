@@ -117,6 +117,10 @@ These two additions and the first three fixes below were made while modelling
   SubagentStop hook's own result to the transcript after the recorder has run, so a later
   re-recording was refused as changed. Trailing SubagentStop hook events are ignored; any
   other added event still makes the transcript differ.
+- **The hold-out score file says when it was scored and shows its rows.** `holdout_score.json`
+  held only the score and the row count, and the per-row report was deleted with the
+  temporary folder, so the one-time score could not be read row by row. It now keeps
+  `scored_at` and, per hold-out measurement, the data, target and prediction (`predictions`).
 - **A MaBoSS output that is zero at every time point.** The backend omits that column from
   `nodes.csv`. The validators read an absent output as zero only when the run manifest
   beside the trajectory is a complete MaBoSS run that lists exactly this file and
