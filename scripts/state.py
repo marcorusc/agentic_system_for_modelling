@@ -342,12 +342,42 @@ def data_product_approval(root, item):
         approvals.require_proposal_approved(root, record, session, entry["id"])
 
 
+ODE_ACTIONS = {"preserve_ode_candidates": False, "export_model_bundle": True}  # action -> names a revision
+
+
+def ode_authorization(text, item):
+    """The plain-text block the ODE validator matches in DECISIONS.md and in the session snapshot
+    (docs/ode-contract.md): the workflow authorization, or the conclusive export approval of one revision."""
+    action = item.get("action")
+    if action not in ODE_ACTIONS:
+        raise ValueError("action must be preserve_ode_candidates or export_model_bundle")
+    keys = {"decision_id", "session_id", "action", "scope", "instruction"} | ({"revision"} if ODE_ACTIONS[action] else set())
+    if "revision" in item and not ODE_ACTIONS[action]:
+        raise ValueError("preserve_ode_candidates is session-bound and takes no revision")
+    if ODE_ACTIONS[action] and re.fullmatch(r"rev_[0-9a-f]{32}", str(item.get("revision"))) is None:
+        raise ValueError("export_model_bundle needs the exact revision (rev_ and 32 hexadecimal digits)")
+    if set(item) != keys:
+        raise ValueError("ode-authorization requires exactly: " + ", ".join(sorted(keys)))
+    lines = [f"Decision: {identifier(item['decision_id'])}", "Status: approved", f"Session: {identifier(item['session_id'])}"]
+    if ODE_ACTIONS[action]:
+        lines.append(f"Revision: {item['revision']}")
+    lines.append(f"Action: {action}")
+    for field in ("scope", "instruction"):  # one line each: a line break could forge another block
+        value = item[field]
+        if not isinstance(value, str) or not value.strip() or any(unicodedata.category(ch) == "Cc" for ch in value):
+            raise ValueError(f"{field} must be one nonempty line of text")
+        lines.append(f"{field.capitalize()}: {value.strip()}")
+    if re.search(r"(?m)^Decision: " + re.escape(item["decision_id"]) + r"$", text):
+        raise ValueError("this ODE decision ID is already recorded")
+    return "\n".join([*lines, f"Recorded: {now()}"]) + "\n"
+
+
 def update(root, operation, item):
     if not isinstance(item, dict):
         raise ValueError("state update must be a JSON object")
     root = root.resolve()
     with locked(root):
-        name = "DECISIONS.md" if operation in {"decision", "record"} else "DATA_DICTIONARY.md" if operation == "data-product" else "VALIDATION_PLAN.md" if operation in {"validation", "validation-declare"} else "CURRENT_STATE.md"
+        name = "DECISIONS.md" if operation in {"decision", "record", "ode-authorization"} else "DATA_DICTIONARY.md" if operation == "data-product" else "VALIDATION_PLAN.md" if operation in {"validation", "validation-declare"} else "CURRENT_STATE.md"
         path = root / name
         text = path.read_text(encoding="utf-8")
         if operation == "decision":
@@ -446,6 +476,9 @@ def update(root, operation, item):
                          "Version": item["release"],
                          "Notes": f"identifiers: {item['identifiers']}; decision {item['decision_id']}; {item['notes']}"})
             text = replace_table(text, DATA_DICTIONARY, rows)
+        elif operation == "ode-authorization":
+            block = ode_authorization(text, item)
+            text = text.rstrip() + "\n\n" + block
         elif operation == "checkpoint":
             commit = item.get("commit", "")
             if not re.fullmatch(r"[a-f0-9]{40}", commit) or not item.get("summary"):
@@ -454,12 +487,13 @@ def update(root, operation, item):
         else:
             raise ValueError("unknown state operation")
         atomic(path, text)
-    return {"path": name, "sha256": digest(path), "operation": operation}
+    result = {"path": name, "sha256": digest(path), "operation": operation}
+    return {**result, "block": block} if operation == "ode-authorization" else result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["decision", "record", "registry-add", "registry-supersede", "registry-handoff", "validation-declare", "validation", "checkpoint", "data-product"])
+    parser.add_argument("operation", choices=["decision", "record", "registry-add", "registry-supersede", "registry-handoff", "validation-declare", "validation", "checkpoint", "data-product", "ode-authorization"])
     parser.add_argument("--input", required=True, type=Path)
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args()

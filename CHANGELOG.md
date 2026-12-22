@@ -54,6 +54,13 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
 
 ### Added
 
+- **`state.py ode-authorization` writes the ODE authorization blocks.** `docs/ode-contract.md`
+  requires a plain-text `Decision:` / `Status:` / `Session:` / `Action:` block in `DECISIONS.md`
+  for provisional saving and for conclusive export, but no script could write it, while direct
+  edits of `DECISIONS.md` are forbidden; in a live pipeline the orchestrator edited the file by
+  hand. The new operation appends the block (with one-line scope and instruction), refuses a
+  repeated decision ID or a line break that could forge a second block, and returns the text to
+  save as the session snapshot.
 - **Network figures for reports** (`scripts/figures/network_map.py`). The orchestrator draws a
   captured NeKo SIF or a BNET as an SBGN activity-flow map with
   [momapy](https://github.com/momapy/momapy) 0.17.0: an SVG for the report, the SBGN-ML

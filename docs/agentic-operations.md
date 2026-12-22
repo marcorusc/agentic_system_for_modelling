@@ -52,6 +52,7 @@ in provenance; convert before comparing dates across midnight.
 | `validation` | Supported artifact-validator JSON output; only updates already declared criterion IDs |
 | `checkpoint` | Full content-commit SHA and `summary`; no self-referential metadata commit |
 | `data-product` | Exactly `name`, `type`, `meaning`, `unit`, `identifiers`, `source_session` (data session ID), `path`, `sha256` (verified), `release`, `decision_id`, `notes`; appends a `DATA_DICTIONARY.md` row. `decision_id` must be the `id` of the researcher's `stage_approval` (stage `data`, same `session_id`, `artifact` = that session's unchanged `handoff.json`), recorded with `record` after `receive.py` prints `RECEIVED <id> OK`; the product must be a handoff artifact and a proposal's id must be in the record's `outputs` (see [data workflow](data-workflow.md)) |
+| `ode-authorization` | Exactly `decision_id`, `session_id`, `action` (`preserve_ode_candidates` or `export_model_bundle`), one-line `scope` and `instruction`, plus `revision` for `export_model_bundle`; appends the plain-text block of `docs/ode-contract.md` to `DECISIONS.md` and returns it as `block` for the session snapshot |
 
 An artifact reference is `{"path":"repository/relative/file","sha256":"..."}`.
 Hashes are verified, not accepted as annotations. A validation result contains
