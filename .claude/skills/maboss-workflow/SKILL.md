@@ -49,14 +49,14 @@ executable is installed or needed.
    describe switching. `update_maboss_parameters()` with no args lists current
    values and the full set of valid keys, including sampling, time, thread and
    stationary-distribution settings.
-5. **Tune:** `update_maboss_parameters(parameters={"sample_count": 1000, "thread_count": 4})`.
-   Set `thread_count` early.
-6. **Reduce output nodes — important:**
-   `set_maboss_output_nodes(["Apoptosis", "Proliferation"])` restricts the
-   result to the nodes that matter. Without this, MaBoSS enumerates all
-   2^N states — a 30-node network goes from billions of rows to the
-   2-5 output nodes selected. Always set this to the smallest
-   biologically meaningful subset before running.
+5. **Set parameters:** `update_maboss_parameters(parameters={...})` with exactly the
+   values the invocation names (for example `sample_count`, `thread_count`). Set
+   `thread_count` early. A value the invocation does not give is not chosen here.
+6. **Restrict output nodes — important:** `set_maboss_output_nodes([...])` with
+   exactly the output nodes the invocation names. Without a restriction MaBoSS
+   enumerates all 2^N states — a 30-node network goes from billions of rows to
+   the few named outputs. If the invocation names no outputs, do not choose
+   them: report the question to the orchestrator before running.
 7. **Configure initial state — optional:** `get_maboss_initial_state()` →
    `set_maboss_initial_state(...)`.
    - One node: `[P(OFF), P(ON)]`.
