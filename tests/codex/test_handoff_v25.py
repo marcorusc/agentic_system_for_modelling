@@ -492,6 +492,7 @@ class BackendV25CaptureTests(unittest.TestCase):
         self.assertTrue((target / 'parent/curation/export.abc.history.json').is_file())
         relocation = json.loads((target / 'relocation.json').read_text())
         self.assertIn('original backend manifest', relocation['parent_curation_binding'])
+        self.assertNotRegex(relocation['parent_curation_binding'], r'\d+\.\d+')
         data = json.loads(captured.read_text())
         self.assertEqual(data['readouts'], model.readouts)
         gate.verify_manifest(self.project, data, 'maboss-to-physicell', 'maboss-session', ['A', 'R'])
