@@ -85,6 +85,16 @@ These two additions and the first three fixes below were made while modelling
   NeKo and MaBoSS skills no longer carry example policies, sample counts or output
   nodes that could be read as defaults, and CLAUDE.md and AGENTS.md name the isolation
   command, where the 5-edge delta limit is enforced, and all seven provenance tags.
+- **A reviewer cut off before its report is no longer recorded as a review.** Claude Code
+  runs no SubagentStop hook for an agent that reaches its turn limit, and `recover.py` then
+  recorded the run with an empty `report.md` and printed a `review:` reference that a
+  `stage_review` accepted. A reviewer run that ends on a tool call or with an empty final
+  message is now kept as a trace only (`incomplete-review`, `last_output.md`, no
+  `report.md`) and `recover.py` prints `RECOVER FAILED: ... ended without a final report`.
+  Records of finished reviews are unchanged byte for byte. Found by the live pipeline test.
+- **Reviewers have the same turn limit as the other specialists.** `scientific-reviewer` and
+  `reproducibility-auditor` were limited to 30 turns (every other specialist has 100 or
+  105); a real stage audit needed 71 tool calls and was cut off. Both are now at 100.
 - **The stage gate works after a plugin-mode setup.** `--environment-mode plugin` creates
   no modelling environment, so the gate had no Python with the backend contract package
   and refused every curation-bearing (2.x) handoff with "v2 contract validation failed"
