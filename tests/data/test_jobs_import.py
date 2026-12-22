@@ -49,12 +49,15 @@ class ImportFixture(JobFixture):
                 "params": dict(GOOD if params is None else params) if status == "ok" else {}, "wall_time_s": 1.5 + n}
 
     def write_archive(self, restarts=None, *, env=None, job_sha=None, tamper=None, extra=None, drop=None,
-                      results_edit=None, partial=False):
+                      results_edit=None, partial=False, generations=None):
         restarts = restarts or [self.restart(1, 1.0), self.restart(2, 1.05), self.restart(3, 1.5)]
         files = {}
         for r in restarts:
             files[f"restarts/restart-{r['restart']}/result.json"] = dump(r)
             files[f"restarts/restart-{r['restart']}/log.txt"] = b"log\n"
+            if r["restart"] in (generations or {}):  # run.py writes one trace row per generation
+                rows = "".join(f"{g},1.0,0.1\n" for g in range(1, generations[r["restart"]] + 1))
+                files[f"restarts/restart-{r['restart']}/trace.csv"] = ("generation,best_score,elapsed_s\n" + rows).encode()
         files["selftest/validate.json"] = dump({"params": REMOTE_NOMINAL, "score": 0.1})
         env_report = {"status": "ok", "python": {"version": "3.12.15", "implementation": "CPython"},
                       "packages": {"biomass": "0.15.0", "numpy": "2.5.4"}}
@@ -228,13 +231,35 @@ class ProposalTests(ImportFixture):
         self.assertEqual(data["good_restarts"], [1, 2])
         statuses = {r["restart"]: r["status"] for r in data["restarts"]}
         self.assertEqual(statuses, {1: "ok", 2: "ok", 3: "failed"})
-        self.assertEqual(set(data["restarts"][0]), {"restart", "seed", "score", "status", "wall_time_s"})
+        self.assertEqual(set(data["restarts"][0]), {"restart", "seed", "score", "status", "wall_time_s", "generations"})
 
     def test_missing_restarts_make_it_partial(self):
         self.write_archive([self.restart(1, 1.0), self.restart(2, 1.02)])
         data = self.proposal()
         self.assertTrue(data["partial"])
         self.assertEqual(data["good_restarts"], [1, 2])
+
+    def test_one_good_restart_is_not_reported_as_well_constrained(self):
+        # one good restart has no spread to judge: the flag is unknown, never "no"
+        self.write_archive([self.restart(1, 1.0), self.restart(2, 1.5), self.restart(3, 2.0)])
+        data = self.proposal()
+        self.assertEqual(data["good_restarts"], [1])
+        self.assertEqual({p["poorly_constrained"] for p in data["parameters"]}, {None})
+        report = (self.job_dir / "report.md").read_text(encoding="utf-8")
+        self.assertIn("good restarts: 1 of 3 (restart 1)", report)
+        self.assertIn("| n/a (1 good restart) |", report)
+        self.assertNotIn("| no |", report)
+
+    def test_generations_per_restart_come_from_the_trace(self):
+        self.write_archive(generations={1: 14, 2: 50})
+        data = self.proposal()
+        self.assertEqual([r["generations"] for r in data["restarts"]], [14, 50, None])
+        self.assertEqual(data["max_generations"], 50)
+        report = (self.job_dir / "report.md").read_text(encoding="utf-8")
+        self.assertIn("| generations (limit 50) |", report)
+        self.assertIn("| 1 | 11 | 1 | ok | 2.5 | 14 |", report)
+        self.assertIn("| 3 | 13 | 1.5 | ok | 4.5 | n/a |", report)
+        self.assertIn("good restarts: 2 of 3 (restarts 1, 2)", report)
 
     def test_good_restarts_and_poorly_constrained_flag(self):
         self.write_archive([

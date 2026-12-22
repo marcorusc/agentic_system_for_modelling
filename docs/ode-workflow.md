@@ -202,8 +202,10 @@ Calibration is a portable job the researcher approves step by step; no specialis
    `predictions.json`, `simulations.json` and the data-vs-fit figure carry `use=fit` rows (and the
    simulations they need) only: hold-out rows stay unseen until `score_holdout.py`.
    Nothing reaches the model. Partial results (failed or missing restarts) are flagged `partial`;
-   parameters whose good restarts span more than a decade are flagged `poorly_constrained`; restart
-   agreement is a heuristic, not an identifiability proof.
+   parameters whose good restarts span more than a decade are flagged `poorly_constrained` (unknown, shown
+   as `n/a`, with a single good restart); restart agreement is a heuristic, not an identifiability proof.
+   The report lists the generations each restart ran beside the optimizer's limit: restarts that stop far
+   below it and disagree stopped early.
 6. **Calibration approval.** The researcher reviews the report and approves a subset of parameters:
    `ode_calibration` `stage_approval` with `session_id` = the proposal's ODE session, `outputs` = the
    accepted parameter names and `artifact` = the proposal path and sha256.

@@ -21,7 +21,10 @@ Verification (every failure is a ValueError and nothing is written):
 Proposal conventions:
   * results_sha256 is the sha256 of results.tar.gz itself;
   * good restarts = ok restarts with score <= best * (1 + good_fit_margin);
-  * poorly_constrained = log10(good_max / good_min) > POORLY_CONSTRAINED_LOG10_SPAN;
+  * poorly_constrained = log10(good_max / good_min) > POORLY_CONSTRAINED_LOG10_SPAN, or null (unknown) with a
+    single good restart;
+  * generations = the rows of the restart's trace.csv; a restart far below max_generations (the optimizer's
+    maxiter) stopped early, which a "terminated successfully" message does not show;
   * `start` is the model's nominal value, computed locally by the reproduce step from the trusted cache copy
     of the bundle (`run.py validate` at nominal values); the archive's selftest/validate.json comes from the
     remote machine and is never used for it (hashes only prove it is the file the remote side listed).
@@ -242,8 +245,18 @@ def _stats(fit: list[dict], restarts: list[dict], good: list[int], best: dict, s
         rows.append({"name": f["name"], "kind": f["kind"], "unit": f["unit"], "start": start.get(f["name"]),
                      "lower": f["lower"], "upper": f["upper"], "best": best["params"][f["name"]],
                      "good_min": lo, "good_median": statistics.median(values), "good_max": hi,
-                     "poorly_constrained": math.log10(hi / lo) > POORLY_CONSTRAINED_LOG10_SPAN})
+                     # one good restart has no spread to judge: unknown, never "not poorly constrained"
+                     "poorly_constrained": (math.log10(hi / lo) > POORLY_CONSTRAINED_LOG10_SPAN
+                                            if len(values) > 1 else None)})
     return rows
+
+
+def _generations(members: dict, restart: int) -> int | None:
+    """Generations the optimizer ran in this restart: the rows of its trace.csv (None without a trace)."""
+    trace = members.get(f"restarts/restart-{restart}/trace.csv")
+    if trace is None:
+        return None
+    return max(len([line for line in trace.read_text(encoding="utf-8").splitlines() if line.strip()]) - 1, 0)
 
 
 def _start_values(nominal, names: list[str]) -> dict:
@@ -266,22 +279,26 @@ def _cell(value) -> str:
 
 
 def report_md(proposal: dict) -> str:
+    good = proposal["good_restarts"]
     lines = [f"# Calibration proposal for {_cell(proposal['job_id'])}", "",
              f"Model: ODE session {_cell(proposal['model']['ode_session'])}, "
              f"revision {_cell(proposal['model']['revision'])}  ",
              f"Mapping: {_cell(proposal['mapping']['path'])} (approval {_cell(proposal['mapping']['approval'])})  ",
-             f"Best restart: {proposal['best_restart']}; good restarts: "
-             f"{', '.join(map(str, proposal['good_restarts']))}", ""]
+             f"Best restart: {proposal['best_restart']}; good restarts: {len(good)} of "
+             f"{len(proposal['restarts'])} (restart{'s' if len(good) > 1 else ''} {', '.join(map(str, good))})", ""]
     if proposal["partial"]:
         lines += ["**PARTIAL results:** not every restart returned a successful result.", ""]
-    lines += ["## Restarts", "", "| restart | seed | score | status | wall time (s) |", "|---|---|---|---|---|"]
+    lines += ["## Restarts", "", f"| restart | seed | score | status | wall time (s) "
+              f"| generations (limit {proposal['max_generations']}) |", "|---|---|---|---|---|---|"]
     for r in proposal["restarts"]:
-        lines.append(f"| {r['restart']} | {r['seed']} | {_g(r['score'])} | {_cell(r['status'])} | {_g(r['wall_time_s'])} |")
+        lines.append(f"| {r['restart']} | {r['seed']} | {_g(r['score'])} | {_cell(r['status'])} | "
+                     f"{_g(r['wall_time_s'])} | {_g(r['generations'])} |")
     lines += ["", "## Parameters", "",
               "| name | kind | unit | start | lower | upper | best | good min | good median | good max "
               "| poorly constrained |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for p in proposal["parameters"]:
-        flag = "YES" if p["poorly_constrained"] else "no"
+        flag = ("n/a (1 good restart)" if p["poorly_constrained"] is None
+                else "YES" if p["poorly_constrained"] else "no")
         lines.append(f"| {_cell(p['name'])} | {_cell(p['kind'])} | {_cell(p['unit'])} | {_g(p['start'])} | {_g(p['lower'])} | "
                      f"{_g(p['upper'])} | {_g(p['best'])} | {_g(p['good_min'])} | {_g(p['good_median'])} | "
                      f"{_g(p['good_max'])} | {flag} |")
@@ -357,8 +374,9 @@ def import_results(root, job_id: str, *, reproduce=None) -> Path:
             "mapping": dict(job["mapping"]),
             "model": {"ode_session": model["ode_session"], "revision": model["revision"],
                       "bundle_sha256": job["export_sha256"]},
-            "restarts": [{k: r.get(k) for k in ("restart", "seed", "score", "status", "wall_time_s")}
-                         for r in restarts],
+            "restarts": [{**{k: r.get(k) for k in ("restart", "seed", "score", "status", "wall_time_s")},
+                          "generations": _generations(members, r["restart"])} for r in restarts],
+            "max_generations": settings["optimizer_options"]["maxiter"],
             "partial": bool(results.get("partial")) or len(ok) < settings["restarts"],
             "best_restart": best["restart"], "good_restarts": good,
             "parameters": _stats(fit, good_rows, good, best, _start_values(nominal, [f["name"] for f in fit])),
