@@ -76,6 +76,15 @@ These two additions and the first three fixes below were made while modelling
 
 ### Fixed
 
+- **Instruction files agree with the scripts they describe.** The PhysiCell specialist
+  now denies `delete_session` and `clean_generated_files`, like the other modelling
+  specialists. `docs/ode-contract.md` documents the ODE claim report format that the
+  Write hook enforces, and the literature reviewer's edge template no longer shows a
+  quoted `"none"` DOI that the hook refuses (`tests/codex/test_instruction_contracts.py`).
+  Skills and agents no longer tell the orchestrator to edit state files directly, the
+  NeKo and MaBoSS skills no longer carry example policies, sample counts or output
+  nodes that could be read as defaults, and CLAUDE.md and AGENTS.md name the isolation
+  command, where the 5-edge delta limit is enforced, and all seven provenance tags.
 - **Mappings can combine several data sessions.** Proposal ids restart at `P1` in every
   data session, so a mapping using a `validation_targets` and a `perturbations` proposal
   from two sessions was refused. Inputs are keyed by (session, proposal); a row reference
