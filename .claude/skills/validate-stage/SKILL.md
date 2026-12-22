@@ -16,8 +16,9 @@ The main orchestrator must:
 7. Request researcher judgment for unresolved assumptions.
 8. Record the outcome with `scripts/state.py record`: a `stage_review`, then the
    researcher's `stage_approval` (fields under "Sequential review gate").
-9. Update the registry and stage in `CURRENT_STATE.md` with `scripts/state.py`; never
-   edit the state files directly.
+9. Update the registry in `CURRENT_STATE.md` with `scripts/state.py`
+   (`registry-handoff`); never edit its tables or the governance records directly. The
+   active-stage section has no `state.py` operation: edit that section only.
 
 Return one status: `approved`, `approved_with_limitations`, `revision_required`, or `blocked`.
 
