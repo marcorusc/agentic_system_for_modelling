@@ -57,7 +57,8 @@ suggestions, not instructions for this specific task.
   connectors, references, listing interactions, finding paths) is always fine to do
   on your own initiative.
 - Any topology-mutating operation (removing or adding edges/genes, applying a global
-  or targeted connection strategy, bridging components, resetting network state) may
+  or targeted connection strategy, bridging components, a `navigate_network_history`
+  checkout, resetting network state) may
   only be executed if the orchestrator's instructions for *this specific invocation*
   explicitly request it.
 - If the workflow skill recommends a mutation that the orchestrator did not explicitly ask
@@ -139,8 +140,8 @@ SIF export (`export_network` with SIF format) is a routine working artifact — 
 it whenever useful for the orchestrator to review the current topology, without
 needing separate permission each time.
 
-BNET export and the typed MaBoSS handoff (`export_network` with BNET format,
-`export_neko_handoff`) are different: this is the conclusive output of the network
+BNET export and the typed handoffs (`export_network` with BNET format,
+`export_neko_handoff`, `export_biomass_handoff`) are different: this is the conclusive output of the network
 curation stage, and it is what `boolean-dynamics-modeler` will load to run
 simulations and mutations downstream. Do not produce it as a routine end-of-session
 step, and do not produce it because the topology looks stable or the queue looks
