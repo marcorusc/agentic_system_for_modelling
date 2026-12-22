@@ -231,7 +231,8 @@ Also:
   by conformance.
 - **3D domains and basis-domain paths** are tested by fixtures only.
 - **A real MaBoSS handoff check needs the configured modelling Python**
-  (`.setup/local.json` or `.setup/dispatcher.local.json`); without it a valid handoff is refused.
+  (`.setup/local.json` or `.setup/dispatcher.local.json`) or, in plugin mode, the cached plugin
+  launch; without it a valid handoff is refused.
 - **Build:** PhysiCell archive hashes are trust on first use; 1.14.2 is a default pin; no
   Windows-native build. `setting` paths depend on the pinned server's XML layout.
 - **The Codex executor runs the hook's check** (`check_data_input_and_stage_gate`, then `check_task` when

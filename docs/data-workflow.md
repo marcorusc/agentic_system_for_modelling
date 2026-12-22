@@ -484,7 +484,8 @@ or one output link, never both, counting what the capture already has.
 
 **Modelling Python.** The design check and the hook validate each MaBoSS 2.x handoff with the backend contract
 package, through the configured modelling Python (`.setup/local.json` `env_prefix`, or `.setup/dispatcher.local.json`
-`python_executable`); without one, an otherwise valid handoff is refused ("v2 contract validation failed").
+`python_executable`) or, in plugin mode with neither, the cached plugin launch; without one, an otherwise valid
+handoff is refused ("v2 contract validation failed: no Python with the backend contract package").
 
 **Gate.** The hook re-checks the file on exactly the approved bytes and the approval. Design form: every MaBoSS
 handoff of the design comes from the `STAGE_GATE` upstream MaBoSS session; with a `standalone_decision_id` the

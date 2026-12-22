@@ -85,6 +85,15 @@ These two additions and the first three fixes below were made while modelling
   NeKo and MaBoSS skills no longer carry example policies, sample counts or output
   nodes that could be read as defaults, and CLAUDE.md and AGENTS.md name the isolation
   command, where the 5-edge delta limit is enforced, and all seven provenance tags.
+- **The stage gate works after a plugin-mode setup.** `--environment-mode plugin` creates
+  no modelling environment, so the gate had no Python with the backend contract package
+  and refused every curation-bearing (2.x) handoff with "v2 contract validation failed"
+  until `.setup/dispatcher.local.json` was written by hand. With nothing configured,
+  `scripts/boolean_contract.py` now validates through the pinned plugin launch, from uv's
+  cache only (`uvx --offline --from mcp-biomodelling-servers==<pin> python`); a configured
+  Python still wins and nothing is downloaded at gate time. The error now tells a refused
+  manifest from a missing or old contract package and names the remedy
+  (`tests/codex/test_contract_python.py`).
 - **Mappings can combine several data sessions.** Proposal ids restart at `P1` in every
   data session, so a mapping using a `validation_targets` and a `perturbations` proposal
   from two sessions was refused. Inputs are keyed by (session, proposal); a row reference

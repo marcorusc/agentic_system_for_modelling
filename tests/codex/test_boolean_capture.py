@@ -238,6 +238,7 @@ class BooleanCaptureTests(unittest.TestCase):
         # A system-Python hook lacks the contract package, but its explicitly
         # configured modelling interpreter can validate the exact same bytes.
         with mock.patch.object(boolean_contract, '_validate', side_effect=ImportError), \
+             mock.patch.object(boolean_contract, '_plugin_launch', return_value=None), \
              mock.patch('scripts.codex.dispatcher.launch.launch_configuration',
                         return_value=(sys.executable, os.environ.copy())):
             boolean_contract.validate_metadata(raw)
