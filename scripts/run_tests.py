@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITES = ("tests/codex", ".claude/scripts", "tests/setup", "tests/data")
-SUITE_TIMEOUT_SECONDS = 120
+SUITE_TIMEOUT_SECONDS = 300  # the data suite takes up to 115 s on macOS CI runners
 
 
 def suite_environment() -> dict[str, str]:
