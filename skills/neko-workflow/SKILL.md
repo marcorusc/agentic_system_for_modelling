@@ -104,7 +104,7 @@ This branch does not require BNET or Boolean-specific connectivity criteria.
 Only the isolated ODE specialist receives BioMASS; the network specialist retains
 NeKo alone. Existing topology policies and conclusive-export gates still apply.
 
-## Semantics and caveats (backend 2.5.0, NeKo notes for 1.11.0)
+## Semantics and caveats
 
 State all five consequential policies before construction/repair: path_policy,
 reuse_policy, max_len, only_signed, consensus. max_len limits the paths searched,

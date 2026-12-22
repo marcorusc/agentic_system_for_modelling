@@ -24,7 +24,8 @@ cleanup tools are disabled for every modelling process.
 
 The literature profile may additionally define a complete `pubmed` transport. If
 present, the launcher enables only `search_articles`, `get_article_metadata`,
-`convert_article_ids`, `get_full_text_article`, and `find_related_articles`. If it
+`convert_article_ids`, `get_full_text_article`, `find_related_articles`,
+`get_copyright_status`, and `lookup_article_by_citation`. If it
 is absent, literature review requires the explicit `--allow-web-search` flag or
 returns a typed blocked result. Web access from a parent process is never assumed.
 

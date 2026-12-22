@@ -18,11 +18,16 @@ Boolean-model simulation, `export_neko_handoff` hands off to
 
 ## Recommended execution order
 
-1. **Initialize:** `create_session()` → `set_default_params(max_len=2,
-   path_policy='one_shortest', reuse_policy='discovered_paths',
-   only_signed=True, consensus=True)`. Always create a session before
+1. **Initialize:** `create_session()`. Always create a session before
    creating a network; pass `session_id` explicitly with multiple networks.
-2. **Build:** `create_network([...list_of_initial_genes...], database='omnipath')`
+   The five policies (`max_len`, `path_policy`, `reuse_policy`, `only_signed`,
+   `consensus`) and the database are the ones the brief names; one the brief
+   does not state is a `clarification_required`, never a default picked here.
+   `set_default_params(...)` may record them for the session, but it does not
+   reach every tool (see "Pass policies explicitly").
+2. **Build:** `create_network(list_of_initial_genes=[...], database=...,
+   max_len=..., path_policy=..., reuse_policy=..., only_signed=...,
+   consensus=...)` with the brief's values,
    or `create_network(sif_file=...)` with the path the orchestrator names. Pass
    `database` explicitly (2.6.0 leaves it unset by default, which still means
    OmniPath). `universe_id` replaces `database` only for a Universe the brief
@@ -257,7 +262,7 @@ This branch does not require BNET or Boolean-specific connectivity criteria.
 Only the isolated ODE specialist receives BioMASS; the network specialist retains
 NeKo alone. Existing topology policies and conclusive-export gates still apply.
 
-## Semantics and caveats (backend 2.5.0, NeKo notes for 1.11.0)
+## Semantics and caveats
 
 State all five consequential policies before construction/repair: path_policy,
 reuse_policy, max_len, only_signed, consensus. max_len limits the paths searched,

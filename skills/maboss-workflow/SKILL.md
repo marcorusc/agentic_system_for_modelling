@@ -64,7 +64,7 @@ If the dispatcher is unavailable, the same bounded request may use
 `--record-session-id` and exact `--approve-tool` entries as applicable. Preserve
 all scientific gates and validate the recorded result before synthesis.
 
-## Durable runs, seeds and artifact analyses (backend 2.5.0)
+## Durable runs, seeds and artifact analyses
 
 Ordinary (`run_simulation`) and mutant (`simulate_mutation`) runs are preserved
 under unique run IDs with the exact engine BND/CFG inputs, effective settings,

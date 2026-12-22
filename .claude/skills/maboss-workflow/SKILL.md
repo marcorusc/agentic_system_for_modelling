@@ -49,14 +49,14 @@ executable is installed or needed.
    describe switching. `update_maboss_parameters()` with no args lists current
    values and the full set of valid keys, including sampling, time, thread and
    stationary-distribution settings.
-5. **Tune:** `update_maboss_parameters(parameters={"sample_count": 1000, "thread_count": 4})`.
-   Set `thread_count` early.
-6. **Reduce output nodes — important:**
-   `set_maboss_output_nodes(["Apoptosis", "Proliferation"])` restricts the
-   result to the nodes that matter. Without this, MaBoSS enumerates all
-   2^N states — a 30-node network goes from billions of rows to the
-   2-5 output nodes selected. Always set this to the smallest
-   biologically meaningful subset before running.
+5. **Set parameters:** `update_maboss_parameters(parameters={...})` with exactly the
+   values the invocation names (for example `sample_count`, `thread_count`). Set
+   `thread_count` early. A value the invocation does not give is not chosen here.
+6. **Restrict output nodes — important:** `set_maboss_output_nodes([...])` with
+   exactly the output nodes the invocation names. Without a restriction MaBoSS
+   enumerates all 2^N states — a 30-node network goes from billions of rows to
+   the few named outputs. If the invocation names no outputs, do not choose
+   them: report the question to the orchestrator before running.
 7. **Configure initial state — optional:** `get_maboss_initial_state()` →
    `set_maboss_initial_state(...)`.
    - One node: `[P(OFF), P(ON)]`.
@@ -78,14 +78,14 @@ executable is installed or needed.
 
 ## Tool categories
 
-- **Session management:** `create_session`, `list_sessions`, `list_artifact_sessions` (sessions with files on disk, including past server runs), `set_default_session`, `delete_session`
+- **Session management:** `create_session`, `list_sessions`, `list_artifact_sessions` (sessions with files on disk, including past server runs), `set_default_session`. `delete_session` exists on the server but is blocked for this specialist: deleting a session needs explicit researcher approval and is not done here
 - **Pipeline:** `import_neko_handoff`, `bnet_to_bnd_and_cfg`, `build_simulation`, `run_simulation`
 - **Handoff and export:** `import_neko_handoff`, `export_maboss_handoff`, `export_maboss_bnd_cfg`. `export_handoff_bundle` (inline copy of a manifest and its files) is not used here
 - **Inspection (read-only):** `get_maboss_nodes` (with `selected_nodes` for rules/rates/revision), `get_maboss_initial_state`, `get_maboss_logical_rules`, `get_maboss_mutations`, `update_maboss_parameters` (no args)
 - **Configuration:** `update_maboss_parameters` (global `parameters`, or per-node `rates` with `expected_revision`), `set_maboss_output_nodes`, `set_maboss_initial_state`, `change_maboss_rule` (validates the new rule and restores the previous one if invalid)
 - **Summary readouts:** `edit_maboss_readouts` (`add` / `set_rule`; see below)
 - **Analysis:** `get_simulation_result`, `simulate_mutation`, `visualize_network_trajectories`
-- **Housekeeping:** `list_generated_files` (accepts a persisted full session ID after restart), `clean_generated_files`
+- **Housekeeping:** `list_generated_files` (accepts a persisted full session ID after restart). `clean_generated_files` is blocked for this specialist, like `delete_session`
 
 ## Key parameters for `update_maboss_parameters`
 
@@ -177,7 +177,7 @@ network may come from a standalone approval (a researcher BNET, `STAGE_GATE` wit
   reported separately; a saving failure is never retried automatically and
   earlier runs remain intact. Report the phase and diagnostic record.
 
-## Durable runs, seeds and artifact analyses (backend 2.5.0)
+## Durable runs, seeds and artifact analyses
 
 Ordinary and mutant runs share one preservation path. Each run ID records the
 full session ID, source model revision, run kind, requested mutations,

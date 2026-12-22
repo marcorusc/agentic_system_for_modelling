@@ -12,9 +12,15 @@ Coordinate the main session to:
 3. Record current NeKo history, MaBoSS settings, and PhysiCell workflow state when applicable.
 4. Record artifact and handoff paths and hashes.
 5. Record parameters, output nodes, initial states, mutations, mappings, and warnings.
-6. Update `CURRENT_STATE.md`.
-7. Append accepted and rejected choices to `DECISIONS.md`.
-8. Update `runs/index.json`.
+6. Record registry rows, handoff progress, validation results and the active stage in
+   `CURRENT_STATE.md` with `python3 scripts/state.py <operation> --input <file.json>`
+   (`registry-add`, `registry-supersede`, `registry-handoff`, `validation`); never edit
+   the file directly.
+7. Record accepted and rejected choices in `DECISIONS.md` with `state.py decision` or
+   `state.py record`.
+8. Do not edit `runs/index.json`: the capture scripts maintain it. Confirm every
+   artifact of this stage has its row; index a complete capture that is missing one
+   with `python3 scripts/capture/index.py --recover-capture <capture>`.
 9. Run `git branch --show-current` before staging. Report the result. If it is
    empty or does not start with `model/`, do not commit; ask the user to create or
    switch to a dedicated local model branch. Never switch branches in this skill.
@@ -23,8 +29,8 @@ Coordinate the main session to:
 11. If durable state is complete and validation has passed, stage explicit
     task-relevant paths and create one local commit named
     `checkpoint(<stage>): <scientific state>`.
-12. Record the content-checkpoint commit ID in `CURRENT_STATE.md` with one follow-up
-    commit named `checkpoint(<stage>): record checkpoint`. Do not try to record that
+12. Record the content-checkpoint commit ID in `CURRENT_STATE.md` (`state.py
+    checkpoint`) with one follow-up commit named `checkpoint(<stage>): record checkpoint`. Do not try to record that
     metadata commit's own ID inside itself.
 13. Report missing provenance, unresolved biological decisions, the files committed,
     and the resulting commit ID or the reason no commit was created.
@@ -44,27 +50,15 @@ actual numerical settings and scenario results. Validate ODE evidence with expli
 session/revision conclusive-export approval; a candidate snapshot keeps the
 scientific registry pending. Existing `runs/` and `evidence/` lifecycle scopes
 already include ODE artifacts. Successful solves are not biological validation.
-Preserve independent reviewer/auditor requirements; missing definitions remain blockers.
+Preserve the independent reviewer and auditor requirements.
 
 ## Local Git checkpoints
 
 Git provides a local, recoverable history of the project files; it does not replace
-the scientific sources of truth, MCP history, or immutable run artifacts listed
-above. Invoke the `checkpoint-model` skill at stage transitions and before
-`/compact`, `/clear`, or session exit.
+the scientific sources of truth (CLAUDE.md "Sources of truth"), MCP history, or
+immutable run artifacts. Steps 9 to 12 above are the whole Git procedure; in addition:
 
-- Inspect `git status` and the relevant diffs before staging anything.
-- Before staging, run `git branch --show-current` and report it. Model checkpoints
-  must be created on a dedicated local branch whose name starts with `model/`. If
-  the result is empty or names any other branch, do not commit and ask the user to
-  create or switch branches; the checkpoint workflow must never switch branches
-  itself.
 - Update and validate the durable scientific state before creating the checkpoint.
-- Stage explicit task-relevant paths only. Never sweep unrelated pre-existing user
-  changes, secrets, caches, or generated files into a checkpoint.
-- Use a concise message of the form `checkpoint(<stage>): <scientific state>`, then
-  record that content-checkpoint commit ID in `CURRENT_STATE.md` with one follow-up
-  metadata commit. Do not try to embed the metadata commit's own ID in itself.
 - Local checkpoint commits are authorized by this workflow. Pushing, fetching,
   pulling, switching branches, rebasing, amending, force operations, tags, remotes,
   and destructive cleanup remain outside scope unless the user explicitly requests
@@ -75,39 +69,17 @@ above. Invoke the `checkpoint-model` skill at stage transitions and before
 
 ## Session registry
 
-`CURRENT_STATE.md` must maintain a table of every specialist session created so far,
-updated at stage 7 of the workflow (recording session IDs, parameters, artifacts) and
-whenever a session is superseded:
+The registry in `CURRENT_STATE.md` (columns, statuses, and what `Derived from` holds for
+each stage, including standalone sources, ODE sessions and the two PhysiCell stages) is
+defined in CLAUDE.md "Session registry". For a checkpoint:
 
-| Specialist | Session ID | Stage | Status | Derived from | Handoff | Artifacts |
-|---|---|---|---|---|---|---|
-| network-curator | `neko_session_id` | topology | active / superseded | — | pending / approved / exported | `runs/network-curator/{id}/` |
-| boolean-dynamics-modeler | `maboss_session_id` | boolean-dynamics | active / superseded | `neko_session_id` | pending / approved / exported | `runs/boolean-dynamics-modeler/{id}/` |
-| multicellular-configurator | `physicell_session_id` | multicellular | active / superseded | `maboss_session_id` | — | `runs/multicellular-configurator/{id}/` |
-
-`Handoff` tracks the conclusive, gated export each modelling stage produces for the
-next: `pending` while results are under review, `approved` once the user has signed
-off but before the export call is made, `exported` once the handoff artifact exists
-on disk. A downstream specialist session may only be created against an upstream row
-marked `exported` — a `boolean-dynamics-modeler` session requires an `exported`
-`network-curator` row, and a `multicellular-configurator` session requires an
-`exported` `boolean-dynamics-modeler` row.
-
-Rules:
-
-- Never overwrite a row in place when a session is superseded (e.g. topology
-  revised, a new NeKo session created). Mark the old row `superseded` and add a new
-  row — the registry itself is an append-only log, not just a snapshot of current
-  state.
-- `Derived from` records the upstream session ID a given session was built from
-  (e.g. which `neko_session_id`'s SIF/BNET export a `maboss_session_id` started
-  from), so lineage across the pipeline stays reconstructible after `/compact` or
-  `/clear`.
-- Before invoking any specialist, the orchestrator checks this table for the
-  relevant `active` session ID rather than assuming one from chat context.
-- If the table shows no `active` session for a specialist a task requires, that is
-  itself a signal to create a fresh session (stage 4 of the workflow), not to guess
-  an ID.
+- Write rows only with `state.py registry-add`, `registry-supersede` and
+  `registry-handoff`. A superseded session keeps its row, marked `superseded`, and the
+  new session gets a new row: the table is an append-only log.
+- `Handoff` is `pending` during review, `approved` after the researcher's sign-off and
+  `exported` only once the verified handoff artifact exists on disk.
+- Resolve the active session ID from this table before any dispatch, never from chat.
+  No active row for a specialist the task needs means a fresh session, not a guessed ID.
 
 ## Evidence records and executable checks
 
@@ -136,7 +108,6 @@ validator output updates existing VALIDATION_PLAN rows via `state.py validation`
 - Keep the main context focused on synthesis and decisions.
 - Use subagents for large searches, tool output, and specialist exploration.
 - Do not paste full datasets, complete logs, or large result tables into chat.
-- Before `/compact` or `/clear`, invoke the checkpoint skill.
 - This applies to subagent delegation prompts as well as main chat: extract and
   inline only the relevant subset of a large source-of-truth file, rather than
   telling a specialist to read the full file itself.

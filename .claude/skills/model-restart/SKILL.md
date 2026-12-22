@@ -27,7 +27,7 @@ only through the user-invoked `/model-list`, `/model-archive`, `/model-restart`,
 autonomously.
 
 - `.model/config.json` is the authoritative allowlist of scientific-state paths.
-- `inputs/`, `.claude/`, `.model/`, templates, documentation, and this file are
+- `inputs/`, `.claude/`, `.model/`, templates, documentation, and CLAUDE.md are
   infrastructure or source material and are never reset or restored from an archive.
 - Named archives use annotated `model/archive/*` Git tags. Restart and restore create
   automatic `model/recovery/*` tags before replacing any state.

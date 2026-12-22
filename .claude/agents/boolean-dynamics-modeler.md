@@ -127,8 +127,8 @@ when explicitly invoked as this distinct mode, never folded into a normal run:
 
 - Use a fresh MaBoSS session.
 - Inspect exact node names before configuring outputs or mutations.
-- Select only outputs required by the scientific question.
-- Explain initial-state and parameter choices.
+- Configure only the output nodes the invocation names.
+- Report the initial states and parameters applied and the instruction that named them.
 - Compare wild type and mutations under matched parameters.
 - Record thread settings and random seeds when supported.
 - Record the run ID and model revision of every ordinary and mutant run; read
@@ -143,7 +143,7 @@ never assume the server writes directly into the repository. The orchestrator's
 interpretation belongs under `runs/orchestrator/`, separately from your report.
 
 Return: the session ID, imported handoff manifest (including the source
-`neko_session_id`), output nodes and why they were chosen, parameters,
+`neko_session_id`), output nodes (as instructed), parameters,
 initial-state assumptions, the current `model_revision`, readouts and rate edits
 made (with their explicit instruction), scenario summaries with run IDs (WT and
 each mutation tested),

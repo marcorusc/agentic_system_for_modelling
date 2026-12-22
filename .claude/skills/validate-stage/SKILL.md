@@ -14,8 +14,10 @@ The main orchestrator must:
 5. Compare both reports against `VALIDATION_PLAN.md`.
 6. Separate blocking issues from limitations.
 7. Request researcher judgment for unresolved assumptions.
-8. Record the outcome in `DECISIONS.md`.
-9. Update `CURRENT_STATE.md`.
+8. Record the outcome with `scripts/state.py record`: a `stage_review`, then the
+   researcher's `stage_approval` (fields under "Sequential review gate").
+9. Update the registry and stage in `CURRENT_STATE.md` with `scripts/state.py`; never
+   edit the state files directly.
 
 Return one status: `approved`, `approved_with_limitations`, `revision_required`, or `blocked`.
 
@@ -40,15 +42,15 @@ actual numerical settings and scenario results. Validate ODE evidence with expli
 session/revision conclusive-export approval; a candidate snapshot keeps the
 scientific registry pending. Existing `runs/` and `evidence/` lifecycle scopes
 already include ODE artifacts. Successful solves are not biological validation.
-Preserve independent reviewer/auditor requirements; missing definitions remain blockers.
+Preserve the independent reviewer and auditor requirements.
 
 ## Required stage workflow
 
 1. Reconstruct active state and full session IDs; inline the bounded objective,
    authorized operations, exact identifiers and relevant specification excerpts.
    Specialists read only additional files explicitly named in their task.
-2. Before downstream dispatch, complete `validate-stage`, wait for both independent
-   reviews, and obtain researcher approval of exact session/revision and outputs.
+2. Before downstream dispatch, complete the review steps above, wait for both
+   independent reviews, and obtain researcher approval of exact session/revision and outputs.
    Record both with `scripts/state.py record`. Run and quote
    `python3 scripts/gate.py check <downstream-stage> <upstream-session> --outputs ...`. For a multicellular
    dispatch that applies a PhysiCell design or projection, add `--design <the design; for a projection, the
@@ -62,7 +64,9 @@ Preserve independent reviewer/auditor requirements; missing definitions remain b
 4. Capture exports with the provider-neutral `scripts/capture/` commands described
    in docs/agentic-operations.md. Validate relocated inputs/hashes and index entries;
    never manually copy/hash a server handoff or edit the run index by hand.
-5. The specialist writes its guarded immutable report.md. Invocation capture stores
+5. The specialist returns its report as its final message; the recorder writes the
+   immutable report.md (run `scripts/capture/recover.py` after each completion, as
+   CLAUDE.md requires). Invocation capture stores
    prompt, tool calls/results, final report and available usage. Orchestrator-authored
    analysis and summaries belong under `runs/orchestrator/<purpose>/`.
 6. Update state through `scripts/state.py`, validate artifacts and independent

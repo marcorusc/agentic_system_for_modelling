@@ -18,6 +18,8 @@ disallowedTools:
   - 'mcp__biomass-agent__*'
   - Edit
   - Bash
+  - mcp__physicell-agent__delete_session
+  - mcp__physicell-agent__clean_generated_files
 permissionMode: acceptEdits
 maxTurns: 100
 skills:
