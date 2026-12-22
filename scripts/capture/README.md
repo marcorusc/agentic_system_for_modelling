@@ -154,6 +154,14 @@ contains the task text, sanitized transcript, tool arguments/results, final full
 report (`final_report.md`, also materialized as the session `report.md`), source
 transcript digest, and usage summary. Common credential fields are
 redacted using the same sanitizer as the Codex runtime.
+`source_transcript_sha256` is the sha256 of Claude Code's own agent transcript as the
+recorder read it, without the SubagentStop hook-result events Claude Code appends
+afterwards; the stored `transcript.jsonl` is a credential-redacted re-serialization, so
+its hash differs by design. Start and end times are its first and last `timestamp`.
+A tool result over Claude Code's inline size limit is recorded as the pointer text Claude
+Code put in the transcript (the full text stays in the client's own `tool-results/`
+folder, outside the project); the captured server artifact is then the record, and an
+export named only in such a result is not copied by `recover.py`.
 
 Attempts that stop before creating a scientific session are preserved under
 `runs/orchestrator/unbound-invocations/<specialist>/<agent_id>/`, with a null session

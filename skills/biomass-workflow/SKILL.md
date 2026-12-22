@@ -73,10 +73,12 @@ matching local filename and do not require MCP resource bridge calls.
 
 1. Inspect or create the authorized session and verify upstream integrity. Inspect
    exact reaction IDs, species, generated symbols, document version and revision.
+   The state `restore_session` returns counts as this inspection.
 2. Preserve the original edge set and many-to-many edge/reaction mappings. Record
    represented, combined/indirect and unresolved coverage; never add dummy reactions
    to satisfy a coverage count. Evidence for an edge does not establish kinetics.
-3. Store reviewed evidence. Preview exact `build_reactions` edits with
+3. Store reviewed evidence, one record per stance: a conflicting source gets its own
+   `contradicts` record, so coverage lists it. Preview exact `build_reactions` edits with
    `expected_version`, then apply only the authorized batch. Whole-list
    `set_reactions`, `import_text` and whole-configuration `configure_model` replace
    state or clear settings; inspect and reapply only approved compatible values.
@@ -86,7 +88,8 @@ matching local filename and do not require MCP resource bridge calls.
 5. Simulate only requested, approved scenarios with explicit time bounds and approved
    numerical choices. Keep `allow_placeholders=false` unless the exact hypothetical
    values and opt-in were approved. Record actual condition settings and solver
-   outcomes. Visualization is optional. Calibration, sensitivity analysis and
+   outcomes. A baseline with no override is the default condition `control`: declare
+   no condition for it (the server refuses a condition without an assignment). Visualization is optional. Calibration, sensitivity analysis and
    ODE-to-PhysiCell integration are outside this route.
 6. Return report content, server artifacts and hashes, revision/version, coverage,
    numerical settings and limitations. Keep server paths in `server_artifacts`

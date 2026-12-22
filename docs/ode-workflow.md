@@ -22,16 +22,13 @@ A source profile or a passing software fixture alone is not proof of readiness.
    `clean_generated_files`), no NeKo, MaBoSS or PhysiCell tools and no Task/Agent tool,
    and `list_sessions` must answer. The orchestrator itself must show no modelling tools.
 
-**Status for the pinned 2.6.0:** step 1 passed on 2026-12-21 (all eight checks, plugin
-launch, BioMASS 0.15.0). Step 2 has not been rerun on 2.6.0 yet: it must run in a client
-session started after the launches were configured, so the check is incomplete and ODE
-work waits for it.
-
-**Last complete verification:** 2026-10-28 with `mcp-biomodelling-servers` 2.5.2 (plugin
-launch). The smoke test passed all eight checks. `ode-modeler` saw 20 BioMASS tools, no
-other modelling or delegation tools, and `list_sessions` answered. Its
-`import_neko_handoff` schema showed the 2.5.2 `handoff_bundle` parameter, confirming the
-upgraded launch.
+**Last complete verification:** 2026-12-22 with the pinned `mcp-biomodelling-servers` 2.6.0
+(plugin launch, BioMASS 0.15.0), in a test checkout of this repository. The smoke test
+passed all eight checks. `ode-modeler` saw 20 BioMASS tools (no `close_session`,
+`delete_session` or `clean_generated_files`), no other modelling or delegation tools, and
+`list_sessions` answered. Its `import_neko_handoff` schema showed the `handoff_bundle`
+parameter. Rerun both steps after any backend or transport change, and in a client
+session started after the launches were configured.
 
 ## Formulation and inputs
 
@@ -80,7 +77,8 @@ the ODE handoff. Topology choices still retain their existing approval gates.
    in [the artifact contract](ode-contract.md). This needs no repeated approval for
    each snapshot and grants no scientific acceptance or permission to simulate.
 7. Run only requested scenarios with explicit time bounds, conditions and approved
-   numerical choices. Placeholder use requires explicit approval of the actual
+   numerical choices. The server records no solver settings: a generated model uses
+   BioMASS 0.15.0's defaults, LSODA with rtol = atol = 1e-8. Placeholder use requires explicit approval of the actual
    values. Regenerate after authoring changes; any requested old revision must be
    identified as historical. Optional graph rendering may be skipped if unavailable.
 8. Present the complete model and results for review. Conclusive bundle export and
@@ -93,8 +91,9 @@ the ODE handoff. Topology choices still retain their existing approval gates.
 Calibration is a portable job the researcher approves step by step; no specialist fits anything. Design rationale: [data to ODE calibration architecture](data-to-ode-calibration-architecture.md). Steps:
 
 1. **Measurement table to mapping.** A measurement table (from an approved `ode_measurements` data
-   proposal, or a CSV under `runs/orchestrator/`) is mapped onto a captured, accepted model revision
-   (`ode_mapping.py draft`, fill, `check`). The bundle is the BioMASS export zip as the server writes it
+   proposal, or a CSV under `runs/orchestrator/`) is mapped onto a captured model revision
+   (`ode_mapping.py draft`, fill, `check`); approving the `ode_mapping`, which names it, is the researcher's
+   acceptance of that revision as calibration model, and the bundle may be a provisional capture. The bundle is the BioMASS export zip as the server writes it
    (2.5.x and 2.6.0 `export_bundle`): `model/` holds the exported revision folder (`integrity.json`,
    `model_summary.json`, ...) with the Text2Model package in `model/generated_model/` (the single folder
    under `model/` holding `ode.py` and `name2idx/`; zero or several are refused), plus `simulate_*/`,
@@ -220,8 +219,9 @@ Calibration is a portable job the researcher approves step by step; no specialis
    applies exactly the `accept` parameters at their `best` values (only when the session's current revision equals
    `proposal.model.revision`; otherwise it returns `blocked`) and re-applies every other configured value unchanged
    (`configure_model` replaces the configuration), then reports the new revision. Tag the values
-   `data-calibrated`; register the new revision with Derived from = the calibrated session, the job id,
-   proposal short hash and approval id. The new revision needs the usual review and approval.
+   `data-calibrated`, citing the job id, proposal short hash and approval id. The session keeps its one
+   registry row (`state.py` refuses a second): cite the new revision in the state prose of `CURRENT_STATE.md`
+   and in its own review and approval records. The new revision needs the usual review and approval.
 8. **Hold-out.** `score_holdout.py <job-id> --approval <id>` (the same approval and job-binding checks as the
    hook) scores the held-out rows once, passing only the
    accepted parameters at their best values (every other parameter keeps the bundled model's default,
@@ -354,7 +354,8 @@ validity remain separate claims.
 
 ### Recover recording from a completed specialist invocation
 
-When an ODE specialist returns a full artifact list but omits redundant per-entry
+This `--invocation` mode reads Codex runtime records (`specialist-invocations/<id>/`) only; under
+Claude pass an explicit `--inventory`. When an ODE specialist returns a full artifact list but omits redundant per-entry
 session IDs, use the same invocation's successful `list_generated_files` result
 to establish ownership. Do not insert the current session ID based on context.
 

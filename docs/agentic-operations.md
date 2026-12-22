@@ -11,6 +11,8 @@ for its pure artifact-contract validators. No helper below calls modelling MCPs.
 Without that flag it also checks `~/.claude.json`; supply `--codex-config PATH`
 to inspect a user Codex configuration. Setup checks skill snapshots against the
 installed/pinned backend version. An unsafe registration or permission is a failure.
+Its `live_inventory_verified` is always false: the script reads configuration and starts no server, so the
+live check is the orchestrator's own tool list.
 The four Claude transports use distinct `neko-agent`, `maboss-agent`,
 `physicell-agent`, `biomass-agent` names and remain specialist-inline only.
 
@@ -326,7 +328,7 @@ Discovery (a new configuration only): dispatch the multicellular-configurator wi
 to call `get_available_cycle_models`; the design's `cycle_models` copies the recorded `{key, name}` output. The
 stage-A capture passes validate-stage before the projection is drafted against it, the verified stage-B capture
 before build or closure. Registry: stage A `Derived from` = the `STAGE_GATE` upstream MaBoSS session or standalone
-decision id (plus the basis capture's session), Artifacts the design path and short sha256; stage B `Derived from` =
+decision id, Artifacts the design path and short sha256 (plus the basis capture's session); stage B `Derived from` =
 the stage-A session, Artifacts the projection path and short sha256 and the verification file.
 
 ```
@@ -467,7 +469,8 @@ final message as the immutable `report.md`), immutable invocation records, resou
 metadata, index recovery and usage tables. The server still chooses its original artifact root;
 these repository helpers capture exports without fixing category B server behavior.
 Missing usage/resource fields remain null, not invented. Artifact copy and index
-publication are separate recoverable operations.
+publication are separate recoverable operations. A later run on the same session keeps
+the first `report.md`; its own report is `invocation/<agentId>/final_report.md`.
 
 Claude Code 2.1.311 does not reliably fire `SubagentStop` for background subagents, so
 after every specialist completion the orchestrator runs `python3 scripts/capture/recover.py

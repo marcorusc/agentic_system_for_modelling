@@ -59,6 +59,43 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
   and `scripts/jobs/import_results.py` require it. The differential-evolution defaults
   and the solver call the runtime mirrors are unchanged in 0.15.0. The BioMASS skill's
   syntax reference and its provenance hashes are refreshed from the 2.6.0 server.
+- **Registry and review instructions say what the scripts do** (text only, from two live
+  pipelines). `Derived from` holds one identifier, and proposal ids, hashes and a basis
+  capture's session go in Artifacts (`state.py` refuses a second identifier). A session has
+  one registry row, so a calibrated ODE revision is cited in the state prose and its own
+  review and approval, not in a new row. `Artifacts` cells hold paths and short hashes, not
+  status words. `runs/index.json` is described as what it is: an index of captured handoffs,
+  configurations and invocation records. The job-folder refusal applies to
+  modelling-specialist briefs. The approval of a PhysiCell capture has stated fields, and
+  the previous configurator row is superseded when the next is added. In validate-stage,
+  the four outcomes are the orchestrator's `stage_review` vocabulary, not the reviewers',
+  and literal gate, validator and hash output is saved to a file both briefs name.
+  `check_isolation.py`'s `live_inventory_verified: false` is explained.
+- **Capture and ODE instructions answer what a live ODE pipeline had to work out** (text
+  only). The ODE readiness status records the complete check on 2.6.0 (2026-12-22). A
+  baseline with no override is the default condition `control`, declared with no
+  condition. Approving the `ode_mapping` is the acceptance of its model revision as
+  calibration model, and a provisional capture is enough. Each completion has one
+  `manifest.json`; a later revision's completion keeps its own in a separate folder of the
+  session directory. BioMASS 0.15.0's solver defaults are
+  named (LSODA, rtol = atol = 1e-8). Evidence is stored one record per stance, and the
+  state `restore_session` returns counts as the inspection. The capture notes say what
+  `source_transcript_sha256` hashes, that an oversized tool result is recorded as a
+  pointer, that a later run keeps the session's first `report.md`, and that
+  `record_ode_artifacts.py --invocation` reads Codex runtime records only.
+- **Boolean and PhysiCell instructions state the conventions a live pipeline tripped on** (text
+  only). A MaBoSS session ends with its run, so a later run is a new session re-importing
+  the same approved handoff with the same model revision. The `output_nodes` of the NeKo
+  export are the exact ordered list every later approval and `STAGE_GATE` names. The NeKo
+  export also writes a lineage sidecar its result does not list, and a restored session's
+  history has no inference policies. MaBoSS trajectory rows are time windows labelled by
+  their start. A single contrast is stated against a null-reference context. For PhysiCell:
+  file names are fixed constants (`maboss_import_<n>`, `cell_rules.csv`,
+  `PhysiCell_settings.xml`), cycle rates stay library defaults until a stage-B setting
+  (`live`: 0.0 1/min), an omitted steepness means 10 in PhysiCell 1.14.2, PhysiBoSS timing
+  has no route yet and its built-in values are named, and a value stated only in
+  conversation must be saved under `inputs/` before it can be cited. A stale limitation
+  bullet is corrected: conformance does check each carrier's `.bnd`/`.cfg` bytes.
 
 ### Added
 

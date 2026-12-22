@@ -78,6 +78,9 @@ defined in CLAUDE.md "Session registry". For a checkpoint:
 - Write rows only with `state.py registry-add`, `registry-supersede` and
   `registry-handoff`. A superseded session keeps its row, marked `superseded`, and the
   new session gets a new row: the table is an append-only log.
+- A row's `Derived from` and `Artifacts` are fixed when it is added: `Artifacts` holds paths and short
+  hashes, never status words or a run narrative. What changes later goes in `Handoff`, `Status` and the
+  prose sections.
 - `Handoff` is `pending` during review, `approved` after the researcher's sign-off and
   `exported` only once the verified handoff artifact exists on disk.
 - Resolve the active session ID from this table before any dispatch, never from chat.

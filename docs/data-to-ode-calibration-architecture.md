@@ -69,7 +69,8 @@ one-time hold-out scoring.
 
 The procedure is in [ODE workflow](ode-workflow.md). In outline:
 
-1. **Mapping.** A measurement table is mapped onto a captured, accepted model revision.
+1. **Mapping.** A measurement table is mapped onto a captured model revision (approving the
+   mapping accepts it as calibration model; a provisional capture is enough).
    `ode_mapping.py draft`, fill with the researcher, `check`.
 2. **Approval.** The researcher approves the mapping (`ode_mapping`).
 3. **Build and launch.** `build.py` writes the bundle. A launcher runs it; `fetch` places
@@ -123,7 +124,8 @@ The procedure is in [ODE workflow](ode-workflow.md). In outline:
 - **Ode-modeler `DATA_INPUT`** (line 1): `{"calibration", "sha256", "approval", "record_session_id",
   "accept"}`; `record_session_id` = the proposal's ODE session, `accept` = the approval's `outputs`.
 - **Lineage:** values get the tag `data-calibrated`, citing job id, proposal hash and
-  approval id. The new revision's row has Derived from = the calibrated session.
+  approval id. The session keeps its one registry row; the new revision is cited in the state prose and
+  in its own review and approval records.
 
 ## 6. Guardrails and threat model
 
