@@ -81,7 +81,9 @@ A researcher BNET with a `standalone_approval` can be the mapping network (`--st
 After a re-export, redraft with `mapping.py draft --from` (see docs/data-workflow.md) and re-approve.
 
 The orchestrator must have no modelling MCP tools; stop if any are visible. Run the
-setup isolation guard. Four specialist-inline *-agent transports expose only NeKo to
+setup isolation guard (`python3 scripts/check_isolation.py`, read-only by default;
+`--apply` changes user configuration and needs the researcher's go-ahead).
+Four specialist-inline *-agent transports expose only NeKo to
 network-curator, MaBoSS to boolean-dynamics-modeler, PhysiCell to
 multicellular-configurator and BioMASS to ode-modeler. No global/project modelling
 registration, enabled marketplace modelling plugin (neko/maboss/physicell/biomass
@@ -104,8 +106,9 @@ runtime and AGENTS.md; never same-process modelling delegation.
 - Use one MCP session per independent modelling hypothesis.
 - Record complete session identifiers.
 - Inspect state before material mutation — material mutation means any change to
-  network topology, node states, parameters, or session-defining configuration (i.e.
-  any of the selections in the rule above).
+  network topology, node states, logical rules, parameters, or session-defining
+  configuration (including the output nodes, mutations, initial states and mappings
+  of the "Never silently select" rule).
 - Prefer summary output.
 - Store large outputs as artifacts and return summaries plus paths.
 - Prefer typed cross-server handoffs.
@@ -184,15 +187,17 @@ edge-only edit of a reviewed NeKo-to-MaBoSS export (same session, same nodes) ne
 Run `python3 scripts/network_delta.py <reviewed handoff> <new handoff>`, show the researcher its exact
 `changes` and `rules`, and on their approval record a `stage_delta` (that output plus, per change, its own
 edge report as `evidence` or a data `stage_approval` as `decision_id`; `approved_by`, `authorization`), then
-the `stage_approval` of the new export. If the script refuses (nodes changed, a rule changed without an edge,
-more than 5 edges since the last full review), run the full review; never describe a difference yourself.
+the `stage_approval` of the new export. If the script refuses (nodes changed, a rule changed without an edge)
+or `state.py record` refuses the `stage_delta` (more than 5 edges since the last full review), run the full
+review; never describe a difference yourself.
 Record review and approval
 with state.py; run and quote `python3 scripts/gate.py check <stage> <session> --outputs ...`
 (for biomass_ode the outputs are every node_id of the exported graph; for a multicellular dispatch applying a
 PhysiCell design or projection, add `--design <the design it applies; for a projection, the projection's design>`).
 Prefix the bounded task with `STAGE_GATE {"upstream_session_id":"...","outputs":["..."]}`.
 The dispatch hook checks the durable records again. Explicit standalone sources use
-standalone_decision_id. Never run reviews in parallel with downstream work.
+standalone_decision_id (`gate.py check` has no standalone form: the hook checks the
+`standalone_approval` record). Never run reviews in parallel with downstream work.
 Every specialist run is a new bounded dispatch; never continue one with SendMessage
 (denied: a follow-up would bypass the gate and its invocation record).
 
@@ -237,7 +242,8 @@ value; execution success is insufficient. A configuration bundle is not a run or
 Checkpoint at transitions and before compact/clear/session exit via checkpoint-model.
 It contains the local model/* branch, explicit staging and two-commit procedure;
 never automatically switch branches or push/pull/fetch/rebase/amend/tag/clean.
-Lifecycle operations require explicit user intent and the model-* skills. Archive
+Lifecycle operations run only when the user types `/model-list`, `/model-archive`,
+`/model-restart` or `/model-restore` (these skills cannot be invoked by the model). Archive
 before reset; restart/restore require a fresh confirmation after preview, preserve
 infrastructure/inputs, and never delete MCP sessions. Archived session IDs are
 provenance only. Clear conversation context before modelling a restarted/restored model.
@@ -253,7 +259,7 @@ sensitivity analysis or ODE-to-PhysiCell coupling is included. Universal approva
 lineage and no-direct-modelling-tool rules apply to both branches.
 
 Calibration of ODE parameters to measurements runs as a portable job, never through a specialist:
-`scripts/ode/ode_mapping.py` (researcher-approved `ode_mapping` record) -> `scripts/jobs/build.py` ->
+`scripts/ode/ode_mapping.py` (researcher-approved `ode_mapping` `stage_approval`) -> `scripts/jobs/build.py` ->
 `scripts/jobs/launch.py` (local, ssh or slurm; only the bundle leaves the machine) -> `fetch` ->
 `scripts/jobs/import_results.py` -> `calibration_proposal.json` and report for the researcher. The
 researcher approves accepted parameters with an `ode_calibration` `stage_approval` (`session_id` = the ODE
