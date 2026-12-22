@@ -125,6 +125,13 @@ These two additions and the first three fixes below were made while modelling
   reached through a symlinked directory (macOS `/tmp`, a linked checkout) is accepted; a
   symlinked report is still refused. The `review-literature-evidence` skills and
   `docs/agentic-operations.md` give the command.
+- **`tool_calls.json` lists each tool call once.** Recent Claude Code transcripts also log
+  each API request, and the recorder copied the tool blocks those events repeat, so about
+  half of the entries were duplicates (the `usage.tool_calls` count was already right).
+  It now takes a call from the assistant's event and a result from the user's event only;
+  `transcript.jsonl` still keeps every event. A reviewer run recorded before this change
+  keeps its file, so running `recover.py` on it again reports
+  `existing invocation content changed; refusing overwrite`; the stored record stays valid.
 - **Library modules no longer exit 0 when run directly.** Every module under `scripts/`
   that is not a command now stops with a non-zero status and says that it validated
   nothing (the validators name `scripts/validate/evaluate.py`). A test requires each new
