@@ -45,6 +45,14 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
   record and the registry row. The skills also
   record that `add_nodes(autoconnect=True)` can add edges among nodes already present
   and that `max_len` above 4 is accepted only by `apply_global_connection`.
+- The calibration settings templates widen `mutation` to `[0.5, 1.0]`. With the BioMASS
+  default 0.1 and two fitted parameters, four of five restarts of a live job stopped after
+  14 to 22 of 200 generations at scores 60 to 160 times the best one. Rerun on the same
+  bundle and seeds, `[0.5, 1.0]` brought all five restarts to the best score in 37 to 51
+  generations, and `tol` 0 did not help. The advice in `docs/ode-workflow.md`,
+  `docs/data-workflow.md`, `docs/data-to-ode-calibration-architecture.md` and
+  `scripts/jobs/settings.py` named the wrong lever (`maxiter`) and is corrected. Existing
+  settings files and jobs are unchanged.
 - **BioMASS 0.15.0 in calibration jobs.** `setup/biomass-calibration.lock` now locks
   `biomass==0.15.0` (only BioMASS upgraded, plus its new `jinja2`/`markupsafe`
   dependencies; numpy, scipy and pandas pins unchanged), and `scripts/ode/model_zip.py`

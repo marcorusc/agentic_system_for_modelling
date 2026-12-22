@@ -146,8 +146,10 @@ Calibration is a portable job the researcher approves step by step; no specialis
    Keep the `ode_mapping` unchanged until its approved proposal has been applied; for a changed mapping use a new purpose (the earlier proposal stays scoreable but cannot be applied).
 3. **Build.** `build.py --mapping ... --approval ... --settings ...` writes the deterministic bundle and
    `job.json` under `runs/orchestrator/<p>/jobs/<job-id>/`. Settings come from
-   `templates/calibration-settings.{first-pass,final}.json`; the BioMASS differential-evolution defaults
-   stop early when few parameters are fitted, so raise `popsize` and `maxiter` in the settings.
+   `templates/calibration-settings.{first-pass,final}.json`. They keep the BioMASS differential-evolution
+   defaults except `mutation`, widened to `[0.5, 1.0]`: with the default 0.1 the population collapses and
+   stops early when few parameters are fitted. Keep that value and raise `popsize` if restarts still
+   disagree; a higher `maxiter` alone does not help.
 4. **Launch.** `launch.py local start|status|fetch`, or `ssh submit` (a host from `hosts.json`, the
    researcher's authorization quote, logged to `dispatch.jsonl` before anything runs), or `slurm submit`
    on a login node. Only the bundle (model, the measurement rows the rules use, parameter bounds) leaves

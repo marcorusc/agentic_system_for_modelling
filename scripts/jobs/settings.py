@@ -3,9 +3,10 @@
 Exact keys (missing or extra keys are refused):
   restarts           int >= 1, the number of independent BioMASS-style `x_id` runs
   seeds              list of `restarts` unique ints in [0, 2**32), one per restart (restart N uses seeds[N-1])
-  optimizer_options  exactly the BioMASS 0.15.0 differential-evolution defaults, written out:
-                     strategy "best1bin", maxiter 50, popsize 3, tol 1e-4, mutation 0.1,
-                     recombination 0.5, polish false (values may be changed, keys may not)
+  optimizer_options  exactly the BioMASS 0.15.0 differential-evolution options, written out (values may be
+                     changed, keys may not). BioMASS defaults: strategy "best1bin", maxiter 50, popsize 3,
+                     tol 1e-4, mutation 0.1, recombination 0.5, polish false. The templates keep them except
+                     `mutation`, which they widen to [0.5, 1.0] (see below)
   workers            int >= 1 or -1: scipy `workers` inside one restart (BioMASS default 1); -1 = every core,
                      under SLURM the task's allocation (slurm.cpus_per_task, read from SLURM_CPUS_PER_TASK);
                      a count >= 1 must not exceed slurm.cpus_per_task
@@ -19,10 +20,13 @@ Every number must be finite (1e400 parses as inf and is refused).
 `workers` is the BioMASS `optimizer_options["workers"]`; it is kept at the top level so a single
 value governs it, and the runner passes it to differential_evolution.
 
-When few parameters are fitted, raise `popsize` and/or `maxiter`: the population is popsize x n
-members (at least 5), so with the BioMASS defaults 2 fitted parameters give a population of 6 that
-collapses and stops early at a poor score (seen live: SSE 0.4 after 10 generations where 1.6e-6 was
-attainable). More restarts alone do not fix this.
+When few parameters are fitted, the BioMASS default `mutation` 0.1 lets the population collapse and stop
+early at a poor score. Seen live with 2 fitted parameters: SSE 0.4 after 10 generations where 1.6e-6 was
+attainable (popsize 3); with popsize 10 and maxiter 200, four of five restarts still stopped after 14 to 22
+generations at scores 60 to 160 times the best. On that job `mutation` [0.5, 1.0] brought all five restarts
+to the best score in 37 to 51 generations, while `tol` 0 did not help. So the templates set `mutation`
+[0.5, 1.0]; keep it, and raise `popsize` (the population is popsize x n members, at least 5) when restarts
+still disagree. A higher `maxiter` or more restarts alone do not fix a collapsed population.
 """
 
 from __future__ import annotations

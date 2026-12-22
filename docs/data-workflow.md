@@ -412,8 +412,8 @@ in docs/ode-workflow.md): `ode_mapping.py` -> researcher approval (`ode_mapping`
 `calibration_proposal.json` -> researcher approval of the accepted parameters (`ode_calibration`) ->
 ode-modeler `DATA_INPUT {"calibration": ..., "sha256": ..., "approval": ..., "record_session_id": ..., "accept": [...]}`
 on line 1 -> `score_holdout.py`. Calibrated values carry the `data-calibrated` tag (job id,
-proposal sha256, approval id). Caveats for the researcher: BioMASS differential-evolution defaults stop
-early with few fitted parameters (raise `popsize`/`maxiter`); restart agreement and the
+proposal sha256, approval id). Caveats for the researcher: the BioMASS default `mutation` 0.1 stops
+early with few fitted parameters (the templates set `[0.5, 1.0]`; raise `popsize` if restarts still disagree); restart agreement and the
 `poorly_constrained` flag are heuristics; the hold-out is scored once. A calibration proposal or an
 `ode_mapping.json` may be named only on the `DATA_INPUT` line of its dispatch. The dispatch hook also refuses an ODE brief that names a data-analyst path or session id, or an orchestrator seeds/mapping/ode_mapping/calibration file other than the `DATA_INPUT` artifact, without a `DATA_INPUT` line.
 For every gated specialist it refuses any path under a calibration job folder (`runs/orchestrator/<p>/jobs/`:
