@@ -232,8 +232,27 @@ class CaptureTests(ExportsBase):
     def test_no_exports_no_dir(self):
         self.transcript([])
         result = self.run_recover()
-        self.assertEqual(result["exports"], {"path": None, "copied": [], "missing": [], "rejected": []})
+        self.assertEqual(result["exports"], {"path": None, "copied": [], "missing": [], "rejected": [],
+                                             "unreadable": []})
         self.assertFalse((self.root / "runs/network-curator" / SESSION / "exports").exists())
+
+    def test_an_export_result_too_large_for_the_transcript_is_reported(self):
+        # Claude Code replaces a large tool result by a pointer: no path can be read from it
+        sif = self.artifact("Network.sif", b"A\t1\tB\n")
+        pointer = "<persisted-output>\nOutput too large (80.7KB). Full output saved to: /somewhere/tool-results/x.json"
+        self.transcript([
+            ("export_network", {"format": "sif"}, self.structured(neko_text("sif", sif), neko_export("sif", sif))),
+            ("export_network", {"format": "history"}, pointer),
+        ])
+        result = self.run_recover()
+        self.assertEqual([row["tool"] for row in result["exports"]["copied"]], ["export_network"])
+        self.assertEqual(result["exports"]["unreadable"], [{"tool": "export_network"}])
+        self.assertEqual([row["format"] for row in self.manifest()["exports"]], ["sif"])  # the manifest lists files only
+        self.assertEqual(self.run_recover()["exports"]["unreadable"], [{"tool": "export_network"}])  # rerun too
+        out = io.StringIO()
+        with redirect_stdout(out), mock.patch.object(recover, "project_root", return_value=self.root):
+            recover.main(["--specialist", "network-curator", "--agent-id", AID, "--transcript-root", str(self.troot)])
+        self.assertIn("export WARNING: export_network result could not be read", out.getvalue())
 
     def test_ode_modeler_excluded(self):
         ode = self.artifact("model.json", b"{}", root=self.aroot / "BioMASS" / SESSION)

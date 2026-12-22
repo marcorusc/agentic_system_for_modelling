@@ -109,6 +109,11 @@ These two additions and the first three fixes below were made while modelling
   Python still wins and nothing is downloaded at gate time. The error now tells a refused
   manifest from a missing or old contract package and names the remedy
   (`tests/codex/test_contract_python.py`).
+- **An export that `recover.py` cannot read is reported.** Claude Code stores a very large
+  tool result as a pointer. `recover.py` found no path in such an export result and skipped
+  it without a word (a MaBoSS handoff export in a live pipeline). It now prints
+  `export WARNING: <tool> result could not be read`; the exports folder and its manifest
+  are unchanged.
 - **Mappings can combine several data sessions.** Proposal ids restart at `P1` in every
   data session, so a mapping using a `validation_targets` and a `perturbations` proposal
   from two sessions was refused. Inputs are keyed by (session, proposal); a row reference

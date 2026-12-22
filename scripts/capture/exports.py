@@ -150,7 +150,11 @@ def transcript_exports(transcript: Path, specialist: str) -> list[dict]:
                     payload = _structured(event.get('toolUseResult'))
                 if isinstance(payload, dict) and payload.get('isError') is True:
                     continue
-                for fmt, path in _paths(tool, tools[tool], payload, block.get('content')):
+                paths = _paths(tool, tools[tool], payload, block.get('content'))
+                if not paths:
+                    # e.g. a result too large for the transcript, stored as a pointer: reported, never guessed
+                    found.append({'tool': tool, 'unreadable': True})
+                for fmt, path in paths:
                     found.append({'tool': tool, 'format': fmt, 'source_path': path})
     return found
 
@@ -218,8 +222,12 @@ def capture_exports(project: Path, specialist: str, session: str, invocation: st
     target = project / 'runs' / specialist / session / 'exports' / invocation
     relative_target = target.relative_to(project).as_posix()
     # Later results for the same file supersede earlier ones (the file holds the last write).
-    latest = {}
+    latest, unreadable = {}, []
     for item in transcript_exports(transcript, specialist):
+        if item.get('unreadable'):
+            if {'tool': item['tool']} not in unreadable:  # one line per tool, however often the result is echoed
+                unreadable.append({'tool': item['tool']})
+            continue
         latest.pop(item['source_path'], None)
         latest[item['source_path']] = item
     rows, payloads, names, seen = [], {}, {}, set()
@@ -262,12 +270,13 @@ def capture_exports(project: Path, specialist: str, session: str, invocation: st
             else:
                 take(companion)
     summary = {'path': None, 'copied': [r for r in rows if 'sha256' in r],
-               'missing': [r for r in rows if r.get('missing')], 'rejected': [r for r in rows if r.get('rejected')]}
+               'missing': [r for r in rows if r.get('missing')], 'rejected': [r for r in rows if r.get('rejected')],
+               'unreadable': unreadable}
     if not rows:
         return summary
     reject_symlinks(target)
     if os.path.lexists(target):
-        return _verify_existing(target, relative_target, rows)
+        return {**_verify_existing(target, relative_target, rows), 'unreadable': unreadable}
     manifest = {'specialist': specialist, 'session_id': session, 'invocation_id': invocation, 'exports': rows}
     with staged_capture(project, target) as stage:
         for file_name, content in payloads.items():
