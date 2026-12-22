@@ -81,6 +81,26 @@ class DataProductTests(unittest.TestCase):
         self.assertIn(self.sha[:12], row["Source"])
         self.assertEqual(row["Notes"], "identifiers: HGNC; decision dec-data-1; ok")
 
+    def test_a_second_product_leaves_the_first_row_as_written(self):
+        # table() used to strip the outer backticks of every cell it read back, so appending a row
+        # rewrote the earlier Source cells with unbalanced code spans
+        state.update(self.root, "data-product", self.item)
+        path = self.root / "DATA_DICTIONARY.md"
+        first = next(line for line in path.read_text().splitlines() if line.startswith("| expr_table "))
+        source = f"`{SESSION}` `{self.base}/outputs/table.tsv` sha256 `{self.sha[:12]}`"
+        self.assertIn(f"| {source} |", first)
+        seeds = f"{self.base}/proposals/P1_seed_genes.csv"
+        state.update(self.root, "data-product", {**self.item, "name": "seeds_P1", "path": seeds,
+                                                 "sha256": sha(self.root / seeds)})
+        lines = path.read_text().splitlines()
+        self.assertIn(first, lines)
+        self.assertEqual(self.rows()[0]["Source"], source)
+        self.assertEqual([row["Name"] for row in self.rows()], ["expr_table", "seeds_P1"])
+
+    def test_a_cell_that_is_one_code_span_still_reads_as_its_content(self):
+        text = "| Name | Value |\n|---|---|\n| `abc` | `a` and `b` |\n"
+        self.assertEqual(state.table(text, ["Name", "Value"])[3], [{"Name": "abc", "Value": "`a` and `b`"}])
+
     def test_data_product_duplicate_rejected(self):
         state.update(self.root, "data-product", self.item)
         with self.assertRaises(ValueError):

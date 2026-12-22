@@ -85,6 +85,11 @@ These two additions and the first three fixes below were made while modelling
   NeKo and MaBoSS skills no longer carry example policies, sample counts or output
   nodes that could be read as defaults, and CLAUDE.md and AGENTS.md name the isolation
   command, where the 5-edge delta limit is enforced, and all seven provenance tags.
+- **Appending a table row no longer damages earlier rows.** `state.py` stripped the outer
+  backticks of every cell it read back, so each `data-product` (or any other row append)
+  rewrote earlier cells holding several code spans with unbalanced backticks, e.g. the
+  `Source` cell of `DATA_DICTIONARY.md`. Only a cell that is a single code span is now read
+  as its content; other cells are kept as written. Found by the live pipeline test.
 - **A reviewer cut off before its report is no longer recorded as a review.** Claude Code
   runs no SubagentStop hook for an agent that reaches its turn limit, and `recover.py` then
   recorded the run with an empty `report.md` and printed a `review:` reference that a
