@@ -106,5 +106,5 @@ jobs:
           PYPLUGIN
       - name: BioMASS real-backend smoke test through the same launch
         run: |
-          version=$(python -c 'import tomllib; m = tomllib.load(open("setup/dependencies.toml", "rb")); print(m["version"])')
-          uvx --from "mcp-biomodelling-servers==$version" python -B tests/integration/biomass_smoke.py
+          launch=$(python -c 'import sys, tomllib; sys.path.insert(0, "."); from scripts.setup_support.environment import plugin_requirements; print(" ".join(plugin_requirements(tomllib.load(open("setup/dependencies.toml", "rb")))))')
+          uvx $launch python -B tests/integration/biomass_smoke.py

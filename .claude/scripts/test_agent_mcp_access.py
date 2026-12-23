@@ -67,7 +67,9 @@ class SpecialistMcpAccessTests(unittest.TestCase):
             # defaults use a bare uvx and setup writes an absolute one.
             manifest = tomllib.loads((ROOT / "setup/dependencies.toml").read_text())
             self.assertEqual(Path(command).name, "uvx")
-            self.assertEqual(arguments, ["--from", f"{manifest['package']}=={manifest['version']}", executable])
+            pins = [argument for name, version in sorted(manifest["dependency_pins"].items())
+                    for argument in ("--with", f"{name}=={version}")]
+            self.assertEqual(arguments, ["--from", f"{manifest['package']}=={manifest['version']}", *pins, executable])
             self.assertIsNone(value("CONDA_PREFIX"))
             if Path(command).is_absolute():
                 self.assertEqual(value("PATH").split(":")[0], str(Path(command).parent))

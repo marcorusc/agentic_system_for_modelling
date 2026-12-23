@@ -89,9 +89,16 @@ def plugin_requirement(manifest: dict) -> str:
     return f'{manifest["package"]}=={manifest["version"]}'
 
 
+def plugin_requirements(manifest: dict) -> list[str]:
+    """uvx arguments for the server package and, as `--with`, every tested dependency pin."""
+    pins = sorted(manifest.get("dependency_pins", {}).items())
+    return ["--from", plugin_requirement(manifest),
+            *(argument for name, version in pins for argument in ("--with", f"{name}=={version}"))]
+
+
 def plugin_arguments(manifest: dict, server: str) -> list[str]:
-    """The marketplace plugin's own launch arguments for one server."""
-    return ["--from", plugin_requirement(manifest), f"mcp-{server}-server"]
+    """The marketplace plugin's launch arguments for one server, with the tested pins."""
+    return [*plugin_requirements(manifest), f"mcp-{server}-server"]
 
 
 def cache_root() -> Path:
@@ -215,11 +222,11 @@ def plugin_env(uvx: str, *, graphviz_path: str | None = None) -> dict:
 def verify_plugin(uvx: str, manifest: dict, *, graphviz_path: str | None = None) -> dict:
     """Resolve the plugin launch and report what it actually installs.
 
-    The plugin pins only the server package, so its other dependencies follow
-    that package's ranges. Drift from the tested pins is reported, not fatal.
+    The launch names the server package and every dependency pin, so a resolved
+    version that differs from a pin is an error.
     """
     errors, warnings, versions = [], [], {}
-    command = [uvx, "--from", plugin_requirement(manifest), "python", "-I", "-B", "-c", _version_program(manifest)]
+    command = [uvx, *plugin_requirements(manifest), "python", "-I", "-B", "-c", _version_program(manifest)]
     try:
         with tempfile.TemporaryDirectory(prefix="biomodelling-imports-") as temporary:
             versions = json.loads(run(command, cwd=Path(temporary), env={**plugin_env(uvx, graphviz_path=graphviz_path),
@@ -231,7 +238,7 @@ def verify_plugin(uvx: str, manifest: dict, *, graphviz_path: str | None = None)
         for name, expected in manifest.get("dependency_pins", {}).items():
             actual = versions.get("dependencies", {}).get(name)
             if actual != expected:
-                warnings.append(f"Plugin launch resolved {name} {actual or 'missing metadata'}; tested pin is {expected}")
+                errors.append(f"Expected {name} {expected}, found {actual or 'missing metadata'}")
     except (SetupError, ValueError, KeyError, TypeError) as error:
         errors.append(str(error))
     return {"passed": not errors, "errors": errors, "warnings": warnings, "versions": versions,

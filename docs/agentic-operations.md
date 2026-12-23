@@ -178,7 +178,7 @@ package, it uses the existing workstation Python selection from
 `.setup/dispatcher.local.json` or `.setup/local.json`. Plugin-mode setup creates no
 modelling environment, so with nothing configured there the check runs through the
 same pinned launch as the specialists, from uv's cache only
-(`uvx --offline --from mcp-biomodelling-servers==<pin> python`). An unavailable/old contract
+(`uvx --offline --from mcp-biomodelling-servers==<pin> --with <each dependency pin> python`). An unavailable/old contract
 package, invalid ancestry or timeout blocks dispatch; no dependency is installed
 automatically. The error says which it was: "the manifest is not a valid v2 handoff", or
 "no Python with the backend contract package" with the remedy. Current artifact paths must still remain inside the repository.

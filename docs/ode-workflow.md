@@ -13,7 +13,7 @@ in `setup/dependencies.toml`. Rerun it after any backend upgrade or transport ch
 A source profile or a passing software fixture alone is not proof of readiness.
 
 1. **Real-backend smoke test:**
-   `uvx --from mcp-biomodelling-servers==<pinned> python -B tests/integration/biomass_smoke.py`
+   `uvx --from mcp-biomodelling-servers==<pinned> --with biomass==<pinned> python -B tests/integration/biomass_smoke.py`
    must report all eight checks passed.
 2. **Live isolation check:** dispatch `ode-modeler` with a read-only infrastructure
    task: list its `mcp__biomass-agent__*` tools with ToolSearch, call only
@@ -413,10 +413,10 @@ it is a software check on synthetic data, not scientific evidence.
 `tests/integration/biomass_smoke.py` exercises the released BioMASS backend end to
 end in temporary storage. It covers generation, simulation, bundle reproduction,
 project capture, typed v2 completion, edit preview, stale-version rejection and
-placeholder rejection. CI runs it through the plugin launch:
+placeholder rejection. CI runs it through the pinned plugin launch; by hand:
 
 ```sh
-uvx --from mcp-biomodelling-servers==2.6.0 python -B tests/integration/biomass_smoke.py
+uvx --from mcp-biomodelling-servers==2.6.0 --with biomass==0.15.1 python -B tests/integration/biomass_smoke.py
 ```
 
 It is a software regression check with the server's example values, not

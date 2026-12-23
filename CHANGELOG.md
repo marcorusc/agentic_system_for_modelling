@@ -32,6 +32,17 @@ model with the pinned backend and rebuild the job.
   `create_network` (its `database` default is now unset, which still means OmniPath) and
   a `universe_id` field in `status`; `add_nodes`, `apply_global_connection` and
   `set_default_params` have reworded descriptions. No tool was removed.
+- **Every launch installs exactly the tested versions.** `setup/dependencies.toml` pins
+  the five modelling packages under the server (BioMASS 0.15.1, cMaBoSS 1.0.0b34,
+  pyMaBoSS 0.8.17, NeKo 1.11.0, PhysiCell Settings 0.6.3), and the plugin launch passes
+  each as `--with name==version`: in the tracked agent files, in the launches setup
+  writes for Claude and Codex, in setup's verification and server probes, and in the
+  gate's offline contract check. Before, plugin mode pinned only
+  `mcp-biomodelling-servers`, whose own requirements are ranges. When BioMASS 0.15.1 was
+  published during a live test, the next specialist launch used it without notice and
+  the calibration route refused its export. A resolved version that differs from a pin
+  is now a setup error, not a warning. Rerun setup to regenerate the launches; a managed
+  environment needs a new `--env-prefix`.
 - **NeKo prepared Universes are governed as a resource choice.** The `neko-workflow`
   skills, the `network-curator` contract, `AGENTS.md` and
   `docs/agentic-operations.md` state that a Universe is prepared or used only when the
@@ -241,7 +252,7 @@ These two additions and the first three fixes below were made while modelling
 - `scripts/run_tests.py` passes without a backend and inside
   `uvx --from mcp-biomodelling-servers==2.6.0 --with nekomata==1.11.0` (backend contract
   tests included).
-- The plugin launch resolves 2.6.0 with `nekomata` 1.11.0 and starts all four servers
+- The plugin launch resolves 2.6.0 with exactly the five pinned packages and starts all four servers
   (37 NeKo, 26 MaBoSS, 36 PhysiCell and 22 BioMASS tools).
 - `tests/integration/biomass_smoke.py` (8/8) and `ode_calibration_smoke.py` pass on 2.6.0
   with BioMASS 0.15.0 and again with 0.15.1; `physicell_smoke.py` (real MaBoSS and

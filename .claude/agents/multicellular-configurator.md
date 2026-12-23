@@ -6,7 +6,7 @@ mcpServers:
   - physicell-agent:
       type: stdio
       command: "uvx"
-      args: ["--from", "mcp-biomodelling-servers==2.6.0", "mcp-physicell-server"]
+      args: ["--from", "mcp-biomodelling-servers==2.6.0", "--with", "biomass==0.15.1", "--with", "cmaboss==1.0.0b34", "--with", "maboss==0.8.17", "--with", "nekomata==1.11.0", "--with", "physicell-settings==0.6.3", "mcp-physicell-server"]
 tools:
   - Write
   - Read

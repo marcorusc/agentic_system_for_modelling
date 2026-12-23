@@ -145,9 +145,9 @@ the smoke test and the manual verification checklist.
 
 The same servers are published as plugins in the `marcorusc` marketplace
 (`neko@marcorusc`, `maboss@marcorusc`, `physicell@marcorusc`, `biomass@marcorusc`).
-This project uses their launch command,
-`uvx --from mcp-biomodelling-servers==2.6.0 mcp-<server>-server`, **inline in each
-specialist only**. Do not enable the plugins in this project: Claude Code connects
+This project uses their launch command with the tested versions pinned,
+`uvx --from mcp-biomodelling-servers==2.6.0 --with <each pin> mcp-<server>-server`,
+**inline in each specialist only**. Do not enable the plugins in this project: Claude Code connects
 an enabled plugin's servers to the main session, which would give the orchestrator
 modelling tools. Setup and `scripts/check_isolation.py` fail if they are enabled in
 project, local or user settings. Use the plugins directly in projects that do not
@@ -163,7 +163,7 @@ mcpServers:
   - neko-agent:
       type: stdio
       command: "uvx"
-      args: ["--from", "mcp-biomodelling-servers==2.6.0", "mcp-neko-server"]
+      args: ["--from", "mcp-biomodelling-servers==2.6.0", "--with", "biomass==0.15.1", "--with", "cmaboss==1.0.0b34", "--with", "maboss==0.8.17", "--with", "nekomata==1.11.0", "--with", "physicell-settings==0.6.3", "mcp-neko-server"]
 ```
 
 Setup rewrites this to an absolute `uvx` and a fixed PATH, because desktop clients

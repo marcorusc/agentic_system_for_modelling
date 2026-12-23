@@ -8,14 +8,16 @@ index_url = "https://pypi.org/simple"
 package = "mcp-biomodelling-servers"
 version = "2.6.0"
 # NeKo 1.11.0 (the 2.6.0 baseline; supported range >=1.11.0,<2) adds prepared Universes, PhosphoSIGNOR and corrected PSP
-# kinase-to-site signs. 2.6.0 also raises BioMASS to 0.15.0 (range >=0.15.0,<0.16).
-dependency_pins = { nekomata = "1.11.0" }
+# kinase-to-site signs. 2.6.0 also raises BioMASS to 0.15.x (range >=0.15.0,<0.16).
+# The modelling packages under the server, at the tested versions. Every launch installs exactly these: the managed
+# environment, CI, and the plugin launch (one `--with name==version` each). The server package itself only gives ranges.
+dependency_pins = { biomass = "0.15.1", cmaboss = "1.0.0b34", maboss = "0.8.17", nekomata = "1.11.0", physicell-settings = "0.6.3" }
 executables = ["mcp-neko-server", "mcp-maboss-server", "mcp-physicell-server"]
 imports = ["mcp", "neko", "maboss", "physicell_config"]
 # 2.5.x and 2.6.x bundle cmaboss and PyGraphviz: no MaBoSS executable or Graphviz install is needed.
 
 # Marketplace plugins publishing the same servers. `--environment-mode plugin`
-# launches each specialist's server with the plugin's own pinned command, but
+# launches each specialist's server with the plugin's command plus the pins above, but
 # inline in that specialist only; the plugins themselves must not be enabled here.
 [plugins]
 marketplace = "marcorusc/mcp-biomodelling-servers"
