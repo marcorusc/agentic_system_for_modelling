@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Auditor reads less.** The reproducibility auditor's definition now tells it to search
+  the large records (`tool_calls.json`, transcripts, SIF and history exports, handoff
+  manifests, curation companions) for what it is tracing instead of reading them whole.
+  The orchestrator already wrote this advice into some audit briefs and not others. In
+  replays of one topology audit brief (2026-12-23) without that advice, the audit cost about
+  a quarter less on the session model and a sixth less on Opus, and found the same three
+  planted errors; with the advice already in the brief the cost did not change.
+
 ## 1.3.0 — 2026-12-23
 
 Tested with `mcp-biomodelling-servers` **2.6.0** (NeKo `nekomata` **1.11.0**, BioMASS
