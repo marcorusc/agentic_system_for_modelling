@@ -253,5 +253,5 @@ Also:
 ## 9. Roadmap
 
 1. **Implemented:** data to PhysiCell settings with the `physicell-build` skill (released in 1.2.0).
-2. **Next:** spatial data as PhysiCell initial conditions (1.4.0).
+2. **Next:** ODE-informed PhysiCell (1.4.0), then spatial data as PhysiCell initial conditions (1.5.0).
 3. **Later:** see [ROADMAP.md](../ROADMAP.md).
