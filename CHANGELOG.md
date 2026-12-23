@@ -1,32 +1,5 @@
 # Changelog
 
-## Unreleased
-
-### Changed
-
-- **Auditor reads less.** The reproducibility auditor's definition now tells it to search
-  the large records (`tool_calls.json`, transcripts, SIF and history exports, handoff
-  manifests, curation companions) for what it is tracing instead of reading them whole.
-  The orchestrator already wrote this advice into some audit briefs and not others. In
-  replays of one topology audit brief (2026-12-23) without that advice, the audit cost about
-  a quarter less on the session model and a sixth less on Opus, and found the same three
-  planted errors; with the advice already in the brief the cost did not change.
-- **Auditor on Opus.** `reproducibility-auditor` names the `opus` model alias; every other
-  agent still inherits the session's model. In replays of one audit brief (2026-12-23) Opus
-  found the same three planted errors as the session model (Fable 5.2) and cost 24 to 40%
-  less; Sonnet cost about 80% less and missed one of the three in both of its runs. One real
-  dispatch through the orchestrator cost 2.83 USD, against 2.92 USD for the comparable audit
-  on the session model in the release-candidate run: Opus makes about three times as many
-  model calls, which offsets part of its lower price. On a backend that does not serve
-  Claude models, set `ANTHROPIC_DEFAULT_OPUS_MODEL` to a model it serves.
-
-### Fixed
-
-- **Data smoke test.** `tests/integration/data_smoke.py` imported its review helper inside the
-  figures script it writes into the data session instead of in the test, so it stopped at the
-  figures step with `No module named 'tests'` (since 1.2.1). With the import in the right
-  place the test passes on backend 2.6.0 (2026-12-23, all 17 steps).
-
 ## 1.3.0 — 2026-12-23
 
 Tested with `mcp-biomodelling-servers` **2.6.0** (NeKo `nekomata` **1.11.0**, BioMASS
@@ -34,8 +7,9 @@ Tested with `mcp-biomodelling-servers` **2.6.0** (NeKo `nekomata` **1.11.0**, Bi
 upgrade and a robustness release. The framework was run live as a whole, with headless
 orchestrator sessions on toy models, and the problems those runs showed in the guards,
 the recorder, the stage gate, the calibration jobs and the instruction texts are fixed.
-Every launch now installs exactly the tested versions. New: network figures for reports,
-a third PhysiCell build template and `state.py ode-authorization`.
+Every launch now installs exactly the tested versions, and the reproducibility auditor
+runs on the `opus` model alias. New: network figures for reports, a third PhysiCell build
+template and `state.py ode-authorization`.
 
 **Existing models, before the next dispatch:** rerun setup so the specialist launches
 are regenerated, then restart the client. In a checkout where setup has already run,
@@ -151,6 +125,21 @@ model with the pinned backend and rebuild the job.
   dispatch hook refuses without a `STAGE_GATE`. A stage with no declared validation
   criterion gets the researcher's decision on that recorded before its reviews; a reviewer
   found the missing record blocking.
+- **Auditor reads less.** The reproducibility auditor's definition now tells it to search
+  the large records (`tool_calls.json`, transcripts, SIF and history exports, handoff
+  manifests, curation companions) for what it is tracing instead of reading them whole.
+  The orchestrator already wrote this advice into some audit briefs and not others. In
+  replays of one topology audit brief (2026-12-23) without that advice, the audit cost about
+  a quarter less on the session model and a sixth less on Opus, and found the same three
+  planted errors; with the advice already in the brief the cost did not change.
+- **Auditor on Opus.** `reproducibility-auditor` names the `opus` model alias; every other
+  agent still inherits the session's model. In replays of one audit brief (2026-12-23) Opus
+  found the same three planted errors as the session model (Fable 5.2) and cost 24 to 40%
+  less; Sonnet cost about 80% less and missed one of the three in both of its runs. One real
+  dispatch through the orchestrator cost 2.83 USD, against 2.92 USD for the comparable audit
+  on the session model in the release-candidate run: Opus makes about three times as many
+  model calls, which offsets part of its lower price. On a backend that does not serve
+  Claude models, set `ANTHROPIC_DEFAULT_OPUS_MODEL` to a model it serves.
 
 ### Added
 
@@ -287,6 +276,10 @@ These two additions and the first three fixes below were made while modelling
   existing write guard (`recorder_write_guard.py`) now refuses such writes from every
   session except the literature-reviewer subagent, whose own guard keeps checking the
   report.
+- **Data smoke test.** `tests/integration/data_smoke.py` imported its review helper inside the
+  figures script it writes into the data session instead of in the test, so it stopped at the
+  figures step with `No module named 'tests'` (since 1.2.1). With the import in the right
+  place the test passes on backend 2.6.0 (2026-12-23, all 17 steps).
 
 ### Verification
 
@@ -335,8 +328,13 @@ These two additions and the first three fixes below were made while modelling
   PhysiCell discovery run is recorded under its full session ID.
 - The complete ODE readiness check passes on 2.6.0 with the pinned launch and BioMASS
   0.15.1, including the live `ode-modeler` isolation step.
-- `tests/integration/data_smoke.py` was rerun on 2.6.0 after this release was prepared and
-  passes with the test fix listed under Unreleased. Not tested: macOS (CI only).
+- `tests/integration/data_smoke.py` passes on 2.6.0 (all 17 steps) with the test fix listed
+  under Fixed.
+- Auditor cost test (2026-12-23): one audit brief replayed 26 times in the test checkout
+  across three models and three versions of the auditor's instructions, then one real
+  dispatch through the orchestrator with the released definition, which ran the auditor on
+  Opus and was recorded.
+- Not tested: macOS (CI only).
 
 ### Known limitations
 

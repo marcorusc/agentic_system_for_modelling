@@ -101,7 +101,8 @@ The policy the orchestrator follows is [`CLAUDE.md`](CLAUDE.md) (Claude) and
 - Network access to the shared PubMed MCP endpoint (`https://pubmed.mcp.claude.com/mcp`)
 
 No MaBoSS executable or system Graphviz is needed; the servers (2.5.x and later) bundle both.
-The agents inherit the model running the main session.
+The agents inherit the model running the main session, except the reproducibility auditor,
+which runs on the `opus` alias.
 
 ## Quick start (Claude Code)
 
