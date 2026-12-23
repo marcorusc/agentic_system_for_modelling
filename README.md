@@ -14,10 +14,8 @@ state lives in version-controlled files, not in chat history.
 > [user guide](docs/user-guide.md). It explains what the framework can do for your
 > question, how a session goes, which decisions you make and how to read the results.
 
-Release **1.2.1** was tested with `mcp-biomodelling-servers` 2.5.2. This checkout is
-the unreleased development line after it, tested with `mcp-biomodelling-servers`
-**2.6.0** (NeKo `nekomata` 1.11.0, PhysiCell Settings 0.6.3, bundled cmaboss,
-BioMASS 0.15.1). See
+Release **1.3.0**, tested with `mcp-biomodelling-servers` **2.6.0** (NeKo
+`nekomata` 1.11.0, PhysiCell Settings 0.6.3, bundled cmaboss, BioMASS 0.15.1). See
 [`CHANGELOG.md`](CHANGELOG.md) for changes and known limitations, and
 [`ROADMAP.md`](ROADMAP.md) for planned releases.
 
