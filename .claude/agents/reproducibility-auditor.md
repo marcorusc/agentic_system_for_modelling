@@ -1,7 +1,7 @@
 ---
 name: reproducibility-auditor
 description: Audit an explicitly bounded modelling stage for durable provenance, lineage and recorded verification.
-model: inherit
+model: opus
 tools:
   - Read
   - Grep

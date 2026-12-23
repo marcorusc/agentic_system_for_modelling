@@ -11,6 +11,14 @@
   replays of one topology audit brief (2026-12-23) without that advice, the audit cost about
   a quarter less on the session model and a sixth less on Opus, and found the same three
   planted errors; with the advice already in the brief the cost did not change.
+- **Auditor on Opus.** `reproducibility-auditor` names the `opus` model alias; every other
+  agent still inherits the session's model. In replays of one audit brief (2026-12-23) Opus
+  found the same three planted errors as the session model (Fable 5.2) and cost 24 to 40%
+  less; Sonnet cost about 80% less and missed one of the three in both of its runs. One real
+  dispatch through the orchestrator cost 2.83 USD, against 2.92 USD for the comparable audit
+  on the session model in the release-candidate run: Opus makes about three times as many
+  model calls, which offsets part of its lower price. On a backend that does not serve
+  Claude models, set `ANTHROPIC_DEFAULT_OPUS_MODEL` to a model it serves.
 
 ## 1.3.0 — 2026-12-23
 

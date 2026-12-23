@@ -641,7 +641,8 @@ The observed figures at the time were about 34 GB VRAM for one full-context slot
 and a fresh Claude Code context of roughly 6% with on-demand tool loading. This
 configuration has **not** been re-verified for release 1.0.0. Every agent uses
 `model: inherit`, so any backend that runs the main session also runs the
-specialists.
+specialists, except `reproducibility-auditor`, which names the `opus` alias: on such a
+backend, set `ANTHROPIC_DEFAULT_OPUS_MODEL` to a model it serves.
 
 Two points from that design remain general:
 
