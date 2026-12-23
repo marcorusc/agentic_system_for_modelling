@@ -4,7 +4,7 @@ BioMASS calibration job
 This folder is a complete calibration job: the model, the measurements it is fitted to, the
 fitting settings (job.json) and the scripts to run it. You need a Linux or macOS machine with
 bash, curl (or wget), tar and internet access. Nothing else has to be installed: the first
-command downloads a checksum-verified uv, a Python 3.12 and biomass 0.15.0 (hash-locked) into
+command downloads a checksum-verified uv, a Python 3.12 and biomass 0.15.1 (hash-locked) into
 this folder only.
 
 Three commands, run inside this folder:

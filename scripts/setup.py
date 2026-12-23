@@ -270,7 +270,7 @@ def plan(args, root: Path, manifest: dict) -> tuple[dict, list[str]]:
                 "biomass": values.get("biomass", "disabled"), "graphviz_path": graphviz,
                 "manager_path": executable, "codex_home": home, "package_source": source,
                 "package": f'{manifest["package"]}=={manifest["version"]}',
-                "plugin_launch": [uvx, "--from", f'{manifest["package"]}=={manifest["version"]}', "mcp-<server>-server"] if plugin_mode else None,
+                "plugin_launch": [uvx, *environment.plugin_arguments(manifest, "<server>")] if plugin_mode else None,
                 "dependency_pins": manifest.get("dependency_pins", {})}
     return resolved, errors
 

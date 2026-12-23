@@ -202,7 +202,7 @@ class ODEContractTests(unittest.TestCase):
         with zipfile.ZipFile(bundle, 'w') as z:
             for p in self.rev.rglob('*'):
                 if p.is_file(): z.write(p, 'model/'+p.relative_to(self.rev).as_posix())
-            z.writestr('requirements.txt', 'biomass==0.15.0\n')
+            z.writestr('requirements.txt', 'biomass==0.15.1\n')
             z.writestr('run_simulation.py', '# test\n')
         self.h['ode']['bundle_path'] = bundle.relative_to(self.root).as_posix()
         refresh(self.root, self.h)

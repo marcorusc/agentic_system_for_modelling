@@ -40,9 +40,12 @@ def _validate(data):
 
 
 def _pin(root):
+    """The uvx requirement arguments of the plugin launch: the package and each dependency pin (as setup writes them)."""
     import tomllib
     manifest = tomllib.loads((root / 'setup/dependencies.toml').read_text())
-    return f'{manifest["package"]}=={manifest["version"]}'
+    pins = sorted(manifest.get('dependency_pins', {}).items())
+    return ['--from', f'{manifest["package"]}=={manifest["version"]}',
+            *(argument for name, version in pins for argument in ('--with', f'{name}=={version}'))]
 
 
 def _plugin_launch(root=ROOT):
@@ -64,7 +67,7 @@ def _plugin_launch(root=ROOT):
     environment = os.environ.copy()
     # uvx delegates to the uv binary installed beside it
     environment['PATH'] = os.pathsep.join(filter(None, [str(Path(uvx).parent), environment.get('PATH')]))
-    return ([uvx, '--offline', '--from', _pin(root), 'python', '-I', '-B', str(Path(__file__).resolve())],
+    return ([uvx, '--offline', *_pin(root), 'python', '-I', '-B', str(Path(__file__).resolve())],
             environment)
 
 
@@ -99,8 +102,8 @@ def validate_metadata(data):
         raise ValueError('v2 contract validation failed: the manifest is not a valid v2 handoff for the backend '
                          'contract package; inspect the manifest')
     pin = _pin(ROOT)
-    remedy = (f'run `uvx --from {pin} python -c pass` once so uv caches it, or ' if plugin else '')
-    raise ValueError(f'v2 contract validation failed: no Python with the backend contract package ({pin}) answered; '
+    remedy = (f'run `uvx {" ".join(pin)} python -c pass` once so uv caches it, or ' if plugin else '')
+    raise ValueError(f'v2 contract validation failed: no Python with the backend contract package ({pin[1]}) answered; '
                      f'{remedy}set python_executable in .setup/dispatcher.local.json to a Python that has it')
 
 

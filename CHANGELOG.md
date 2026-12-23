@@ -3,7 +3,7 @@
 ## Unreleased
 
 Tested with `mcp-biomodelling-servers` **2.6.0** (NeKo `nekomata` **1.11.0**, BioMASS
-**0.15.0**, pyMaBoSS 0.8.17, cMaBoSS 1.0.0b34, PhysiCell Settings 0.6.3). A backend
+**0.15.1**, pyMaBoSS 0.8.17, cMaBoSS 1.0.0b34, PhysiCell Settings 0.6.3). A backend
 upgrade: the governance, gate and capture scripts are unchanged, apart from the BioMASS
 version the calibration jobs pin.
 
@@ -15,8 +15,8 @@ branch do the same before merging the updated framework
 (`docs/automatic-setup.md`, "Updating a configured checkout"). A managed environment
 needs a new `--env-prefix`. The ODE readiness check must be completed for 2.6.0 before ODE work
 (its live isolation step needs a client session started after the upgrade). A BioMASS
-export or calibration job made with BioMASS 0.14.0 is refused: re-export the model with
-2.6.0 and rebuild the job.
+export or calibration job made with BioMASS 0.14.0 or 0.15.0 is refused: re-export the
+model with the pinned backend and rebuild the job.
 
 ### Changed
 
@@ -32,6 +32,17 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
   `create_network` (its `database` default is now unset, which still means OmniPath) and
   a `universe_id` field in `status`; `add_nodes`, `apply_global_connection` and
   `set_default_params` have reworded descriptions. No tool was removed.
+- **Every launch installs exactly the tested versions.** `setup/dependencies.toml` pins
+  the five modelling packages under the server (BioMASS 0.15.1, cMaBoSS 1.0.0b34,
+  pyMaBoSS 0.8.17, NeKo 1.11.0, PhysiCell Settings 0.6.3), and the plugin launch passes
+  each as `--with name==version`: in the tracked agent files, in the launches setup
+  writes for Claude and Codex, in setup's verification and server probes, and in the
+  gate's offline contract check. Before, plugin mode pinned only
+  `mcp-biomodelling-servers`, whose own requirements are ranges. When BioMASS 0.15.1 was
+  published during a live test, the next specialist launch used it without notice and
+  the calibration route refused its export. A resolved version that differs from a pin
+  is now a setup error, not a warning. Rerun setup to regenerate the launches; a managed
+  environment needs a new `--env-prefix`.
 - **NeKo prepared Universes are governed as a resource choice.** The `neko-workflow`
   skills, the `network-curator` contract, `AGENTS.md` and
   `docs/agentic-operations.md` state that a Universe is prepared or used only when the
@@ -53,12 +64,15 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
   `docs/data-workflow.md`, `docs/data-to-ode-calibration-architecture.md` and
   `scripts/jobs/settings.py` named the wrong lever (`maxiter`) and is corrected. Existing
   settings files and jobs are unchanged.
-- **BioMASS 0.15.0 in calibration jobs.** `setup/biomass-calibration.lock` now locks
-  `biomass==0.15.0` (only BioMASS upgraded, plus its new `jinja2`/`markupsafe`
-  dependencies; numpy, scipy and pandas pins unchanged), and `scripts/ode/model_zip.py`
-  and `scripts/jobs/import_results.py` require it. The differential-evolution defaults
-  and the solver call the runtime mirrors are unchanged in 0.15.0. The BioMASS skill's
-  syntax reference and its provenance hashes are refreshed from the 2.6.0 server.
+- **BioMASS 0.15.1 in calibration jobs.** `setup/biomass-calibration.lock` locks
+  `biomass==0.15.1` (0.15.0 added `jinja2`/`markupsafe`; every other pin is unchanged
+  since 0.14.0), and `scripts/ode/model_zip.py` and `scripts/jobs/import_results.py`
+  require it. The differential-evolution defaults and the solver call the runtime
+  mirrors are the same in 0.14.0, 0.15.0 and 0.15.1. BioMASS 0.15.1 was published during
+  the release tests: against 0.15.0 it adds a README to generated models, ships the
+  templates of the `parse` engine (which the server does not use), and orders the
+  parameter search region by the listed indices. The BioMASS skill's syntax reference
+  and its provenance hashes are those of the 2.6.0 server, checked on 0.15.0.
 - **Registry and review instructions say what the scripts do** (text only, from two live
   pipelines). `Derived from` holds one identifier, and proposal ids, hashes and a basis
   capture's session go in Artifacts (`state.py` refuses a second identifier). A session has
@@ -72,12 +86,13 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
   and literal gate, validator and hash output is saved to a file both briefs name.
   `check_isolation.py`'s `live_inventory_verified: false` is explained.
 - **Capture and ODE instructions answer what a live ODE pipeline had to work out** (text
-  only). The ODE readiness status records the complete check on 2.6.0 (2026-12-22). A
+  only). The ODE readiness status records the complete check on 2.6.0 (2026-12-22, and again on
+  2026-12-23 with the pinned launch and BioMASS 0.15.1). A
   baseline with no override is the default condition `control`, declared with no
   condition. Approving the `ode_mapping` is the acceptance of its model revision as
   calibration model, and a provisional capture is enough. Each completion has one
   `manifest.json`; a later revision's completion keeps its own in a separate folder of the
-  session directory. BioMASS 0.15.0's solver defaults are
+  session directory. The BioMASS solver defaults are
   named (LSODA, rtol = atol = 1e-8). Evidence is stored one record per stance, and the
   state `restore_session` returns counts as the inspection. The capture notes say what
   `source_transcript_sha256` hashes, that an oversized tool result is recorded as a
@@ -85,8 +100,8 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
   `record_ode_artifacts.py --invocation` reads Codex runtime records only.
 - **Boolean and PhysiCell instructions state the conventions a live pipeline tripped on** (text
   only). A MaBoSS session ends with its run, so a later run is a new session re-importing
-  the same approved handoff with the same model revision. The `output_nodes` of the NeKo
-  export are the exact ordered list every later approval and `STAGE_GATE` names. The NeKo
+  the same approved handoff with the same model revision. The `output_nodes` a handoff
+  declares are the exact ordered list its approval and `STAGE_GATE` name. The NeKo
   export also writes a lineage sidecar its result does not list, and a restored session's
   history has no inference policies. MaBoSS trajectory rows are time windows labelled by
   their start. A single contrast is stated against a null-reference context. For PhysiCell:
@@ -96,6 +111,16 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
   has no route yet and its built-in values are named, and a value stated only in
   conversation must be saved under `inputs/` before it can be cited. A stale limitation
   bullet is corrected: conformance does check each carrier's `.bnd`/`.cfg` bytes.
+- **Five instructions corrected after the release-candidate pipelines** (text only). ODE
+  evidence reports are validated with `python3 scripts/evidence_contract.py <report paths>`
+  (the skills named a `--review-kind ode` option that script does not have). The approval of
+  a handoff names the `output_nodes` that handoff declares: a MaBoSS export can list the
+  nodes of the NeKo export in another order. A PhysiCell discovery run calls
+  `get_simulation_summary()` once, so that it is recorded under its full session ID. The
+  brief of the ODE readiness isolation check names no NeKo handoff tool or path, which the
+  dispatch hook refuses without a `STAGE_GATE`. A stage with no declared validation
+  criterion gets the researcher's decision on that recorded before its reviews; a reviewer
+  found the missing record blocking.
 
 ### Added
 
@@ -238,10 +263,12 @@ These two additions and the first three fixes below were made while modelling
 - `scripts/run_tests.py` passes without a backend and inside
   `uvx --from mcp-biomodelling-servers==2.6.0 --with nekomata==1.11.0` (backend contract
   tests included).
-- The plugin launch resolves 2.6.0 with `nekomata` 1.11.0 and starts all four servers
+- The plugin launch resolves 2.6.0 with exactly the five pinned packages and starts all four servers
   (37 NeKo, 26 MaBoSS, 36 PhysiCell and 22 BioMASS tools).
-- `tests/integration/biomass_smoke.py` (8/8), `ode_calibration_smoke.py` (BioMASS 0.15.0)
-  and `physicell_smoke.py` (real MaBoSS and PhysiCell servers) pass on 2.6.0.
+- `tests/integration/biomass_smoke.py` (8/8) and `ode_calibration_smoke.py` pass on 2.6.0
+  with BioMASS 0.15.0 and again with 0.15.1; `physicell_smoke.py` (real MaBoSS and
+  PhysiCell servers) passes on 2.6.0. An export bundle made by the 2.6.0 server on
+  BioMASS 0.15.1 in a live run is accepted by `scripts/ode/model_zip.py`.
 - Robustness, from a fresh clone in a path with spaces and non-ASCII characters: the
   suites pass on Python 3.11, 3.12, 3.13 and 3.14, with an empty home and the C locale,
   without `.git`, and on 3.11 and 3.13 inside the 2.6.0 backend environment; setup in

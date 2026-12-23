@@ -103,11 +103,13 @@ agents also cannot declare their own MCP servers. The isolation check fails when
 `neko`, `maboss`, `physicell` or `biomass` plugins are enabled in project, local or
 user Claude settings, or when `mcp__plugin_<server>_…` tools are allowed project-wide.
 
-Instead, `--environment-mode plugin` gives each specialist the plugin's own launch,
-inline and visible only to that specialist:
+Instead, `--environment-mode plugin` gives each specialist the plugin's launch with the
+tested versions pinned, inline and visible only to that specialist:
 
 ```text
-uvx --from mcp-biomodelling-servers==2.6.0 mcp-<server>-server
+uvx --from mcp-biomodelling-servers==2.6.0 \
+    --with biomass==0.15.1 --with cmaboss==1.0.0b34 --with maboss==0.8.17 --with nekomata==1.11.0 --with physicell-settings==0.6.3 \
+    mcp-<server>-server
 ```
 
 [uv](https://docs.astral.sh/uv/) is the only prerequisite: no Conda, venv, MaBoSS
@@ -123,11 +125,13 @@ carried over.
 python scripts/setup.py --client claude --environment-mode plugin --with-biomass
 ```
 
-The plugin pins only `mcp-biomodelling-servers`; its other dependencies follow that
-package's declared ranges and can drift as upstream releases appear. Setup reports a
-resolved version that differs from a tested pin (for example `nekomata`) as a
-warning in the report rather than failing. Use a managed environment when an exact
-installed snapshot (`resolved-requirements.txt`) matters more than install
+The launch pins `mcp-biomodelling-servers` and, with one `--with name==version` each,
+the five modelling packages under it (`dependency_pins` in `setup/dependencies.toml`).
+The server package declares only ranges for them, so without these pins a new upstream
+release would change the backend of an existing project without notice. Setup fails
+when a resolved version differs from a pin. Their own dependencies (numpy, scipy,
+pandas and others) still follow the declared ranges: use a managed environment when an
+exact installed snapshot (`resolved-requirements.txt`) matters more than install
 simplicity. Capture helpers that read handoff contracts need the package too; in
 plugin mode run them with the same release, for example
 `uvx --from mcp-biomodelling-servers==2.6.0 python scripts/capture/<helper>.py …`.
@@ -239,8 +243,8 @@ writing configuration, or starting MCP servers. It does run client version check
 `--check` verifies an existing installation without repairing it. Setup checks:
 
 - Python imports, installed server version, pip dependency consistency and
-  executable files (plugin mode: the resolved launch's server version, with
-  dependency drift reported as warnings);
+  executable files (plugin mode: the resolved launch's server version and every
+  pinned dependency);
 - MCP initialization and paginated tool listings for each server, without creating
   scientific sessions or calling modelling tools;
 - expected domain tools and absence of other domains' sentinel tools;

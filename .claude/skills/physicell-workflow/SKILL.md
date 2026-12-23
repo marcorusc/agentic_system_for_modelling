@@ -56,8 +56,9 @@ configurations active.
 4. Apply targeted changes using the same configuration tools.
 5. Recheck `get_simulation_summary()`, export to a new session artifact.
 
-**Discovery run (`STAGE_GATE`, no `DATA_INPUT`):** before a new configuration's design, call
-`get_available_cycle_models()` and report every key and name verbatim; build nothing (the orchestrator copies
+**Discovery run (`STAGE_GATE`, no `DATA_INPUT`):** before a new configuration's design, create a session, call
+`get_simulation_summary()` once (it returns the full session ID that `create_session` truncates; the run is
+recorded under that ID), then `get_available_cycle_models()`, and report every key and name verbatim; build nothing (the orchestrator copies
 them into the design's `cycle_models`).
 
 **Approved design or projection (`DATA_INPUT` on line 2):** the brief's line 2,

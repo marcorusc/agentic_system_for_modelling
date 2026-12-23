@@ -8,7 +8,9 @@ description: Coordinates independent scientific review and reproducibility audit
 The main orchestrator must:
 
 1. Identify the completed stage and claimed conclusions.
-2. Ensure the stage has a run manifest and durable summary.
+2. Ensure the stage has a run manifest and durable summary. If `VALIDATION_PLAN.md` declares no
+   criterion for the stage, ask the researcher whether it proceeds without one and write the answer
+   with `scripts/state.py decision` before the reviews.
 3. Invoke `scientific-reviewer`.
 4. Invoke `reproducibility-auditor`.
 5. Compare both reports against `VALIDATION_PLAN.md`.
@@ -44,8 +46,9 @@ stage `data_seeds` (`session_id` = the purpose directory name, `outputs` = the s
 
 Apply `docs/ode-contract.md` to `ode_modeler` / `biomass_ode`. Verify source kind,
 lineage, document version, selected revision, complete captured inventory, evidence,
-actual numerical settings and scenario results. Validate ODE evidence with explicit
-`--review-kind ode`. Distinguish provisional workflow authorization from exact
+actual numerical settings and scenario results. Validate ODE evidence reports with
+`python3 scripts/evidence_contract.py <report paths>`; it recognises an ODE claim report by
+its path. Distinguish provisional workflow authorization from exact
 session/revision conclusive-export approval; a candidate snapshot keeps the
 scientific registry pending. Existing `runs/` and `evidence/` lifecycle scopes
 already include ODE artifacts. Successful solves are not biological validation.
@@ -63,8 +66,9 @@ Preserve the independent reviewer and auditor requirements.
    dispatch that applies a PhysiCell design or projection, add `--design <the design; for a projection, the
    design it names>`: the dispatch resolves the gate per design handoff, so without `--design` a design that
    imports several handoffs of one MaBoSS session can be refused here while the dispatch accepts it.
-   `outputs` is the handoff's declared list, exact and in order: the `output_nodes` of the NeKo export, which
-   a MaBoSS export keeps. A subset or another order is refused; another selection needs a new NeKo export.
+   `outputs` is the declared list of the handoff being approved, exact and in order. Read it from that handoff: a
+   MaBoSS export declares the nodes of the NeKo export but can list them in another order. A subset or another
+   order is refused; another selection needs a new NeKo export.
    Prefix the task with `STAGE_GATE {"upstream_session_id":"...","outputs":["..."]}`.
    The Agent/Task hook checks the durable records again. An approved standalone
    source uses `standalone_decision_id` instead; never invent an exemption.

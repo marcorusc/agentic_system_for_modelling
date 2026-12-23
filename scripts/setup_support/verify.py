@@ -9,7 +9,7 @@ from pathlib import Path
 from scripts.codex import check_environment
 from scripts import check_isolation
 from .detect import run
-from .environment import plugin_arguments, plugin_env, plugin_requirement, runtime_env
+from .environment import plugin_arguments, plugin_env, plugin_requirements, runtime_env
 from .state import SetupError
 
 # Shared names (run_simulation, create_session, etc.) do not establish identity.
@@ -38,7 +38,7 @@ def probe_servers(prefix: Path | None, *, with_biomass: bool = False,
                 if plugin:
                     # Probe with the plugin's own resolved environment and exact launch.
                     uvx, manifest = plugin["uvx"], plugin["manifest"]
-                    argv = [uvx, "--from", plugin_requirement(manifest), "python", probe,
+                    argv = [uvx, *plugin_requirements(manifest), "python", probe,
                             uvx, *plugin_arguments(manifest, server)]
                     env = plugin_env(uvx, graphviz_path=graphviz_path)
                 else:

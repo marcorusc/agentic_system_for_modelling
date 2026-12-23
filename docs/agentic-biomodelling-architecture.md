@@ -97,10 +97,13 @@ Each modelling server is defined **inline** in its specialist's frontmatter, und
 stops it when the invocation ends. The main session therefore never receives the
 modelling tools.
 
-The tracked default launch is the marketplace plugins' own command:
+The tracked default launch is the marketplace plugins' command with the tested versions
+pinned:
 
 ```text
-uvx --from mcp-biomodelling-servers==2.6.0 mcp-<server>-server
+uvx --from mcp-biomodelling-servers==2.6.0 \
+    --with biomass==0.15.1 --with cmaboss==1.0.0b34 --with maboss==0.8.17 --with nekomata==1.11.0 --with physicell-settings==0.6.3 \
+    mcp-<server>-server
 ```
 
 `scripts/setup.py` can rewrite this block in two ways:
@@ -532,11 +535,12 @@ locations.
 ## 10. Setup and deployment
 
 `setup/dependencies.toml` pins the tested backend set: `mcp-biomodelling-servers`
-2.6.0 and `nekomata` 1.11.0 (BioMASS 0.15.0 follows from the server's own range). `scripts/setup.py` offers three modes:
+2.6.0 and, under it, `nekomata` 1.11.0, BioMASS 0.15.1, pyMaBoSS 0.8.17, cMaBoSS 1.0.0b34
+and PhysiCell Settings 0.6.3. Every mode installs exactly these. `scripts/setup.py` offers three modes:
 
 | Mode | What runs the servers | Trade-off |
 |---|---|---|
-| `--environment-mode plugin` | `uvx --from mcp-biomodelling-servers==2.6.0 …`. Needs only uv | Simplest. Only the server package is pinned; resolved dependency drift is reported as a warning |
+| `--environment-mode plugin` | `uvx --from mcp-biomodelling-servers==2.6.0 --with <each pin> …`. Needs only uv | Simplest. The server and the five modelling packages are pinned; their own dependencies follow the declared ranges |
 | `managed` (default) | A setup-owned Conda or venv environment | Exact installed snapshot (`resolved-requirements.txt`) |
 | `reuse` | An existing environment, verified but not modified | No installation |
 

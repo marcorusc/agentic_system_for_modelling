@@ -62,8 +62,9 @@ Boolean-model simulation, `export_neko_handoff` hands off to
      nodes, declared outputs, package versions, history state, artifact
      digests and a typed history companion (`curation_file`). It also writes
      `<bnet>.lineage.json` beside the BNET: the tool result does not list it, and
-     the capture collects it. `output_nodes` is the exact ordered list every later
-     approval and `STAGE_GATE` must name; another selection needs a new export.
+     the capture collects it. `output_nodes` is the exact ordered list the approval of
+     this export and its `STAGE_GATE` must name (a later MaBoSS handoff declares its own order); another
+     selection needs a new export.
    - `export_network(format='bnet')` — standalone BNET only, no provenance.
      Fails unless the network is fully connected and has no bimodal
      interactions; run `analyze_connectivity()` first. `format='sif'` has no

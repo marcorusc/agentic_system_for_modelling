@@ -1,9 +1,9 @@
 # Hash-locked environment of BioMASS calibration jobs (copied into each bundle as env/requirements.lock).
-# Regenerate: echo "biomass==0.15.0" > in.txt && uv pip compile --universal --python-version 3.12 --generate-hashes in.txt
-# (uv 0.13.4; 0.15.0 was taken with --upgrade-package biomass, other pins as for 0.14.0). Install only with: uv pip sync --require-hashes
-biomass==0.15.0 \
-    --hash=sha256:0581184ae88ba3a8df239674ddda9ca2897aa373a426b50d2b76e48600608e27 \
-    --hash=sha256:c8b2a435b67bf47f0d73009d2f61a631d4297dbe2a03b125e9e37e1d1de29def
+# Regenerate: echo "biomass==0.15.1" > in.txt && uv pip compile --universal --python-version 3.12 --generate-hashes in.txt
+# (uv 0.13.4; 0.15.0 and 0.15.1 were taken with --upgrade-package biomass, other pins as for 0.14.0). Install only with: uv pip sync --require-hashes
+biomass==0.15.1 \
+    --hash=sha256:3fd877a5971c8b7819614b31940f8769922afaa6b9f349f0f7e4ebe60fd9f598 \
+    --hash=sha256:d30564a30f625c7049e7a11dfe81fe1a3c1a7ebb91f37dd15a04972225cdf999
     # via -r in.txt
 colorama==0.4.6 ; sys_platform == 'win32' \
     --hash=sha256:08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44 \

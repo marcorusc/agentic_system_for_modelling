@@ -32,6 +32,8 @@ class PluginModeTests(unittest.TestCase):
         self.home = Path(temporary.name) / "codex home"
         self.manifest = tomllib.loads((self.root / "setup/dependencies.toml").read_text())
         self.requirement = f'{self.manifest["package"]}=={self.manifest["version"]}'
+        self.pins = [argument for name, version in sorted(self.manifest["dependency_pins"].items())
+                     for argument in ("--with", f"{name}=={version}")]
 
     def discover(self, name, override=None):
         if name == "uvx":
@@ -60,7 +62,7 @@ class PluginModeTests(unittest.TestCase):
         self.assertIsNone(report["plan"]["env_prefix"])
         text = (self.root / ".claude/agents/network-curator.md").read_text()
         self.assertIn("      command: " + json.dumps(UVX) + "\n", text)
-        self.assertIn("      args: " + json.dumps(["--from", self.requirement, "mcp-neko-server"]) + "\n", text)
+        self.assertIn("      args: " + json.dumps(["--from", self.requirement, *self.pins, "mcp-neko-server"]) + "\n", text)
         self.assertNotIn("CONDA_PREFIX", text.split("\ntools:", 1)[0])
         saved = json.loads((self.root / ".setup/local.json").read_text())
         self.assertEqual((saved["environment_mode"], saved["uv_path"]), ("plugin", UVX))
@@ -74,7 +76,7 @@ class PluginModeTests(unittest.TestCase):
                     if server.get("enabled") and name != "pubmed"]
         self.assertEqual(sorted(name for name, _ in launches), ["maboss", "neko", "physicell"])
         for name, server in launches:
-            self.assertEqual((server["command"], server["args"]), (UVX, ["--from", self.requirement, f"mcp-{name}-server"]))
+            self.assertEqual((server["command"], server["args"]), (UVX, ["--from", self.requirement, *self.pins, f"mcp-{name}-server"]))
             self.assertNotIn("CONDA_PREFIX", server["env"])
             self.assertEqual(server["env"]["PATH"].split(":")[0], str(Path(UVX).parent))
 
@@ -109,14 +111,23 @@ class PluginModeTests(unittest.TestCase):
         self.assertFalse(report["passed"])
         self.assertEqual((self.root / ".claude/agents/network-curator.md").read_bytes(), before)
 
-    def test_plugin_verification_reports_dependency_drift_without_failing(self):
-        resolved = {"version": self.manifest["version"], "python": [3, 13, 0], "dependencies": {"nekomata": "1.10.9"}}
+    def test_plugin_verification_launches_with_every_pin_and_fails_on_another_version(self):
+        self.assertGreaterEqual(len(self.pins), 2)
+        self.assertIn("biomass==" + self.manifest["dependency_pins"]["biomass"], self.pins)
+        resolved = {"version": self.manifest["version"], "python": [3, 13, 0],
+                    "dependencies": dict(self.manifest["dependency_pins"])}
         with mock.patch.object(environment, "run", return_value=mock.Mock(stdout=json.dumps(resolved))) as run:
             report = environment.verify_plugin(UVX, self.manifest)
         self.assertTrue(report["passed"])
-        self.assertIn("nekomata 1.10.9", report["warnings"][0])
+        self.assertEqual(report["warnings"], [])
         argv = run.call_args.args[0]
-        self.assertEqual(argv[:4], [UVX, "--from", self.requirement, "python"])
+        self.assertEqual(argv[:len(self.pins) + 4], [UVX, "--from", self.requirement, *self.pins, "python"])
+        resolved["dependencies"]["nekomata"] = "1.10.9"
+        with mock.patch.object(environment, "run", return_value=mock.Mock(stdout=json.dumps(resolved))):
+            report = environment.verify_plugin(UVX, self.manifest)
+        self.assertFalse(report["passed"])
+        self.assertIn("Expected nekomata " + self.manifest["dependency_pins"]["nekomata"] + ", found 1.10.9", report["errors"][0])
+        resolved["dependencies"] = dict(self.manifest["dependency_pins"])
         resolved["version"] = "2.4.0"
         with mock.patch.object(environment, "run", return_value=mock.Mock(stdout=json.dumps(resolved))):
             self.assertFalse(environment.verify_plugin(UVX, self.manifest)["passed"])

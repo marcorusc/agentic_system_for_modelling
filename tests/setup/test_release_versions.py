@@ -40,7 +40,8 @@ class ReleaseVersionTests(unittest.TestCase):
         (self.prefix / "bin").mkdir(parents=True)
         (self.prefix / "bin/python").touch()
         for version, expected in (("1.11.0", True), ("1.10.3", False), ("1.11.1", False), (None, False)):
-            self.versions["dependencies"] = {"nekomata": version} if version else {}
+            pins = dict(self.manifest["dependency_pins"])
+            self.versions["dependencies"] = {**pins, "nekomata": version} if version else {k: v for k, v in pins.items() if k != "nekomata"}
             with self.subTest(version=version), mock.patch.object(environment, "run", side_effect=self.fake_run):
                 report = environment.verify_environment(self.prefix, {**self.manifest, "executables": []})
             self.assertEqual(report["passed"], expected)

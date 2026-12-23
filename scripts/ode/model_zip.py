@@ -19,7 +19,7 @@ import math
 import zipfile
 from pathlib import Path
 
-REQUIREMENTS = "biomass==0.15.0\n"
+REQUIREMENTS = "biomass==0.15.1\n"
 MODEL = "model/"
 # files of the Text2Model package (relative to it) that the calibration runner needs
 PACKAGE_FILES = ("__init__.py", "ode.py", "observable.py", "name2idx/__init__.py", "name2idx/parameters.py",
@@ -122,7 +122,7 @@ def verify_inventory(zip_path: Path) -> None:
 
 
 def introspect(zip_path: Path) -> dict:
-    """{"parameters", "species", "observables"} of an export zip; ValueError if it is not a BioMASS 0.15.0 export."""
+    """{"parameters", "species", "observables"} of an export zip; ValueError if it is not a BioMASS 0.15.1 export."""
     try:
         with zipfile.ZipFile(zip_path) as zf:
             found = _read(zf, "requirements.txt")

@@ -60,7 +60,7 @@ class ImportFixture(JobFixture):
                 files[f"restarts/restart-{r['restart']}/trace.csv"] = ("generation,best_score,elapsed_s\n" + rows).encode()
         files["selftest/validate.json"] = dump({"params": REMOTE_NOMINAL, "score": 0.1})
         env_report = {"status": "ok", "python": {"version": "3.12.15", "implementation": "CPython"},
-                      "packages": {"biomass": "0.15.0", "numpy": "2.5.4"}}
+                      "packages": {"biomass": "0.15.1", "numpy": "2.5.4"}}
         env_report.update(env or {})
         files["env_report.json"] = dump(env_report)
         files["figures/data_vs_fit.png"] = b"\x89PNG-fake"
@@ -120,7 +120,7 @@ class RefusalTests(ImportFixture):
 
     def test_env_biomass_version(self):
         self.write_archive(env={"packages": {"biomass": "0.14.0"}})
-        self.refuses("biomass 0.15.0")
+        self.refuses("biomass 0.15.1")
 
     def test_seed_differs(self):
         self.write_archive([self.restart(1, 1.0, seed=99), self.restart(2, 1.05)])

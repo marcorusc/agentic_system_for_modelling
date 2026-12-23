@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -17,6 +18,9 @@ from scripts import boolean_contract
 REPOSITORY = Path(__file__).resolve().parents[2]
 PIN = tomllib.loads((REPOSITORY / 'setup/dependencies.toml').read_text())
 REQUIREMENT = f'{PIN["package"]}=={PIN["version"]}'
+# the package and, as --with, each dependency pin: the same arguments setup writes into the specialist launches
+LAUNCH = ['--from', REQUIREMENT, *(argument for name, version in sorted(PIN['dependency_pins'].items())
+                                   for argument in ('--with', f'{name}=={version}'))]
 SCRIPT = str(Path(boolean_contract.__file__).resolve())
 DATA = {'handoff_type': 'neko-to-maboss'}
 
@@ -43,7 +47,10 @@ class PluginLaunch(unittest.TestCase):
     def test_plugin_mode_launches_the_pinned_package_from_the_uv_cache(self):
         self.settings(environment_mode='plugin', uv_path=str(self.uvx))
         command, environment = boolean_contract._plugin_launch(self.root)
-        self.assertEqual(command, [str(self.uvx), '--offline', '--from', REQUIREMENT, 'python', '-I', '-B', SCRIPT])
+        self.assertEqual(command, [str(self.uvx), '--offline', *LAUNCH, 'python', '-I', '-B', SCRIPT])
+        from scripts.setup_support.environment import plugin_requirements
+        self.assertEqual(LAUNCH, plugin_requirements(PIN))
+        self.assertIn('--with', LAUNCH)
         # uvx delegates to the uv binary installed beside it
         self.assertEqual(environment['PATH'].split(os.pathsep)[0], str(self.uvx.parent))
 
@@ -101,7 +108,7 @@ class Selection(unittest.TestCase):
             self.assertNotIn('not a valid', message)
 
     def test_the_plugin_remedy_names_the_command_that_fills_the_cache(self):
-        with self.assertRaisesRegex(ValueError, f'uvx --from {REQUIREMENT} python -c pass'):
+        with self.assertRaisesRegex(ValueError, re.escape(f'uvx {" ".join(LAUNCH)} python -c pass')):
             self.validate(sys.executable, (['/x/uvx'], {}), completed(b'', 2))
         with self.assertRaises(ValueError) as caught:
             self.validate('/opt/modelling/bin/python', None, completed(b'unavailable\n', 3))
@@ -132,7 +139,7 @@ class Child(unittest.TestCase):
 class RealPluginLaunch(unittest.TestCase):
     def test_the_cached_plugin_package_answers_through_uvx(self):
         uvx = shutil.which('uvx')
-        probe = subprocess.run([uvx, '--offline', '--from', REQUIREMENT, 'python', '-I', '-B', '-c',
+        probe = subprocess.run([uvx, '--offline', *LAUNCH, 'python', '-I', '-B', '-c',
                                 'import mcp_biomodelling_servers.handoff'], capture_output=True, timeout=120, check=False)
         if probe.returncode != 0:
             self.skipTest(f'{REQUIREMENT} is not in the uv cache')
