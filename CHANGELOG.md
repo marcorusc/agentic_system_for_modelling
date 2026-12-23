@@ -1,11 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 — 2026-12-23
 
 Tested with `mcp-biomodelling-servers` **2.6.0** (NeKo `nekomata` **1.11.0**, BioMASS
 **0.15.1**, pyMaBoSS 0.8.17, cMaBoSS 1.0.0b34, PhysiCell Settings 0.6.3). A backend
-upgrade: the governance, gate and capture scripts are unchanged, apart from the BioMASS
-version the calibration jobs pin.
+upgrade and a robustness release. The framework was run live as a whole, with headless
+orchestrator sessions on toy models, and the problems those runs showed in the guards,
+the recorder, the stage gate, the calibration jobs and the instruction texts are fixed.
+Every launch now installs exactly the tested versions. New: network figures for reports,
+a third PhysiCell build template and `state.py ode-authorization`.
 
 **Existing models, before the next dispatch:** rerun setup so the specialist launches
 are regenerated, then restart the client. In a checkout where setup has already run,
@@ -284,10 +287,46 @@ These two additions and the first three fixes below were made while modelling
   PhysiCell 1.14.2 with the tutorial's custom modules (Linux, g++ 15).
 - Updating a checkout set up on 1.2.1: restoring the agent files, updating and rerunning
   setup gives the same agent files as a fresh setup.
-- Not yet rerun on 2.6.0: the live `ode-modeler` isolation step of the ODE readiness
-  check, and `tests/integration/data_smoke.py`. Not tested: macOS (CI only).
+- Live orchestration, 2026-12-21 and 2026-12-22 (Claude Code 2.1.352, plugin-mode setup,
+  toy p53-MDM2 fixtures; software tests, no scientific result): 140 headless orchestrator
+  sessions, all completed. The stop hook recorded every specialist that ended normally
+  (13 of 13) and none cut off at its turn limit (0 of 3; `recover.py` covers that case).
+  The dispatch gate refused all 8 malformed or unapproved briefs. Two complete pipelines
+  ran with every approval, review and gate recorded: data to NeKo to MaBoSS to PhysiCell
+  with a compiled build, and NeKo to BioMASS to a local calibration job with the accepted
+  values applied and the hold-out scored. The 92 problems reported in those runs were
+  each checked against the code; the confirmed ones are fixed above, listed under Known
+  limitations, or are server problems kept in a separate findings report.
+- Release candidate, 2026-12-23: both pipelines were repeated end to end on the merged
+  fixes (16 orchestrator turns, all completed): the ODE route, one researcher turn
+  shorter, with `state.py ode-authorization`, the `control` baseline, a calibration
+  in which 5 of 5 restarts agree and the hold-out scored once; the PhysiCell route with
+  the null-reference mapping context, stage A, stage B, a matching `verify_export.py`
+  and a compiled `template_BM` project. The ODE run found the unpinned BioMASS release
+  described above. With the exact pins, a test checkout set up from this release builds
+  an ODE model on BioMASS 0.15.1 whose bundle `scripts/ode/model_zip.py` accepts, and a
+  PhysiCell discovery run is recorded under its full session ID.
+- The complete ODE readiness check passes on 2.6.0 with the pinned launch and BioMASS
+  0.15.1, including the live `ode-modeler` isolation step.
+- Not yet rerun on 2.6.0: `tests/integration/data_smoke.py`. Not tested: macOS (CI only).
 
 ### Known limitations
+
+- **The Codex runtime was not part of the live tests.** Its unit suites pass. The text
+  corrections of this release are in the Claude skills and in the shared `biomass-workflow`
+  skill; the Codex copies of the NeKo, MaBoSS, PhysiCell and validate-stage skills are
+  unchanged.
+- **Server limits the instructions describe but do not remove** (in
+  `mcp-biomodelling-servers` 2.6.0). A MaBoSS session cannot be reopened after its run,
+  so a later run re-imports the same approved handoff. An output node that is never
+  active has no column in `nodes.csv`. PhysiCell always adds a substrate named
+  `substrate`, stores the `live` cycle model with rate 0.0 1/min, and offers no tool for
+  the PhysiBoSS timing settings. BioMASS cannot declare a condition without an override.
+  Export results carry no sha256, and a handoff result can be too large for the client
+  to keep in the transcript (`recover.py` then prints a warning).
+- **ODE completion files are still written without a script.** `state.py
+  ode-authorization` writes the authorization block; the completion manifest and the
+  approval snapshot remain the orchestrator's to write as `docs/ode-contract.md` states.
 
 - **NeKo 1.11.0 changes PSP content.** PSP kinase-to-site edges are positive whatever the
   site's effect on its protein, and unsigned site-to-protein effects and kinase links
