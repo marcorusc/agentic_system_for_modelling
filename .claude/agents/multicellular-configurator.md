@@ -65,8 +65,9 @@ Rules:
 ## Discovery run
 
 A new configuration starts with a discovery run: a brief with `STAGE_GATE` and no `DATA_INPUT` that asks for the
-server's cycle models. Create a session, call `get_available_cycle_models()` and report every key and name verbatim;
-build nothing. The orchestrator copies that output into the design's `cycle_models`.
+server's cycle models. Create a session, call `get_simulation_summary()` once (its result carries the full session ID,
+which `create_session` truncates; without it the run is recorded under no session), then call
+`get_available_cycle_models()` and report every key and name verbatim; build nothing. The orchestrator copies that output into the design's `cycle_models`.
 
 ## Applying an approved design or projection
 

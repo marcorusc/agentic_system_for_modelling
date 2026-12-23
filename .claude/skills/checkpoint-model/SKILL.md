@@ -47,8 +47,9 @@ session.
 
 Apply `docs/ode-contract.md` to `ode_modeler` / `biomass_ode`. Verify source kind,
 lineage, document version, selected revision, complete captured inventory, evidence,
-actual numerical settings and scenario results. Validate ODE evidence with explicit
-`--review-kind ode`. Distinguish provisional workflow authorization from exact
+actual numerical settings and scenario results. Validate ODE evidence reports with
+`python3 scripts/evidence_contract.py <report paths>`; it recognises an ODE claim report by
+its path. Distinguish provisional workflow authorization from exact
 session/revision conclusive-export approval; a candidate snapshot keeps the
 scientific registry pending. Existing `runs/` and `evidence/` lifecycle scopes
 already include ODE artifacts. Successful solves are not biological validation.

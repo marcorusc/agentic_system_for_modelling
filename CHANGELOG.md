@@ -99,8 +99,8 @@ model with the pinned backend and rebuild the job.
   `record_ode_artifacts.py --invocation` reads Codex runtime records only.
 - **Boolean and PhysiCell instructions state the conventions a live pipeline tripped on** (text
   only). A MaBoSS session ends with its run, so a later run is a new session re-importing
-  the same approved handoff with the same model revision. The `output_nodes` of the NeKo
-  export are the exact ordered list every later approval and `STAGE_GATE` names. The NeKo
+  the same approved handoff with the same model revision. The `output_nodes` a handoff
+  declares are the exact ordered list its approval and `STAGE_GATE` name. The NeKo
   export also writes a lineage sidecar its result does not list, and a restored session's
   history has no inference policies. MaBoSS trajectory rows are time windows labelled by
   their start. A single contrast is stated against a null-reference context. For PhysiCell:
@@ -110,6 +110,16 @@ model with the pinned backend and rebuild the job.
   has no route yet and its built-in values are named, and a value stated only in
   conversation must be saved under `inputs/` before it can be cited. A stale limitation
   bullet is corrected: conformance does check each carrier's `.bnd`/`.cfg` bytes.
+- **Five instructions corrected after the release-candidate pipelines** (text only). ODE
+  evidence reports are validated with `python3 scripts/evidence_contract.py <report paths>`
+  (the skills named a `--review-kind ode` option that script does not have). The approval of
+  a handoff names the `output_nodes` that handoff declares: a MaBoSS export can list the
+  nodes of the NeKo export in another order. A PhysiCell discovery run calls
+  `get_simulation_summary()` once, so that it is recorded under its full session ID. The
+  brief of the ODE readiness isolation check names no NeKo handoff tool or path, which the
+  dispatch hook refuses without a `STAGE_GATE`. A stage with no declared validation
+  criterion gets the researcher's decision on that recorded before its reviews; a reviewer
+  found the missing record blocking.
 
 ### Added
 
