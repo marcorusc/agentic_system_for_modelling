@@ -132,7 +132,7 @@ governed by the [ODE contract](ode-contract.md). The Claude dispatch hook requir
 `STAGE_GATE` on every MaBoSS and PhysiCell dispatch. For the ode-modeler it resolves
 a first-line `STAGE_GATE` when the brief has one, and refuses a brief that names a
 NeKo source (a `runs/network-curator` path, a `neko-to-biomass` handoff or
-`import_neko_handoff`) without one; standalone Text2Model and reaction briefs carry
+`import_neko_handoff`) without one; standalone Text2Model and reaction briefs need
 no envelope.
 
 The checker requires the expected active upstream row with Handoff exactly

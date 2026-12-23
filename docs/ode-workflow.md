@@ -24,12 +24,14 @@ A source profile or a passing software fixture alone is not proof of readiness.
    Name no NeKo handoff tool or path in this brief (`import_neko_handoff`, `neko-to-biomass`,
    a `runs/network-curator` path): the dispatch hook refuses such an ODE brief without a `STAGE_GATE`.
 
-**Last complete verification:** 2026-12-22 with the pinned `mcp-biomodelling-servers` 2.6.0
-(plugin launch, BioMASS 0.15.0), in a test checkout of this repository. The smoke test
-passed all eight checks. `ode-modeler` saw 20 BioMASS tools (no `close_session`,
-`delete_session` or `clean_generated_files`), no other modelling or delegation tools, and
-`list_sessions` answered. Its `import_neko_handoff` schema showed the `handoff_bundle`
-parameter. Rerun both steps after any backend or transport change, and in a client
+**Last complete verification:** 2026-12-23 with the pinned `mcp-biomodelling-servers` 2.6.0
+(plugin launch with the exact pins, BioMASS 0.15.1), in a test checkout of this repository.
+The smoke test passed all eight checks. `ode-modeler` saw 20 BioMASS tools (no
+`close_session`, `delete_session` or `clean_generated_files`), no other modelling or
+delegation tools, and `list_sessions` answered. A model then built in that checkout
+reports BioMASS 0.15.1 and its bundle requires `biomass==0.15.1`. The check of
+2026-12-22, on the same server package, also showed the `handoff_bundle` parameter in
+the `import_neko_handoff` schema. Rerun both steps after any backend or transport change, and in a client
 session started after the launches were configured.
 
 ## Formulation and inputs

@@ -59,7 +59,9 @@ syntax reference changed, to name BioMASS 0.15.x and Text2Model's default `match
 engine (the server does not use the new `parse` engine). BioMASS 0.15.0 corrects
 the generated equation of a dimerization rule that is the monomer's first
 reaction (it now consumes two monomers per dimer, as the reference states), so a
-model regenerated from the same text can differ from its 0.14.0 revision.
+model regenerated from the same text can differ from its 0.14.0 revision. The pinned
+launch runs BioMASS 0.15.1, whose reaction rules and Text2Model differ from 0.15.0 in
+docstrings only.
 Revalidate tool semantics after upgrades.
 
 These upstream references describe standalone server capabilities. Their literature

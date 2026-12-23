@@ -86,7 +86,8 @@ model with the pinned backend and rebuild the job.
   and literal gate, validator and hash output is saved to a file both briefs name.
   `check_isolation.py`'s `live_inventory_verified: false` is explained.
 - **Capture and ODE instructions answer what a live ODE pipeline had to work out** (text
-  only). The ODE readiness status records the complete check on 2.6.0 (2026-12-22). A
+  only). The ODE readiness status records the complete check on 2.6.0 (2026-12-22, and again on
+  2026-12-23 with the pinned launch and BioMASS 0.15.1). A
   baseline with no override is the default condition `control`, declared with no
   condition. Approving the `ode_mapping` is the acceptance of its model revision as
   calibration model, and a provisional capture is enough. Each completion has one
