@@ -5,7 +5,7 @@ Run: python3 tests/integration/ode_calibration_smoke.py
 
 Works in a temporary copy of the repo under a scratch folder in ~/.cache (never /tmp); the job
 cache, uv downloads and configuration are pointed into that folder. It builds a tiny Text2Model
-model with biomass==0.15.0 in a uv environment, maps synthetic measurements onto it, builds the
+model with biomass==0.15.1 in a uv environment, maps synthetic measurements onto it, builds the
 portable job, runs it locally (real bootstrap, 2 restarts), imports the results (real reproduce),
 applies the ode-modeler DATA_INPUT gate, scores the hold-out once and prints the ssh commands.
 
@@ -171,7 +171,7 @@ def run(scratch: Path) -> None:
     work.mkdir()
     sh("uv", "venv", "-q", str(work / "venv"), cwd=work)
     venv_python = str(work / "venv" / "bin" / "python")
-    sh("uv", "pip", "install", "-q", "--python", venv_python, "biomass==0.15.0", cwd=work)
+    sh("uv", "pip", "install", "-q", "--python", venv_python, "biomass==0.15.1", cwd=work)
     revision_src = work / REVISION  # the server's revision folder
     revision_src.mkdir()
     (revision_src / "model.txt").write_text(TINY, encoding="utf-8")
@@ -179,11 +179,11 @@ def run(scratch: Path) -> None:
     sh(venv_python, "-c", "from biomass import Text2Model; Text2Model('generated_model.txt').convert()",
        cwd=revision_src)
     assert (revision_src / "generated_model" / "name2idx" / "parameters.py").is_file()
-    (revision_src / "model_summary.json").write_text(json.dumps({"biomass_version": "0.15.0"}, indent=2),
+    (revision_src / "model_summary.json").write_text(json.dumps({"biomass_version": "0.15.1"}, indent=2),
                                                      encoding="utf-8")
     for cache in list(revision_src.rglob("__pycache__")):
         shutil.rmtree(cache)
-    step("Text2Model generated generated_model/ with biomass==0.15.0 (params kf1 kr1 kf2 kf3, observable pR)")
+    step("Text2Model generated generated_model/ with biomass==0.15.1 (params kf1 kr1 kf2 kf3, observable pR)")
 
     # 2. sealed and exported like BioMASS 2.5.2 (services/artifacts.py seal + export_bundle): integrity.json
     #    = {relative path: sha256} of every other file of the revision folder (json indent 2); the zip holds
@@ -200,7 +200,7 @@ def run(scratch: Path) -> None:
     with zipfile.ZipFile(export, "x", zipfile.ZIP_DEFLATED) as zf:
         for path in sorted(p for p in revision_src.rglob("*") if p.is_file()):
             zf.write(path, f"model/{path.relative_to(revision_src).as_posix()}")
-        zf.writestr("requirements.txt", "biomass==0.15.0\n")
+        zf.writestr("requirements.txt", "biomass==0.15.1\n")
         zf.writestr("run_simulation.py", '"""Run an explicitly configured scenario from this exported bundle."""\n')
     with zipfile.ZipFile(export) as zf:
         assert "model/generated_model/name2idx/parameters.py" in zf.namelist(), zf.namelist()

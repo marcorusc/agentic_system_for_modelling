@@ -3,7 +3,7 @@
 **Document status:** describes how measured data drive the BioMASS ODE layer through a
 checked mapping and a portable calibration job (Claude Code only, sub-project 3), tested
 with Claude Code 2.1.311, `mcp-biomodelling-servers` 2.5.2 and `biomass` 0.14.0; the unit suites
-and the end-to-end smoke test were rerun on 2.6.0 and `biomass` 0.15.0 (2026-12-21), now the pin. For the
+and the end-to-end smoke test were rerun on 2.6.0 with `biomass` 0.15.0 (2026-12-21) and 0.15.1 (2026-12-23), now the pin. For the
 step-by-step procedure, see [ODE workflow](ode-workflow.md); for the data analyst, see
 [data workflow](data-workflow.md); for the typed handoffs this builds on, see the
 [data-to-model handoffs architecture](data-to-model-handoffs-architecture.md). Where this
@@ -34,7 +34,7 @@ one-time hold-out scoring.
 | **Framework scripts around the BioMASS export; no server changes; no data-analyst calibration** | The export zip already holds the generated model. Fitting is a long, resource-heavy job, so no specialist runs it. The analyst only proposes `ode_measurements` rows. |
 | **The runner does not use `biomass.optimize`** | Generated condition branches mutate parameters across conditions, and the mapping rules (ratio to a reference, viability ratio) cannot be written in BioMASS data files. The runner reuses the generated `Observable.simulate`. It mirrors the BioMASS defaults: `differential_evolution` in gene space with the pinned options, the `gene2val` log10 mapping (so all bounds are positive) and an `InitialPopulation`-style start (random genes until the objective is finite and below 1e12). Cost: no BioMASS `out/` layout; `collect` draws its own figures. |
 | **Deterministic bundle and job id** | The job id is `job-` plus 12 hex of a sha256 over mapping, approval id, settings, export and framework commit. The tar has no timestamps; gzip mtime is 0. Rebuilding gives the same job. The commit gets a `-dirty` suffix when `scripts/jobs/`, `scripts/ode/` or the lock have uncommitted changes. Build time and host go in `build.json`, outside the bundle. |
-| **Environment bootstrap with pinned `uv`, Python 3.12 and `biomass==0.15.0`** | A biologist runs one command on a plain machine. `uv` is downloaded with a pinned sha256 per platform; packages install with `--require-hashes`. All writes stay inside the job folder. |
+| **Environment bootstrap with pinned `uv`, Python 3.12 and `biomass==0.15.1`** | A biologist runs one command on a plain machine. `uv` is downloaded with a pinned sha256 per platform; packages install with `--require-hashes`. All writes stay inside the job folder. |
 | **Three launchers: local, ssh, slurm** | The main case is a lab machine with SSH and no scheduler. SSH prints the commands by default. After a host is configured, it runs them itself, and each submission needs the researcher's quoted authorization, logged to `dispatch.jsonl` first. SLURM submits an array with one restart per task. |
 | **Verified import; reproduce locally; start values computed locally** | The remote archive is untrusted. Import checks every member against `results.json`, the `job.json` hash, the environment pins, seeds and bounds. It re-runs the best fit in a local copy of the bundle and requires the same score within `reproduce_rtol`. Nominal start values come from that local run, never from the remote selftest. |
 | **Restart agreement as a heuristic** | BioMASS practice is many independent `x_id` restarts. Good restarts spanning more than one decade flag a parameter `poorly_constrained`. It is labelled a heuristic, not identifiability. |
@@ -151,7 +151,7 @@ The procedure is in [ODE workflow](ode-workflow.md). In outline:
 - **Restart agreement is a heuristic,** not identifiability analysis.
 - **The BioMASS default `mutation` 0.1 stops early** with few fitted parameters. The settings templates use
   `[0.5, 1.0]`; raise `popsize` if restarts still disagree. A higher `maxiter` alone does not help.
-- **`biomass==0.15.0` is pinned** (0.14.0 until server 2.6.0). A server upgrade changes it, and import refuses a
+- **`biomass==0.15.1` is pinned** (0.14.0 until server 2.6.0, then 0.15.0). A backend upgrade changes it, and import refuses a
   mismatch: an export or job made with the earlier pin is refused, so re-export the model and rebuild the job.
 - **No offline installs.** Lab machines need internet and a POSIX shell.
 - **Three of four `uv` platform checksums are not verified live;** only one platform was

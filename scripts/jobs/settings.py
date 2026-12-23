@@ -3,7 +3,7 @@
 Exact keys (missing or extra keys are refused):
   restarts           int >= 1, the number of independent BioMASS-style `x_id` runs
   seeds              list of `restarts` unique ints in [0, 2**32), one per restart (restart N uses seeds[N-1])
-  optimizer_options  exactly the BioMASS 0.15.0 differential-evolution options, written out (values may be
+  optimizer_options  exactly the BioMASS 0.15.1 differential-evolution options, written out (values may be
                      changed, keys may not). BioMASS defaults: strategy "best1bin", maxiter 50, popsize 3,
                      tol 1e-4, mutation 0.1, recombination 0.5, polish false. The templates keep them except
                      `mutation`, which they widen to [0.5, 1.0] (see below)

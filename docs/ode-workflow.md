@@ -78,7 +78,7 @@ the ODE handoff. Topology choices still retain their existing approval gates.
    each snapshot and grants no scientific acceptance or permission to simulate.
 7. Run only requested scenarios with explicit time bounds, conditions and approved
    numerical choices. The server records no solver settings: a generated model uses
-   BioMASS 0.15.0's defaults, LSODA with rtol = atol = 1e-8. Placeholder use requires explicit approval of the actual
+   BioMASS 0.15.1's defaults, LSODA with rtol = atol = 1e-8. Placeholder use requires explicit approval of the actual
    values. Regenerate after authoring changes; any requested old revision must be
    identified as historical. Optional graph rendering may be skipped if unavailable.
 8. Present the complete model and results for review. Conclusive bundle export and
@@ -395,7 +395,7 @@ python3 tests/integration/ode_calibration_smoke.py
 ```
 
 In a temporary repository copy under `~/.cache` (job cache, uv downloads and configuration are
-pointed there) it generates the model with Text2Model (`biomass==0.15.0`), writes synthetic
+pointed there) it generates the model with Text2Model (`biomass==0.15.1`), writes synthetic
 measurements from a known `kf2` (including a 7.5 min point and one hold-out row), drafts, checks
 and approves the `ode_mapping`, builds the 2-restart bundle, runs it locally (real bootstrap,
 selftest, collect), imports the results with the real reproduce (best score below the nominal

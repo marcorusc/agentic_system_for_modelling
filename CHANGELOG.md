@@ -3,7 +3,7 @@
 ## Unreleased
 
 Tested with `mcp-biomodelling-servers` **2.6.0** (NeKo `nekomata` **1.11.0**, BioMASS
-**0.15.0**, pyMaBoSS 0.8.17, cMaBoSS 1.0.0b34, PhysiCell Settings 0.6.3). A backend
+**0.15.1**, pyMaBoSS 0.8.17, cMaBoSS 1.0.0b34, PhysiCell Settings 0.6.3). A backend
 upgrade: the governance, gate and capture scripts are unchanged, apart from the BioMASS
 version the calibration jobs pin.
 
@@ -15,8 +15,8 @@ branch do the same before merging the updated framework
 (`docs/automatic-setup.md`, "Updating a configured checkout"). A managed environment
 needs a new `--env-prefix`. The ODE readiness check must be completed for 2.6.0 before ODE work
 (its live isolation step needs a client session started after the upgrade). A BioMASS
-export or calibration job made with BioMASS 0.14.0 is refused: re-export the model with
-2.6.0 and rebuild the job.
+export or calibration job made with BioMASS 0.14.0 or 0.15.0 is refused: re-export the
+model with the pinned backend and rebuild the job.
 
 ### Changed
 
@@ -53,12 +53,15 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
   `docs/data-workflow.md`, `docs/data-to-ode-calibration-architecture.md` and
   `scripts/jobs/settings.py` named the wrong lever (`maxiter`) and is corrected. Existing
   settings files and jobs are unchanged.
-- **BioMASS 0.15.0 in calibration jobs.** `setup/biomass-calibration.lock` now locks
-  `biomass==0.15.0` (only BioMASS upgraded, plus its new `jinja2`/`markupsafe`
-  dependencies; numpy, scipy and pandas pins unchanged), and `scripts/ode/model_zip.py`
-  and `scripts/jobs/import_results.py` require it. The differential-evolution defaults
-  and the solver call the runtime mirrors are unchanged in 0.15.0. The BioMASS skill's
-  syntax reference and its provenance hashes are refreshed from the 2.6.0 server.
+- **BioMASS 0.15.1 in calibration jobs.** `setup/biomass-calibration.lock` locks
+  `biomass==0.15.1` (0.15.0 added `jinja2`/`markupsafe`; every other pin is unchanged
+  since 0.14.0), and `scripts/ode/model_zip.py` and `scripts/jobs/import_results.py`
+  require it. The differential-evolution defaults and the solver call the runtime
+  mirrors are the same in 0.14.0, 0.15.0 and 0.15.1. BioMASS 0.15.1 was published during
+  the release tests: against 0.15.0 it adds a README to generated models, ships the
+  templates of the `parse` engine (which the server does not use), and orders the
+  parameter search region by the listed indices. The BioMASS skill's syntax reference
+  and its provenance hashes are those of the 2.6.0 server, checked on 0.15.0.
 - **Registry and review instructions say what the scripts do** (text only, from two live
   pipelines). `Derived from` holds one identifier, and proposal ids, hashes and a basis
   capture's session go in Artifacts (`state.py` refuses a second identifier). A session has
@@ -77,7 +80,7 @@ export or calibration job made with BioMASS 0.14.0 is refused: re-export the mod
   condition. Approving the `ode_mapping` is the acceptance of its model revision as
   calibration model, and a provisional capture is enough. Each completion has one
   `manifest.json`; a later revision's completion keeps its own in a separate folder of the
-  session directory. BioMASS 0.15.0's solver defaults are
+  session directory. The BioMASS solver defaults are
   named (LSODA, rtol = atol = 1e-8). Evidence is stored one record per stance, and the
   state `restore_session` returns counts as the inspection. The capture notes say what
   `source_transcript_sha256` hashes, that an oversized tool result is recorded as a
@@ -240,8 +243,10 @@ These two additions and the first three fixes below were made while modelling
   tests included).
 - The plugin launch resolves 2.6.0 with `nekomata` 1.11.0 and starts all four servers
   (37 NeKo, 26 MaBoSS, 36 PhysiCell and 22 BioMASS tools).
-- `tests/integration/biomass_smoke.py` (8/8), `ode_calibration_smoke.py` (BioMASS 0.15.0)
-  and `physicell_smoke.py` (real MaBoSS and PhysiCell servers) pass on 2.6.0.
+- `tests/integration/biomass_smoke.py` (8/8) and `ode_calibration_smoke.py` pass on 2.6.0
+  with BioMASS 0.15.0 and again with 0.15.1; `physicell_smoke.py` (real MaBoSS and
+  PhysiCell servers) passes on 2.6.0. An export bundle made by the 2.6.0 server on
+  BioMASS 0.15.1 in a live run is accepted by `scripts/ode/model_zip.py`.
 - Robustness, from a fresh clone in a path with spaces and non-ASCII characters: the
   suites pass on Python 3.11, 3.12, 3.13 and 3.14, with an empty home and the C locale,
   without `.git`, and on 3.11 and 3.13 inside the 2.6.0 backend environment; setup in
