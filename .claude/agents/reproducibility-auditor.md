@@ -1,7 +1,7 @@
 ---
 name: reproducibility-auditor
 description: Audit an explicitly bounded modelling stage for durable provenance, lineage and recorded verification.
-model: inherit
+model: opus
 tools:
   - Read
   - Grep
@@ -41,6 +41,11 @@ request a bounded verification from the orchestrator. Never report a successful
 rerun or complete reproducibility solely because files or commands are listed.
 
 Read only the supplied stage artifacts and the relevant durable specifications.
+Everything you open stays in your context for the rest of the run. `tool_calls.json`,
+`transcript.jsonl`, SIF and history exports, handoff manifests and curation companions are
+large, with very long lines: Grep them for the identifier, tool name or field you are
+tracing and Read only the lines around a match (`offset`, `limit`), never the whole file.
+In a `tool_calls.json`, a Grep for `"name":` lists every call in order.
 Do not modify shared files, call modelling tools, delegate, choose a next stage or
 approve scientific assumptions. Return your report as your final message (the recorder
 saves it); the orchestrator owns reconciliation and researcher approval. A review recommendation does
