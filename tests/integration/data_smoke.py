@@ -78,7 +78,6 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from tests.support.reviews import recorded_reviews
 import numpy as np
 
 session, style = Path(sys.argv[1]), sys.argv[2]
@@ -269,6 +268,7 @@ def run(tmp: Path) -> None:
     from scripts.codex.validate_handoff import validate_handoff
     from scripts.data import manifest, receive, snapshot
     from scripts.data.common import sha256_file
+    from tests.support.reviews import recorded_reviews
 
     # 2. DESeq2
     (session / "scripts" / "01_synthetic.py").write_text(SYNTHETIC, encoding="utf-8")

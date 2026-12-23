@@ -20,6 +20,13 @@
   model calls, which offsets part of its lower price. On a backend that does not serve
   Claude models, set `ANTHROPIC_DEFAULT_OPUS_MODEL` to a model it serves.
 
+### Fixed
+
+- **Data smoke test.** `tests/integration/data_smoke.py` imported its review helper inside the
+  figures script it writes into the data session instead of in the test, so it stopped at the
+  figures step with `No module named 'tests'` (since 1.2.1). With the import in the right
+  place the test passes on backend 2.6.0 (2026-12-23, all 17 steps).
+
 ## 1.3.0 — 2026-12-23
 
 Tested with `mcp-biomodelling-servers` **2.6.0** (NeKo `nekomata` **1.11.0**, BioMASS
@@ -328,7 +335,8 @@ These two additions and the first three fixes below were made while modelling
   PhysiCell discovery run is recorded under its full session ID.
 - The complete ODE readiness check passes on 2.6.0 with the pinned launch and BioMASS
   0.15.1, including the live `ode-modeler` isolation step.
-- Not yet rerun on 2.6.0: `tests/integration/data_smoke.py`. Not tested: macOS (CI only).
+- `tests/integration/data_smoke.py` was rerun on 2.6.0 after this release was prepared and
+  passes with the test fix listed under Unreleased. Not tested: macOS (CI only).
 
 ### Known limitations
 
