@@ -326,18 +326,31 @@ class RulingTests(VerifyBase):
         self.assertEqual([c["path"] for c in changes], ["package/config/tumor.cfg"])
         self.assertEqual(changes[0]["kind"], "dependency")
 
-    def test_steepness_null_but_int_in_xml_fails(self):
+    def null_steepness(self, written):
         data = json.loads((self.root / PROJ).read_text())
         data["entries"][1]["steepness"] = None
         self.write_projection(data)
         applied = copy.deepcopy(data["entries"])
-        applied[1]["steepness"] = 10
+        applied[1]["steepness"] = written
         _, result = self.verify(self.export(applied))
-        self.assertFalse(result["passed"])
-        entry = self.by_id(result)["out1"]
-        self.assertFalse(entry["ok"])
+        return result, self.by_id(result)["out1"]
+
+    def test_steepness_null_and_absent_in_xml_passes(self):
+        result, entry = self.null_steepness(None)  # server 2.6.0 writes no element
+        self.assertTrue(result["passed"], entry)
+
+    def test_steepness_null_and_default_in_xml_passes(self):
+        result, entry = self.null_steepness(10)  # server 2.7.0 writes the PhysiBoSS default out
+        self.assertTrue(result["passed"], entry)
         self.assertNotIn("steepness", entry["expected"])
         self.assertEqual(entry["found"]["steepness"], "10")
+
+    def test_steepness_null_but_other_int_in_xml_fails(self):
+        result, entry = self.null_steepness(4)
+        self.assertFalse(result["passed"])
+        self.assertFalse(entry["ok"])
+        self.assertNotIn("steepness", entry["expected"])
+        self.assertEqual(entry["found"]["steepness"], "4")
         self.assertEqual(result["unexpected_changes"], [])
 
     def test_steepness_int_but_absent_in_xml_fails(self):
@@ -430,6 +443,36 @@ class PlaceholderTests(VerifyBase):
             placeholder = next(r for r in xml_root.findall("cell_rules/rulesets/ruleset")
                                if r.get("enabled") == "false")
             placeholder.find("filename").text = "other.csv"
+        _, result = self.verify(self.export(mutate=mutate))
+        self.assertFalse(result["passed"])
+        self.assertEqual([c["kind"] for c in result["unexpected_changes"]], ["cell_rules"])
+
+    def disabled(self, xml_root):
+        return [r for r in xml_root.findall("cell_rules/rulesets/ruleset") if r.get("enabled") == "false"]
+
+    def remove_disabled(self, xml_root, config):
+        for placeholder in self.disabled(xml_root):
+            xml_root.find("cell_rules/rulesets").remove(placeholder)
+
+    def test_placeholder_for_the_exported_rules_file_may_be_removed(self):
+        """Server 2.7.0 removes the disabled placeholder naming the rules file it writes (here rules.csv)."""
+        def stage_a(xml_root):
+            placeholder_rules(xml_root)
+            self.disabled(xml_root)[0].find("filename").text = "rules.csv"
+        self.edit_capture = stage_a
+        self.setUp()
+        _, result = self.verify(self.export(mutate=self.remove_disabled))
+        self.assertTrue(result["passed"], result["unexpected_changes"])
+
+    def test_removed_disabled_ruleset_for_another_file_fails(self):
+        _, result = self.verify(self.export(mutate=self.remove_disabled))  # placeholder cell_rules.csv, rules.csv
+        self.assertFalse(result["passed"])
+        self.assertEqual([c["kind"] for c in result["unexpected_changes"]], ["cell_rules"])
+
+    def test_added_disabled_ruleset_fails(self):
+        def mutate(xml_root, config):
+            extra = ET.SubElement(xml_root.find("cell_rules/rulesets"), "ruleset", {"enabled": "false"})
+            ET.SubElement(extra, "filename").text = "rules.csv"
         _, result = self.verify(self.export(mutate=mutate))
         self.assertFalse(result["passed"])
         self.assertEqual([c["kind"] for c in result["unexpected_changes"]], ["cell_rules"])

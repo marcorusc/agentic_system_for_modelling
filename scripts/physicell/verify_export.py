@@ -16,8 +16,9 @@ or "_", within relative 1e-9; ints exact):
                     physicell_name=<signal>, intracellular_name=<node>; its settings children are exactly action
                     (text), threshold, smoothing (int).
   physiboss_output  likewise mapping/output with physicell_name=<behavior>, intracellular_name=<node>; settings
-                    exactly action, value, base_value, smoothing (int) and steepness (int), absent when the
-                    entry's steepness is null.
+                    exactly action, value, base_value, smoothing (int) and steepness (int); when the entry's
+                    steepness is null (the PhysiBoSS default, 10) it is absent (server 2.6.0) or exactly 10
+                    (server 2.7.0 writes the default out).
                     A link has exactly the attributes physicell_name and intracellular_name and one child, settings;
                     neither settings nor its children carry attributes; a mapping the entries created (the
                     before-capture has none on that cell) carries none either.
@@ -26,7 +27,9 @@ or "_", within relative 1e-9; ints exact):
                     multiset, apply_to_dead 0; any other row is unexpected.
 cell_rules/rulesets/ruleset elements are compared by content, not position: exactly one enabled ruleset when rule
 entries exist, none otherwise, protocol CBHG, version 3.0, format csv, with only folder ./config and filename = the
-after rules CSV; the disabled rulesets are equal as a multiset of their full content. Everything else: with the
+after rules CSV; the disabled rulesets are equal as a multiset of their full content, except that one naming the
+after rules CSV may be absent (server 2.7.0 removes that placeholder when it writes the file, so the XML names the
+file once; 2.6.0 kept it). Everything else: with the
 ruleset elements (only them) and the entries' mapping elements removed from both trees and each setting's element
 text taken from the after tree, settings_xml.diff must be empty. Dependencies other than the rules CSV are
 byte-identical (package path and sha256 from the capture.json settings_xml.capture verified). Any other difference
@@ -67,6 +70,7 @@ INTEGER = re.compile(r"[+-]?[0-9]+")
 LINK_ATTRIBUTES = {"physicell_name", "intracellular_name"}
 ENABLED_RULESET = {"protocol": "CBHG", "version": "3.0", "format": "csv"}
 RULES_FOLDER = "./config"
+PHYSIBOSS_DEFAULT_STEEPNESS = 10  # what PhysiBoSS uses for an output link without a steepness element
 LINKS = {"physiboss_input": ("input", "signal"), "physiboss_output": ("output", "behavior")}
 
 
@@ -119,7 +123,10 @@ def _link_check(xml, entry: dict, created_mapping: bool) -> dict:
         # fail closed: values that cannot be compared (no single settings, duplicate children) never pass
         problems.append("the settings values cannot be compared")
     else:
-        if set(found) != set(expected):
+        # A null steepness is the PhysiBoSS default: no element (server 2.6.0) or the default written out (2.7.0).
+        default_written = (entry["kind"] == "physiboss_output" and entry["steepness"] is None
+                           and _exact_int(found.get("steepness", ""), PHYSIBOSS_DEFAULT_STEEPNESS))
+        if set(found) - ({"steepness"} if default_written else set()) != set(expected):
             problems.append(f"settings children {sorted(found)} are not exactly {sorted(expected)}")
         else:
             for k, want in expected.items():
@@ -306,7 +313,12 @@ def _cell_rules_changes(before, after, has_rules: bool, rules_name: str | None) 
 
     def key(ruleset):
         return json.dumps(_describe(ruleset), sort_keys=True)
-    if Counter(map(key, before_disabled)) != Counter(map(key, after_disabled)):
+    # Server 2.7.0 drops the disabled placeholder that names the rules file it writes; 2.6.0 kept it.
+    placeholders = Counter(key(r) for r in before_disabled
+                           if has_rules and [(c.text or "").strip() for c in r.findall("filename")] == [rules_name])
+    removed = Counter(map(key, before_disabled)) - Counter(map(key, after_disabled))
+    added = Counter(map(key, after_disabled)) - Counter(map(key, before_disabled))
+    if added or removed - placeholders:
         changes.append({"kind": "cell_rules", "path": f"{path} (disabled)",
                         "before": sorted((_describe(r) for r in before_disabled), key=json.dumps),
                         "after": sorted((_describe(r) for r in after_disabled), key=json.dumps),
