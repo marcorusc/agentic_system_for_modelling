@@ -1,9 +1,10 @@
 """Read the names a BioMASS Text2Model export exposes, without importing it.
 
-Export layout (BioMASS server 2.5.x and 2.6.0 `export_bundle`): `model/` holds the files of the exported revision
+Export layout (BioMASS server 2.5.x, 2.6.0 and 2.7.0 `export_bundle`): `model/` holds the files of the exported revision
 folder (`integrity.json`, which seals every other file of it, `model_summary.json`, `snapshot.json`, ...)
 and the Text2Model package under `model/generated_model/`; saved runs sit under `simulate_<id>/` and
-`graph_<id>/`, plus `requirements.txt` and `run_simulation.py`. The package is the single directory under
+`graph_<id>/`, plus `requirements.txt` (the BioMASS pin; server 2.7.0 adds the numpy and scipy of the server run)
+and `run_simulation.py`. The package is the single directory under
 `model/` that holds `ode.py` and `name2idx/` (a flat package directly in `model/` is found the same way).
 
 The package is untrusted code: names are taken from the syntax tree with ast.literal_eval and nothing
@@ -16,10 +17,14 @@ import ast
 import hashlib
 import json
 import math
+import re
 import zipfile
 from pathlib import Path
 
 REQUIREMENTS = "biomass==0.15.1\n"
+# Server 2.7.0 also pins the numpy and scipy of the server run that made the export. The calibration job does not
+# use them: it runs in its own locked environment (setup/biomass-calibration.lock).
+NUMERICAL_PINS = re.compile(r"(?:numpy==[0-9][0-9A-Za-z.]*\n)?(?:scipy==[0-9][0-9A-Za-z.]*\n)?")
 MODEL = "model/"
 # files of the Text2Model package (relative to it) that the calibration runner needs
 PACKAGE_FILES = ("__init__.py", "ode.py", "observable.py", "name2idx/__init__.py", "name2idx/parameters.py",
@@ -126,8 +131,9 @@ def introspect(zip_path: Path) -> dict:
     try:
         with zipfile.ZipFile(zip_path) as zf:
             found = _read(zf, "requirements.txt")
-            if found != REQUIREMENTS:
-                raise ValueError(f"requirements.txt must be exactly {REQUIREMENTS!r}, found {found[:60]!r}: an export "
+            if not found.startswith(REQUIREMENTS) or not NUMERICAL_PINS.fullmatch(found[len(REQUIREMENTS):]):
+                raise ValueError(f"requirements.txt must be {REQUIREMENTS!r}, then at most a numpy and a scipy pin, "
+                                 f"found {found[:60]!r}: an export "
                                  "of another BioMASS release cannot be calibrated; export the model again with the "
                                  "ode-modeler on the pinned backend")
             pkg = find_package(zf.namelist())
