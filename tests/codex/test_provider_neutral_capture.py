@@ -335,6 +335,22 @@ class CaptureIntegrityReviewTests(CaptureTests):
         transcript.write_text('\n'.join(json.dumps(e) for e in events))
         self.assertEqual(guard.transcript_sessions(transcript,'boolean-dynamics-modeler'), {'scientific-session'})
 
+    def test_session_creation_result_with_the_versions_line(self):
+        """Server 2.7.0: create_session returns the session line, then one `Versions:` line."""
+        versions = 'Versions: mcp-biomodelling-servers 2.7.0, maboss 0.8.17, cmaboss 1.0.0b34'
+        for text, expected in (
+                (f'Session created: scientific-session (set as default)\n{versions}', {'scientific-session'}),
+                (f'Session created: scientific-session (label) (set as default)\n{versions}\n', {'scientific-session'}),
+                (f'Session created: scientific-session\n{versions}\nSession created: other-session', set()),
+                ('Session created: scientific-session\nanything else', set())):
+            transcript = self.root/'versions.jsonl'
+            events = [
+                {'message':{'content':[{'type':'tool_use','id':'fresh','name':'mcp__maboss-agent__create_session','input':{}}]}},
+                {'message':{'content':[{'type':'tool_result','tool_use_id':'fresh','content':[{'type':'text','text':text}]}]}}]
+            transcript.write_text('\n'.join(json.dumps(e) for e in events))
+            with self.subTest(text=text):
+                self.assertEqual(guard.transcript_sessions(transcript,'boolean-dynamics-modeler'), expected)
+
     def test_unicode_line_separators_inside_strings(self):
         transcript = self.root/'separators.jsonl'
         events = [
