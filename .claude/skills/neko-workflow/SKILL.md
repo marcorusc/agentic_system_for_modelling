@@ -5,10 +5,16 @@ description: "Operational guide for the NeKo MCP server — session/network crea
 
 # NeKo Signalling Network Workflow
 
-Operational snapshot for `mcp-biomodelling-servers` 2.6.0. Tool names and
-parameters were checked against the live 2.6.0 schemas (released package with
-NeKo `nekomata` 1.11.0). Behaviour the schemas do not describe follows the 2.6.0
-server documentation. Recheck this skill when the server package is upgraded.
+Operational snapshot for `mcp-biomodelling-servers` 2.7.0. Tool names and
+parameters were checked against the live 2.7.0 schemas (released package with
+NeKo `nekomata` 1.11.0); the tool arguments are identical to 2.6.0. Behaviour the
+schemas do not describe follows the 2.6.0 server documentation and the 2.7.0
+changelog. Recheck this skill when the server package is upgraded.
+
+`create_session` returns the session ID and one `Versions:` line (server package
+and `nekomata`): quote both in the report. Pass `session_id` on every call: once
+the default session is closed or evicted, a call without it fails (2.7.0) instead
+of using another session's network.
 
 NeKo builds and curates molecular signalling networks (OmniPath and similar
 databases). It's a complete tool on its own — most tasks end at network
@@ -29,7 +35,7 @@ Boolean-model simulation, `export_neko_handoff` hands off to
    max_len=..., path_policy=..., reuse_policy=..., only_signed=...,
    consensus=...)` with the brief's values,
    or `create_network(sif_file=...)` with the path the orchestrator names. Pass
-   `database` explicitly (2.6.0 leaves it unset by default, which still means
+   `database` explicitly (since 2.6.0 it is unset by default, which still means
    OmniPath). `universe_id` replaces `database` only for a Universe the brief
    authorizes (section "Prepared Universes"); never pass both.
    Seeds missing from the database are dropped without appearing in the
@@ -61,8 +67,10 @@ Boolean-model simulation, `export_neko_handoff` hands off to
      typed MaBoSS transfer, default choice. Records sanitized Boolean
      nodes, declared outputs, package versions, history state, artifact
      digests and a typed history companion (`curation_file`). It also writes
-     `<bnet>.lineage.json` beside the BNET: the tool result does not list it, and
-     the capture collects it. `output_nodes` is the exact ordered list the approval of
+     `<bnet>.lineage.json` beside the BNET; `created_files` lists every file the
+     export wrote (2.7.0), and the capture collects them. The BNET lists its rules
+     sorted by target (2.7.0), so the same network gives the same file; its bytes
+     and sha256 differ from a 2.6.0 export of that network. `output_nodes` is the exact ordered list the approval of
      this export and its `STAGE_GATE` must name (a later MaBoSS handoff declares its own order); another
      selection needs a new export.
    - `export_network(format='bnet')` — standalone BNET only, no provenance.

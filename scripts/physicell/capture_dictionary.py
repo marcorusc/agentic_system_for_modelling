@@ -282,7 +282,8 @@ def _substrates(design: dict, tree, problems: list) -> None:
             problems.append(f"substrate {name}: {found['count']} variables of that name in the capture")
     extra = [n for n in facts if n not in declared]
     if design["basis"] is None and pd.LIBRARY_SUBSTRATE in extra and _library_default(facts[pd.LIBRARY_SUBSTRATE]):
-        extra.remove(pd.LIBRARY_SUBSTRATE)  # the server's own, untouched (no tool removes or changes it)
+        # the server's own, untouched: 2.6.0 keeps it; 2.7.0 removes it when the first real substrate is added
+        extra.remove(pd.LIBRARY_SUBSTRATE)
     if extra:
         problems.append(f"substrates {extra} are in the capture but not in the design")
     missing = [n for n in declared if n not in facts]

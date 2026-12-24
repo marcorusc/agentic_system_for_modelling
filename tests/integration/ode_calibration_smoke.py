@@ -179,13 +179,18 @@ def run(scratch: Path) -> None:
     sh(venv_python, "-c", "from biomass import Text2Model; Text2Model('generated_model.txt').convert()",
        cwd=revision_src)
     assert (revision_src / "generated_model" / "name2idx" / "parameters.py").is_file()
-    (revision_src / "model_summary.json").write_text(json.dumps({"biomass_version": "0.15.1"}, indent=2),
-                                                     encoding="utf-8")
+    # server 2.7.0 records the numerical versions of the run in model_summary.json and pins them in the export
+    versions = json.loads(sh(venv_python, "-c", "import json; from importlib.metadata import version; "
+                             "print(json.dumps({n: version(n) for n in ('biomass', 'numpy', 'scipy')}))",
+                             cwd=work).stdout)
+    assert versions["biomass"] == "0.15.1", versions
+    (revision_src / "model_summary.json").write_text(
+        json.dumps({"biomass_version": "0.15.1", "versions": versions}, indent=2), encoding="utf-8")
     for cache in list(revision_src.rglob("__pycache__")):
         shutil.rmtree(cache)
     step("Text2Model generated generated_model/ with biomass==0.15.1 (params kf1 kr1 kf2 kf3, observable pR)")
 
-    # 2. sealed and exported like BioMASS 2.5.2 (services/artifacts.py seal + export_bundle): integrity.json
+    # 2. sealed and exported like the BioMASS server (2.7.0 services/artifacts.py seal + export_bundle): integrity.json
     #    = {relative path: sha256} of every other file of the revision folder (json indent 2); the zip holds
     #    that folder under model/, requirements.txt (from model_summary.json) and run_simulation.py. The
     #    revision folder is captured as runs/ode-modeler/<session>/captures/c1/<revision>/ (record_ode_artifacts).
@@ -200,7 +205,7 @@ def run(scratch: Path) -> None:
     with zipfile.ZipFile(export, "x", zipfile.ZIP_DEFLATED) as zf:
         for path in sorted(p for p in revision_src.rglob("*") if p.is_file()):
             zf.write(path, f"model/{path.relative_to(revision_src).as_posix()}")
-        zf.writestr("requirements.txt", "biomass==0.15.1\n")
+        zf.writestr("requirements.txt", "".join(f"{name}=={value}\n" for name, value in versions.items()))
         zf.writestr("run_simulation.py", '"""Run an explicitly configured scenario from this exported bundle."""\n')
     with zipfile.ZipFile(export) as zf:
         assert "model/generated_model/name2idx/parameters.py" in zf.namelist(), zf.namelist()

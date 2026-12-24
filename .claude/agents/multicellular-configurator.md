@@ -6,7 +6,7 @@ mcpServers:
   - physicell-agent:
       type: stdio
       command: "uvx"
-      args: ["--from", "mcp-biomodelling-servers==2.6.0", "--with", "biomass==0.15.1", "--with", "cmaboss==1.0.0b34", "--with", "maboss==0.8.17", "--with", "nekomata==1.11.0", "--with", "physicell-settings==0.6.3", "mcp-physicell-server"]
+      args: ["--from", "mcp-biomodelling-servers==2.7.0", "--with", "biomass==0.15.1", "--with", "cmaboss==1.0.0b34", "--with", "maboss==0.8.17", "--with", "nekomata==1.11.0", "--with", "physicell-settings==0.6.3", "mcp-physicell-server"]
 tools:
   - Write
   - Read
@@ -65,8 +65,8 @@ Rules:
 ## Discovery run
 
 A new configuration starts with a discovery run: a brief with `STAGE_GATE` and no `DATA_INPUT` that asks for the
-server's cycle models. Create a session, call `get_simulation_summary()` once (its result carries the full session ID,
-which `create_session` truncates; without it the run is recorded under no session), then call
+server's cycle models. Create a session, call `get_simulation_summary()` once (the recorder binds the run to the session ID in
+its structured result, not to the text `create_session` returns; without it the run is recorded under no session), then call
 `get_available_cycle_models()` and report every key and name verbatim; build nothing. The orchestrator copies that output into the design's `cycle_models`.
 
 ## Applying an approved design or projection
@@ -90,7 +90,7 @@ projection, its capture's session).
   Return `blocked` if a MaBoSS handoff manifest the design names is missing or fails `import_maboss_handoff`'s verification.
 - Never infer units; take names and values only from the verified files named on the `DATA_INPUT` line,
   never from prose elsewhere in the brief.
-- The PhysiCell server (2.6.0) cannot reload a captured rules CSV or other input files into a new session, so the
+- The PhysiCell server (2.7.0) cannot reload a captured rules CSV or other input files into a new session, so the
   hook admits only design bases without input files and rule-free captures.
   Never re-add a captured configuration's rules by hand; if the captured configuration has a rules CSV, return blocked.
 

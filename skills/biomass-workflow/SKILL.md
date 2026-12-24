@@ -53,10 +53,15 @@ Read [reaction syntax](references/reaction_syntax.md) when authoring Text2Model,
 [examples](references/authoring_examples.md) for the mechanism being drafted, and
 [editing](references/model_editing.md) before revising an existing document.
 For NeKo imports also read [network interpretation](references/network_to_reactions.md).
-[Provenance](references/provenance.json) records the exact BioMASS 0.15.0/server
-2.6.0 reference hashes. The BioMASS tool schemas are identical to 2.5.2; only the
-syntax reference changed, to name BioMASS 0.15.x and Text2Model's default `match`
-engine (the server does not use the new `parse` engine). BioMASS 0.15.0 corrects
+[Provenance](references/provenance.json) records the reference hashes (the BioMASS
+0.15.0 documents, unchanged in server 2.7.0). To the 2.5.2 tool schemas server 2.7.0
+adds an optional `expected_version` on `configure_model`, `set_reactions`,
+`import_text` and `import_text_file`, the quantity origin `calibrated`, `versions`
+and `version_warnings` in the `create_session` and `restore_session` results (report
+both; a version warning on restore means the session was made with other package
+versions) and a `sha256` in exported-file summaries. The syntax reference names
+BioMASS 0.15.x and Text2Model's default `match` engine (the server does not use the
+new `parse` engine). BioMASS 0.15.0 corrects
 the generated equation of a dimerization rule that is the monomer's first
 reaction (it now consumes two monomers per dimer, as the reference states), so a
 model regenerated from the same text can differ from its 0.14.0 revision. The pinned
@@ -83,15 +88,18 @@ matching local filename and do not require MCP resource bridge calls.
    `contradicts` record, so coverage lists it. Preview exact `build_reactions` edits with
    `expected_version`, then apply only the authorized batch. Whole-list
    `set_reactions`, `import_text` and whole-configuration `configure_model` replace
-   state or clear settings; inspect and reapply only approved compatible values.
+   state or clear settings; inspect and reapply only approved compatible values, and
+   pass them the inspected document version as `expected_version` (2.7.0) so a stale
+   edit is rejected.
 4. Validate syntax and generate only within the authorized scope. Inspect equations,
    evidence, coverage and quantity origins. Missing units remain unknown; generated
    defaults remain placeholders. Generation is separate from numerical simulation.
 5. Simulate only requested, approved scenarios with explicit time bounds and approved
    numerical choices. Keep `allow_placeholders=false` unless the exact hypothetical
    values and opt-in were approved. Record actual condition settings and solver
-   outcomes. A baseline with no override is the default condition `control`: declare
-   no condition for it (the server refuses a condition without an assignment). Visualization is optional. Calibration, sensitivity analysis and
+   outcomes. A baseline with no override is the default condition `control` when no
+   condition is declared; beside other conditions, declare the baseline as a condition
+   with no assignment (2.7.0 writes it as `pass`, the model's own values). Visualization is optional. Calibration, sensitivity analysis and
    ODE-to-PhysiCell integration are outside this route.
 6. Return report content, server artifacts and hashes, revision/version, coverage,
    numerical settings and limitations. Keep server paths in `server_artifacts`
@@ -218,8 +226,9 @@ launch, and under Codex the specialist returns `blocked` for such a request.
    (a later edit or regeneration means the calibration must be redone or re-approved). The proposal's `unit`
    of each accepted parameter must equal that parameter's configured unit; otherwise return `blocked`
    (never infer units).
-3. Apply exactly the `accept` parameters at their proposal `best` values through the server. `configure_model`
-   replaces the whole configuration, so send it with every other configured value re-applied unchanged.
+3. Apply exactly the `accept` parameters at their proposal `best` values through the server, each with
+   `origin: "calibrated"` (2.7.0). `configure_model` replaces the whole configuration, so send it with every
+   other configured value re-applied unchanged, origin included, and with the inspected `expected_version`.
 4. Read back the stored values and compare each with the proposal; execution success is not enough.
 5. Report the new revision, the applied and the unchanged values, the job id, proposal sha256 and
    approval id; tag the values `data-calibrated`. Never apply a value the approval does not list, and

@@ -98,10 +98,11 @@ Calibration is a portable job the researcher approves step by step; no specialis
    proposal, or a CSV under `runs/orchestrator/`) is mapped onto a captured model revision
    (`ode_mapping.py draft`, fill, `check`); approving the `ode_mapping`, which names it, is the researcher's
    acceptance of that revision as calibration model, and the bundle may be a provisional capture. The bundle is the BioMASS export zip as the server writes it
-   (2.5.x and 2.6.0 `export_bundle`): `model/` holds the exported revision folder (`integrity.json`,
+   (2.5.x, 2.6.0 and 2.7.0 `export_bundle`): `model/` holds the exported revision folder (`integrity.json`,
    `model_summary.json`, ...) with the Text2Model package in `model/generated_model/` (the single folder
    under `model/` holding `ode.py` and `name2idx/`; zero or several are refused), plus `simulate_*/`,
-   `requirements.txt` and `run_simulation.py`. `draft` derives `inputs.model.revision` from it: the
+   `requirements.txt` (the `biomass` pin; 2.7.0 adds the numpy and scipy of the server run, which the
+   job does not use) and `run_simulation.py`. `draft` derives `inputs.model.revision` from it: the
    captured revision folder (`rev_<32 hex>` directly in `runs/ode-modeler/<session>/captures/<capture>/`,
    where `record_ode_artifacts.py` puts it; folders elsewhere are ignored) whose `integrity.json` is
    byte-identical to the zip's `model/integrity.json` in every captured copy of that revision that has one
@@ -420,7 +421,7 @@ project capture, typed v2 completion, edit preview, stale-version rejection and
 placeholder rejection. CI runs it through the pinned plugin launch; by hand:
 
 ```sh
-uvx --from mcp-biomodelling-servers==2.6.0 --with biomass==0.15.1 python -B tests/integration/biomass_smoke.py
+uvx --from mcp-biomodelling-servers==2.7.0 --with biomass==0.15.1 python -B tests/integration/biomass_smoke.py
 ```
 
 It is a software regression check with the server's example values, not
