@@ -144,6 +144,28 @@ For the `data-analyst` specialist, add `--with-data` (creates `.venv-data`, need
 implies `--with-data`. See [data workflow](docs/data-workflow.md) for prerequisites,
 the smoke test and the manual verification checklist.
 
+### Updating to a new backend
+
+A framework update that changes the pinned backend (now 2.7.0) needs these steps in a
+checkout where setup has already run:
+
+```text
+git checkout -- .claude/agents      # drop the launch lines setup wrote
+<merge or pull the updated framework>
+python scripts/setup.py --client claude --environment-mode plugin --with-biomass
+```
+
+Then restart the client, and rerun the ODE readiness check before ODE work. Details and
+the managed-environment case are in
+[automatic setup](docs/automatic-setup.md#updating-a-configured-checkout).
+
+What 2.7.0 changes for a model in progress: every server session now reports its package
+versions, and exported files carry their sha256. Some files are written differently
+(BNET rules sorted by target, one MaBoSS `nodes.csv` column per output node, PhysiCell XML
+naming version 1.14.2), so a file exported again has other hashes than its 2.6.0 capture.
+Captures made on 2.6.0 stay valid; a re-export is a new artifact with its own review and
+approval. See [`CHANGELOG.md`](CHANGELOG.md).
+
 ### Marketplace plugins
 
 The same servers are published as plugins in the `marcorusc` marketplace
