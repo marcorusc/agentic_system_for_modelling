@@ -14,8 +14,10 @@ is upgraded.
 
 Since 2.7.0: `create_session` adds one `Versions:` line (server package, `maboss`,
 `cmaboss`) to quote in the report; a run's `nodes.csv` has one column per
-configured output node, in the configured order, with 0 for a node that is never
-active; `set_maboss_output_nodes` and the handoff export keep the output-node order
+configured output node, with 0 for a node that is never active; its columns and the
+run manifest's `outputs` follow the model's own node order, not the order given to
+`set_maboss_output_nodes`, so read trajectory columns by name; the answer of
+`set_maboss_output_nodes` and the handoff export keep the output-node order
 the caller gave, and the handoff result lists every written file in
 `created_files`; exported-file summaries carry a `sha256`; mutant run manifests
 resolve `$nb_mutable`; a call without `session_id` fails once the default session
