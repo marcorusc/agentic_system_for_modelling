@@ -1,5 +1,54 @@
 # Skills
 
+A skill is a Markdown guide (`SKILL.md`) that an agent loads: each specialist gets its workflow skill preloaded, and the main session loads the others on demand.
+
+```mermaid
+flowchart LR
+    subgraph PRE["Preloaded into one specialist"]
+        direction LR
+        K1[neko-workflow] --> A1[network-curator]
+        K2[maboss-workflow] --> A2[boolean-dynamics-modeler]
+        K3[physicell-workflow] --> A3[multicellular-configurator]
+        K4[biomass-workflow] --> A4[ode-modeler]
+        K5[data-workflow] --> A5[data-analyst]
+        K6[review-literature-evidence] --> A6[literature-reviewer]
+    end
+    subgraph MAIN["Loaded in the main session"]
+        direction LR
+        U([You]) -->|"type /validate-stage or /checkpoint-model"| O[Orchestrator]
+        U -->|"type /model-list, /model-archive, /model-restart, /model-restore"| O
+        U -->|"ask to compile PhysiCell"| K7[physicell-build]
+        K7 --> O
+    end
+```
+
+| Kind | Skills | Who starts it |
+|---|---|---|
+| Workflow guide of a server | `neko-workflow`, `maboss-workflow`, `physicell-workflow`, `biomass-workflow` | Nobody: preloaded into the specialist. The main session delegates instead of loading it |
+| Procedure of a specialist | `data-workflow`, `review-literature-evidence` | Preloaded into the specialist; the orchestrator also loads the review procedure before a literature review |
+| Stage procedure | `validate-stage`, `checkpoint-model` | You, with the slash command; the orchestrator at a stage transition |
+| Build | `physicell-build` | The orchestrator, when you ask to set up or compile PhysiCell |
+| Lifecycle | `model-list`, `model-archive`, `model-restart`, `model-restore` | Only you, by typing the command |
+| Codex entry point | `biomodelling-orchestrator` | The Codex main session |
+
+## Add or change a skill
+
+- A Claude Code skill is `.claude/skills/<name>/SKILL.md`. The Codex plugin has its own
+  copy, `skills/<name>/SKILL.md`. The two differ: edit both when a rule holds for both
+  clients, and reinstall the Codex plugin after changing its skills.
+- To preload a skill, list it under `skills:` in the agent definition
+  (`.claude/agents/<name>.md`).
+- A workflow skill opens with an "Operational snapshot" line naming the server version.
+  Setup checks it against the pin, so recheck the skill against the live tool schemas at
+  every backend change.
+- A skill that only the user may start carries `disable-model-invocation: true`.
+- Tests pin strings in skills (`tests/codex/test_static_governance.py`,
+  `tests/codex/test_ode_profiles_skills.py`). Run the suites, then
+  `python3 scripts/site/generate.py`: the "Purpose" column below is the `description`
+  of each skill's frontmatter.
+
+## All skills
+
 <!-- BEGIN GENERATED: table -->
 | Skill | Preloaded into | Claude Code | Codex | Purpose |
 |---|---|---|---|---|
@@ -18,3 +67,5 @@
 | `review-literature-evidence` | `literature-reviewer` | yes | yes | Reviews PubMed evidence for biological interactions and model assumptions using an explicit evidence matrix. |
 | `validate-stage` | the main session, on demand | yes | yes | Coordinates independent scientific review and reproducibility audit before approving a modelling-stage transition. |
 <!-- END GENERATED: table -->
+
+See also: [the team of agents](../agents/index.md), [Hooks](hooks.md), [Scripts](scripts.md).

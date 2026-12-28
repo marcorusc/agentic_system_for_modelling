@@ -1,5 +1,50 @@
 # Scripts
 
+Every change to the durable records goes through a plain Python script, so each step can be checked, tested and repeated.
+
+```mermaid
+flowchart LR
+    U([You]) --> F1["Setup<br/>setup.py, check_isolation.py, setup_support/"]
+    U --> F2["Development<br/>run_tests.py, site/"]
+    O[Orchestrator] --> F3["Records and gates<br/>state.py, gate.py, network_delta.py"]
+    O --> F4["capture/<br/>recorders, recover.py"]
+    O --> F5["validate/<br/>read-only analyses"]
+    O --> F6["Data into models<br/>data/ mapping, seeds, receive<br/>ode/, jobs/, physicell/"]
+    O --> F7["figures/<br/>network maps for reports"]
+    D[data-analyst] --> F8["data/<br/>session, fetch, manifest"]
+    H[Hooks] --> F9[".claude/scripts/<br/>guards and the recorder"]
+    F9 -->|"the stage gate calls"| F3
+    F9 -->|"the recorder calls"| F4
+    C[Codex client] --> F10["codex/<br/>dispatcher and runtime"]
+```
+
+| Family | Folder | Run by | Writes |
+|---|---|---|---|
+| Setup and isolation | `scripts/setup.py`, `scripts/check_isolation.py`, `scripts/setup_support/` | You; the orchestrator runs the isolation guard | Agent launch lines, Codex profiles; the guard is read-only by default |
+| Records and gates | `scripts/state.py`, `scripts/gate.py`, `scripts/network_delta.py` | Orchestrator, dispatch hook | The state files, through checked edits only |
+| Capture | `scripts/capture/` | Orchestrator, `SubagentStop` hook | Hashed copies of server exports under `runs/`, `runs/index.json` |
+| Validation | `scripts/validate/` | Orchestrator | Nothing in the model: read-only analyses of captured files |
+| Data | `scripts/data/` | data-analyst (sessions, fetch), orchestrator (receive, mapping, seeds) | Data sessions, mappings and seeds for approval |
+| ODE calibration | `scripts/ode/`, `scripts/jobs/` | Orchestrator; `jobs/runtime/` runs inside the job | A portable job, then a calibration proposal |
+| PhysiCell | `scripts/physicell/` | Orchestrator | Design, projection, verification, a compiled project |
+| Figures | `scripts/figures/` | Orchestrator | Network drawings for reports, never evidence |
+| Codex | `scripts/codex/` | The Codex client | Isolated specialist processes and their records |
+| Site | `scripts/site/` | You | The generated regions of these pages |
+
+## Add or change a script
+
+- Put it in the folder of its family. The first line of its docstring says what it does:
+  that line is its entry in the table below.
+- A module under `scripts/` is either a command with its own `__main__` block or carries
+  the library guard, which exits non-zero when run directly
+  (`tests/codex/test_script_entry_points.py`).
+- Scripts that edit state take JSON-file inputs and fail on missing or duplicate rows.
+- Add a test to the suite of its family ([Tests](tests.md)). If the orchestrator must run
+  it, give the exact command in the matching file under `docs/`.
+- Run `python3 scripts/site/generate.py` to refresh the table.
+
+## All scripts
+
 <!-- BEGIN GENERATED: table -->
 ### `.claude/scripts/`
 
@@ -186,3 +231,7 @@
 | `scripts/validate/scenario_contrast.py` | Cross-scenario readout contrast over saved trajectory artifacts (read-only). |
 | `scripts/validate/validate_cycles.py` | Tick-averaged trajectory metrics promoted from the archived benchmark. |
 <!-- END GENERATED: table -->
+
+See also: the [capture guide](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/scripts/capture/README.md),
+the [validator guide](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/scripts/validate/README.md)
+and [agentic operations](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/docs/agentic-operations.md).
