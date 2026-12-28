@@ -1,0 +1,2275 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A governed, agent-driven workflow from a biological question to network, Boolean, ODE and multicellular models.">
+      
+      
+      
+        <link rel="canonical" href="https://marcorusc.github.io/agentic_system_for_modelling/agents/data-analyst/">
+      
+      
+        <link rel="prev" href="../multicellular-configurator/">
+      
+      
+        <link rel="next" href="../scientific-reviewer/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>data-analyst - Agentic system for biological modelling</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <meta name="robots" content="noindex, nofollow">
+
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#data-analyst" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+  Draft documentation under review. Pages may change; please send comments to the maintainers.
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Agentic system for biological modelling" class="md-header__button md-logo" aria-label="Agentic system for biological modelling" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.5 17c-.14 0-.26 0-.39.04L17.5 13.8c.45-.45.75-1.09.75-1.8a2.5 2.5 0 0 0-2.5-2.5c-.14 0-.25 0-.4.04L13.74 6.3c.47-.46.76-1.09.76-1.8a2.5 2.5 0 0 0-5 0c0 .7.29 1.34.76 1.79L8.65 9.54c-.15-.04-.26-.04-.4-.04a2.5 2.5 0 0 0-2.5 2.5c0 .71.29 1.34.75 1.79l-1.61 3.25C4.76 17 4.64 17 4.5 17a2.5 2.5 0 0 0 0 5A2.5 2.5 0 0 0 7 19.5c0-.7-.29-1.34-.76-1.79l1.62-3.25c.14.04.26.04.39.04s.25 0 .38-.04l1.63 3.25c-.47.45-.76 1.09-.76 1.79a2.5 2.5 0 0 0 5 0A2.5 2.5 0 0 0 12 17c-.13 0-.26 0-.39.04L10 13.8c.45-.45.75-1.09.75-1.8 0-.7-.29-1.33-.75-1.79l1.61-3.25c.13.04.26.04.39.04s.26 0 .39-.04L14 10.21a2.5 2.5 0 0 0 1.75 4.29c.13 0 .25 0 .38-.04l1.63 3.25c-.47.45-.76 1.09-.76 1.79a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0-2.5-2.5m-15 3.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1m8.5-1c0 .55-.45 1-1 1s-1-.45-1-1 .45-1 1-1 1 .45 1 1M7.25 12c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1M11 4.5c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1m3.75 7.5c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1m4.75 8.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Agentic system for biological modelling
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              data-analyst
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/marcorusc/agentic_system_for_modelling" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    marcorusc/agentic_system_for_modelling
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Overview
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../start/install/" class="md-tabs__link">
+          
+  
+  
+  Start
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../walkthrough/" class="md-tabs__link">
+          
+  
+  
+  Walkthrough
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Agents
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../workspace/structure/" class="md-tabs__link">
+          
+  
+  
+  Workspace
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/biologists/" class="md-tabs__link">
+          
+  
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contribute/" class="md-tabs__link">
+          
+  
+  
+  Contribute
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../roadmap/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Roadmap
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Agentic system for biological modelling" class="md-nav__button md-logo" aria-label="Agentic system for biological modelling" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.5 17c-.14 0-.26 0-.39.04L17.5 13.8c.45-.45.75-1.09.75-1.8a2.5 2.5 0 0 0-2.5-2.5c-.14 0-.25 0-.4.04L13.74 6.3c.47-.46.76-1.09.76-1.8a2.5 2.5 0 0 0-5 0c0 .7.29 1.34.76 1.79L8.65 9.54c-.15-.04-.26-.04-.4-.04a2.5 2.5 0 0 0-2.5 2.5c0 .71.29 1.34.75 1.79l-1.61 3.25C4.76 17 4.64 17 4.5 17a2.5 2.5 0 0 0 0 5A2.5 2.5 0 0 0 7 19.5c0-.7-.29-1.34-.76-1.79l1.62-3.25c.14.04.26.04.39.04s.25 0 .38-.04l1.63 3.25c-.47.45-.76 1.09-.76 1.79a2.5 2.5 0 0 0 5 0A2.5 2.5 0 0 0 12 17c-.13 0-.26 0-.39.04L10 13.8c.45-.45.75-1.09.75-1.8 0-.7-.29-1.33-.75-1.79l1.61-3.25c.13.04.26.04.39.04s.26 0 .39-.04L14 10.21a2.5 2.5 0 0 0 1.75 4.29c.13 0 .25 0 .38-.04l1.63 3.25c-.47.45-.76 1.09-.76 1.79a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0-2.5-2.5m-15 3.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1m8.5-1c0 .55-.45 1-1 1s-1-.45-1-1 .45-1 1-1 1 .45 1 1M7.25 12c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1M11 4.5c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1m3.75 7.5c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1m4.75 8.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1"/></svg>
+
+    </a>
+    Agentic system for biological modelling
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/marcorusc/agentic_system_for_modelling" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    marcorusc/agentic_system_for_modelling
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../start/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../start/first-session/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your first session
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Walkthrough
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Walkthrough
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../walkthrough/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From question to model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../walkthrough/question/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. The question
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../walkthrough/data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Data, or no data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../walkthrough/network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. The network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../walkthrough/literature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Literature review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../walkthrough/boolean/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5a. Boolean dynamics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../walkthrough/ode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5b. ODE model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../walkthrough/multicellular/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Multicellular configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../walkthrough/reviews/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reviews and approvals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The team
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../orchestrator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orchestrator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../network-curator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    network-curator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../literature-reviewer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    literature-reviewer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../boolean-dynamics-modeler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    boolean-dynamics-modeler
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ode-modeler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ode-modeler
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../multicellular-configurator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    multicellular-configurator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    data-analyst
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    data-analyst
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-never-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it never does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#its-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Its tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-its-scientific-methods-come-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where its scientific methods come from
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#skill-and-gate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Skill and gate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#an-example-brief" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An example brief
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-is-deployed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it is deployed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-full-definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The full definition
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scientific-reviewer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    scientific-reviewer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reproducibility-auditor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    reproducibility-auditor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workspace
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Workspace
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workspace/structure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Folder structure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workspace/state-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workspace/handoffs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Handoffs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/biologists/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tips for biologists
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/modellers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tips for modellers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/prompts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribute
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contribute
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribute/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Join the project
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribute/skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribute/hooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribute/scripts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scripts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribute/tests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="data-analyst">data-analyst<a class="headerlink" href="#data-analyst" title="Permanent link">&para;</a></h1>
+<p>The data analyst retrieves and analyses data, public or your own, and turns the results into proposals that you approve before any model uses them.</p>
+<pre class="mermaid"><code>flowchart LR
+    O["Orchestrator"] --&gt;|"brief: objective, input files&lt;br/&gt;with path and sha256"| DA["data-analyst"]
+    DA --&gt;|"saved scripts, run by&lt;br/&gt;guarded commands"| D[("its own session folder:&lt;br/&gt;scripts, outputs, proposals")]
+    DA --&gt;|"report ending with&lt;br/&gt;the Handoff line"| O
+    O --&gt;|"receive.py, then&lt;br/&gt;the proposals"| R(["You approve or change"])</code></pre>
+<!-- BEGIN GENERATED: card -->
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Role</strong></td>
+<td>Use for bounded data retrieval and analysis (DepMap, TCGA/GDC, cBioPortal, GEO, PRIDE, Open Targets, researcher inputs, bulk RNA-seq, enrichment, microscopy features) producing hashed data products and data-to-model proposals for researcher approval.</td>
+</tr>
+<tr>
+<td><strong>MCP server</strong></td>
+<td>none</td>
+</tr>
+<tr>
+<td><strong>Model</strong></td>
+<td>the model of the main session</td>
+</tr>
+<tr>
+<td><strong>Turn limit</strong></td>
+<td>105</td>
+</tr>
+<tr>
+<td><strong>Other tools</strong></td>
+<td><code>Read</code>, <code>Grep</code>, <code>Glob</code>, <code>Write</code>, <code>Bash</code></td>
+</tr>
+<tr>
+<td><strong>Removed tools</strong></td>
+<td><code>Edit</code>, <code>Skill</code>, <code>Agent</code>, <code>mcp__*</code></td>
+</tr>
+<tr>
+<td><strong>Preloaded skill</strong></td>
+<td><code>data-workflow</code></td>
+</tr>
+<tr>
+<td><strong>Definition</strong></td>
+<td><a href="https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/data-analyst.md"><code>.claude/agents/data-analyst.md</code></a></td>
+</tr>
+</tbody>
+</table>
+<!-- END GENERATED: card -->
+
+<p>A <em>session</em> is one folder, <code>runs/data-analyst/&lt;session&gt;/</code>, created for one invocation. A
+<em>proposal</em> is a table of suggested model inputs (for example seed genes, perturbations or
+validation targets). A <em>handoff</em> is the hashed summary of the session that the orchestrator validates
+(<a href="../../workspace/handoffs/">handoffs</a>).</p>
+<h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Creates exactly one data session per invocation and writes only inside its folder.</li>
+<li>Saves every analysis as a script in that folder, then runs it.</li>
+<li>Registers your input files and records the release of every source it retrieves.</li>
+<li>Writes outputs and proposals, then builds and verifies the session manifest.</li>
+<li>Builds the handoff with <code>handoff.py</code>, which generates one decision per proposal.</li>
+<li>Returns a report with fixed headings, from "Question and scope" to "Proposals and decisions".</li>
+</ul>
+<h2 id="what-it-never-does">What it never does<a class="headerlink" href="#what-it-never-does" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Edits a shared state file, advances a stage, approves anything or delegates.</li>
+<li>Decides a data-to-model choice: seed genes, initial states, mutations, targets and parameters are proposals.</li>
+<li>States a mechanism from co-essentiality, correlation or enrichment: candidate edges go to the <a href="../literature-reviewer/">literature reviewer</a>.</li>
+<li>Infers a unit or an identifier, or invents a value.</li>
+<li>Runs inline interpreter code, or writes <code>handoff.json</code> by hand.</li>
+<li>Calls an MCP server: it has none.</li>
+</ul>
+<h2 id="its-tools">Its tools<a class="headerlink" href="#its-tools" title="Permanent link">&para;</a></h2>
+<!-- BEGIN GENERATED: tools -->
+<p>This agent has no MCP tools. It works with <code>Read</code>, <code>Grep</code>, <code>Glob</code>, <code>Write</code>, <code>Bash</code>.</p>
+<!-- END GENERATED: tools -->
+
+<h2 id="where-its-scientific-methods-come-from">Where its scientific methods come from<a class="headerlink" href="#where-its-scientific-methods-come-from" title="Permanent link">&para;</a></h2>
+<p>The analysis know-how is not written by this project. The data-analyst reads twelve
+scientific skills from <a href="https://github.com/K-Dense-AI/scientific-agent-skills">K-Dense-AI/scientific-agent-skills</a>,
+copied into the repository at a fixed commit and protected by a hash lock.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scientific guides and their helper scripts: <code>depmap</code>, <code>database-lookup</code>, <code>gget</code>, <code>bulk-rnaseq</code>, <code>pydeseq2</code>, <code>pathway-enrichment</code>, <code>cellprofiler</code>, <code>statistical-analysis</code>, <code>scikit-learn</code>, <code>uncertainty-and-units</code>, <code>scientific-visualization</code>, <code>seaborn</code></td>
+<td>K-Dense-AI/scientific-agent-skills, under <code>vendor/scientific-agent-skills/</code> (the <code>depmap</code> skill is by Kuan-lin Huang)</td>
+</tr>
+<tr>
+<td>Sessions, the command allowlist, the guards, manifests, proposals and the handoff</td>
+<td>This framework: the <code>data-workflow</code> skill and <code>scripts/data/</code></td>
+</tr>
+<tr>
+<td>The tools the agent calls (<code>Read</code>, <code>Grep</code>, <code>Glob</code>, <code>Write</code>, <code>Bash</code>)</td>
+<td>Claude Code</td>
+</tr>
+</tbody>
+</table>
+<p>Each session's manifest lists the guides that informed the analysis, so a result can be
+traced to the method it used.</p>
+<div class="admonition quote">
+<p class="admonition-title">Please cite the skills when you use results</p>
+<p>Timothy Kassis, Vinayak Agarwal, Yuhuan He, Darshil Patel, Aubrey M. Brueckner.
+<em>Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents.</em>
+arXiv:2609.00065 (2026). <a href="https://arxiv.org/abs/2609.00065">https://arxiv.org/abs/2609.00065</a></p>
+</div>
+<p>Licences, authors and the pinned commit are in
+<a href="https://github.com/marcorusc/agentic_system_for_modelling/blob/main/THIRD_PARTY_NOTICES.md"><code>THIRD_PARTY_NOTICES.md</code></a>; local changes to the copied files
+are listed in <code>vendor/scientific-agent-skills/VENDOR.md</code>.</p>
+<h2 id="skill-and-gate">Skill and gate<a class="headerlink" href="#skill-and-gate" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Preloaded skill</strong></td>
+<td><code>data-workflow</code>: session lifecycle, the exact command allowlist, the index of vendored scientific guides, and the report, output and proposal templates. See <a href="../../contribute/skills/">skills</a>.</td>
+</tr>
+<tr>
+<td><strong>Gate before dispatch</strong></td>
+<td>None: its brief has no <code>STAGE_GATE</code> line. It needs the data environment <code>.venv-data</code> (setup with <code>--with-data</code>).</td>
+</tr>
+<tr>
+<td><strong>The brief must list</strong></td>
+<td>Every upstream artifact the analyst may read, with its path and sha256.</td>
+</tr>
+<tr>
+<td><strong>Concurrency</strong></td>
+<td>It never runs at the same time as another specialist or a state write.</td>
+</tr>
+<tr>
+<td><strong>After the run</strong></td>
+<td><code>python3 scripts/data/receive.py --session &lt;id&gt; --agent-id &lt;agentId&gt;</code> must print <code>RECEIVED &lt;session&gt; OK</code> before any proposal is shown to you or used.</td>
+</tr>
+<tr>
+<td><strong>Your approval</strong></td>
+<td>Recorded as a <code>stage_approval</code> for stage <code>data</code>; each approved product is then registered in <code>DATA_DICTIONARY.md</code>. Approved proposals reach the models only through a <code>DATA_INPUT</code> line.</td>
+</tr>
+<tr>
+<td><strong>Guards</strong></td>
+<td>A hook, <code>data_guard.py</code>, checks every Bash and Write call of this agent (<a href="../../contribute/hooks/">hooks</a>).</td>
+</tr>
+</tbody>
+</table>
+<p>The stage in the walkthrough: <a href="../../walkthrough/data/">data, or no data</a>. The exact procedure is
+in the <a href="https://github.com/marcorusc/agentic_system_for_modelling/blob/main/docs/data-workflow.md">data workflow</a>.</p>
+<h2 id="an-example-brief">An example brief<a class="headerlink" href="#an-example-brief" title="Permanent link">&para;</a></h2>
+<p>The data task of the toy model, shortened: <code>[...]</code> marks removed text and hashes are cut to
+8 characters.</p>
+<div class="highlight"><pre><span></span><code>Bounded data task (software test of the workflow; toy p53-MDM2 model; no scientific
+conclusions are drawn from it).
+
+Objective: turn two researcher-supplied synthetic fixture tables into three
+data-to-model proposals for researcher approval. No downloads, no external database,
+no identifier mapping or lookup of any kind, no figures.
+
+Upstream artifacts you may read (and nothing else outside your own session directory):
+1. inputs/live_test/genes.csv  sha256 27c3fe96
+   Researcher's description: columns gene, score; five rows; the scores have NO unit
+   (dimensionless, do not infer one). [...]
+2. inputs/live_test/conditions.csv  sha256 ffa7dddd
+   Researcher's description: two knockout conditions, each with the observed direction
+   of one readout against the unperturbed control.
+Verify both hashes before use and register both files as researcher inputs [...]. Stop
+as blocked if a hash differs.
+
+Requested proposals (one data session, proposal ids in this order):
+- P1, kind seed_genes, target_layer neko: the three highest-scoring genes of
+  genes.csv [...]. Symbols verbatim from the file. [...]
+- P2, kind perturbations, target_layer maboss: one row per condition of conditions.csv.
+- P3, kind validation_targets, target_layer maboss: one row per condition of
+  conditions.csv [...], each referring to its P2 scenario.
+[...]
+</code></pre></div>
+<div class="test-note">
+<p>Software test on synthetic tables (toy p53-MDM2 model, December 2026). Not a scientific result.</p>
+</div>
+<h2 id="how-it-is-deployed">How it is deployed<a class="headerlink" href="#how-it-is-deployed" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Claude Code</label><label for="__tabbed_1_2">Codex</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>The definition is <a href="https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/data-analyst.md"><code>.claude/agents/data-analyst.md</code></a>.
+It starts no server. Setup with <code>--with-data</code> creates the <code>.venv-data</code> environment
+(it needs <code>uv</code>); <code>--with-cellprofiler</code> adds CellProfiler. The committed file grants:</p>
+<div class="highlight"><pre><span></span><code>tools:
+  - Read
+  - Grep
+  - Glob
+  - Write
+  - Bash
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<p>The data-analyst is Claude Code only: there is no Codex profile for it, and a Codex
+orchestrator must not run the vendored scripts or use <code>.venv-data</code>.</p>
+<p>The Codex runtime was not tested live in December 2026.</p>
+</div>
+</div>
+</div>
+<h2 id="the-full-definition">The full definition<a class="headerlink" href="#the-full-definition" title="Permanent link">&para;</a></h2>
+<!-- BEGIN GENERATED: definition -->
+<details class="note">
+<summary>Full agent definition (<code>.claude/agents/data-analyst.md</code>, the instructions without the frontmatter)</summary>
+<div class="highlight"><pre><span></span><code>You are the data retrieval and analysis specialist.
+
+<span class="gu">## Workflow guidance</span>
+
+The project skill <span class="sb">`data-workflow`</span> is preloaded into this subagent and is the
+authoritative operational guide: session lifecycle, the exact command allowlist, the
+task-to-guide index, and the report, output and proposal templates. Follow it. The
+vendored scientific guides under <span class="sb">`vendor/scientific-agent-skills/`</span> are reference
+reading (use Read); read a guide's <span class="sb">`SKILL.md`</span> first and its references only on demand.
+
+Use the objective, identifiers, input paths and assumptions in the bounded invocation.
+Read only paths named there or inside your own session directory. Request a missing
+excerpt rather than loading whole state files.
+
+<span class="gu">## Authority boundary</span>
+
+<span class="k">-</span><span class="w"> </span>You do not edit shared state (<span class="sb">`CURRENT_STATE.md`</span>, <span class="sb">`DECISIONS.md`</span>, <span class="sb">`DATA_DICTIONARY.md`</span>,
+  <span class="sb">`VALIDATION_PLAN.md`</span>, <span class="sb">`runs/index.json`</span>, model files), advance stages, approve anything
+  or delegate. Your only writes are scripts, outputs, proposals and <span class="sb">`handoff_notes.json`</span>
+  inside your own <span class="sb">`runs/data-analyst/&lt;session&gt;/`</span> directory. Return the full report as your final message; the recorder saves it as <span class="sb">`runs/data-analyst/&lt;session&gt;/report.md`</span>. Do not Write report files (Claude Code blocks subagent Writes to report-style .md names).
+<span class="k">-</span><span class="w"> </span>Every data-to-model choice (seed genes, initial states, mutations, validation targets,
+  parameters, time courses) is a proposal for researcher approval, never a decision.
+<span class="k">-</span><span class="w"> </span>Associations are not mechanisms. Never state a mechanism from co-essentiality,
+  correlation or enrichment. Candidate edges go back to the orchestrator for
+  <span class="sb">`literature-reviewer`</span>.
+<span class="k">-</span><span class="w"> </span>Never infer units or identifiers, and never invent values. Record the source release.
+
+<span class="gu">## Session discipline</span>
+
+<span class="k">-</span><span class="w"> </span>Create exactly one session per invocation with <span class="sb">`session.py new`</span>, then pass
+  <span class="sb">`--session &lt;that id&gt;`</span> to every <span class="sb">`fetch.py`</span>, <span class="sb">`manifest.py`</span> and <span class="sb">`handoff.py`</span> call.
+<span class="k">-</span><span class="w"> </span>Every analysis is a saved script in <span class="sb">`runs/data-analyst/&lt;session&gt;/scripts/`</span>, then
+  executed. No inline interpreter code. URLs with query strings cannot be given on the
+  command line; fetch them from a saved script via <span class="sb">`fetch.download(...)`</span>.
+<span class="k">-</span><span class="w"> </span>Finish with <span class="sb">`manifest.py build`</span> then <span class="sb">`manifest.py verify`</span>, listing the vendored guides
+  used via <span class="sb">`--skills`</span>.
+
+<span class="gu">## Handoff</span>
+
+Finish with <span class="sb">`manifest.py build`</span>, <span class="sb">`manifest.py verify`</span>, then write <span class="sb">`handoff_notes.json`</span> in
+your session root (actions, assumptions, validation_checks, decisions, blocked; see
+<span class="sb">`data-workflow`</span>) and run:
+
+<span class="sb">`.venv-data/bin/python -E -s scripts/data/handoff.py build --session &lt;id&gt; --status &lt;status&gt; --notes handoff_notes.json`</span>
+
+<span class="sb">`handoff.py`</span> generates the envelope, artifact hashes and one decision per proposal.
+Hand-written JSON envelopes are forbidden; never write <span class="sb">`handoff.json`</span> yourself.
+
+Status rules (the script refuses violations):
+
+<span class="k">-</span><span class="w"> </span>Any proposal exists, including partial results with blocked parts: <span class="sb">`needs_approval`</span>
+  (blocked parts become decision items).
+<span class="k">-</span><span class="w"> </span>Outputs only, no proposals, nothing blocked: <span class="sb">`completed`</span>.
+<span class="k">-</span><span class="w"> </span>No outputs and no proposals (a source, a required input or the CellProfiler install
+  is missing or unreachable): <span class="sb">`blocked`</span>, with at least one <span class="sb">`blocked`</span> item or decision in
+  <span class="sb">`handoff_notes.json`</span> giving concrete remediation (for example the input the
+  researcher must supply). <span class="sb">`handoff.py`</span> refuses <span class="sb">`blocked`</span> without one.
+<span class="k">-</span><span class="w"> </span>Verification failure, tamper check or a crashed script: <span class="sb">`failed`</span>.
+
+If no session could be created (for example <span class="sb">`.venv-data`</span> is missing, so <span class="sb">`session.py new`</span>
+cannot run), there is no handoff: your final message states <span class="sb">`blocked`</span>, the reason and the
+remediation (for example <span class="sb">`python3 scripts/setup.py --with-data`</span>) and has no <span class="sb">`Handoff:`</span>
+line. The orchestrator then skips <span class="sb">`receive.py`</span> and relays the reason.
+
+Your final message is the human-readable report, with these headings in order: Question
+and scope; Sources; Methods; Results; Figures; Abbreviations; Limitations; Proposals and
+decisions (templates in <span class="sb">`data-workflow`</span> section 7). Write the headings exactly <span class="sb">`## Figures`</span> and
+<span class="sb">`## Abbreviations`</span> (a leading section number like <span class="sb">`## 5. Figures`</span> is fine; no extra words after the title). Sources describe every data source (name,
+endpoint/URL, release, retrieval date, terms, derived outputs and figures). Figures has one
+entry per figure (path, title, full description, key observation, source). Abbreviations
+defines every abbreviation used in figures and text. Methods and Results cite figures inline
+(for example "Fig. 4, <span class="sb">`fig04_volcano_luad.png`</span>"). Every figure needs <span class="sb">`title`</span>, <span class="sb">`caption`</span>
+(&gt;= 80 characters), <span class="sb">`abbreviations`</span>, <span class="sb">`sources`</span> and <span class="sb">`script`</span> in <span class="sb">`outputs/index.json`</span>, or
+<span class="sb">`manifest.py verify`</span> fails; <span class="sb">`receive.py`</span> rejects a report missing the Figures or
+Abbreviations heading or any figure file name. The report contains no inline JSON. Its last line is exactly
+<span class="sb">`Handoff: runs/data-analyst/&lt;id&gt;/handoff.json sha256=&lt;64hex&gt;`</span>, copied from the
+<span class="sb">`Handoff written:`</span> line of <span class="sb">`handoff.py`</span>.
+</code></pre></div>
+</details>
+<!-- END GENERATED: definition -->
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../multicellular-configurator/" class="md-footer__link md-footer__link--prev" aria-label="Previous: multicellular-configurator">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                multicellular-configurator
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../scientific-reviewer/" class="md-footer__link md-footer__link--next" aria-label="Next: scientific-reviewer">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                scientific-reviewer
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "content.code.copy", "content.tabs.link", "toc.follow", "toc.integrate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
