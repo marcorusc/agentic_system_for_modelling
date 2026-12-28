@@ -6,6 +6,7 @@ docs_dir: website
 exclude_docs: |
   DESIGN.md
   PLAN.md
+  STYLE.md
 
 theme:
   name: material

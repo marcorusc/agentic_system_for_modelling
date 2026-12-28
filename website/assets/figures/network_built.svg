@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 782.0 298.0" role="img" font-family="system-ui, 'DejaVu Sans', Arial, sans-serif">
+  <title>Interaction network drawn from Network.sif as an SBGN activity-flow map: 3 nodes and 5 arcs (2 activation, 1 inhibition, 2 of unknown or mixed sign). Positions are an automatic Graphviz layout and carry no meaning. Derived view of the source file; not evidence.</title>
+  <rect width="782.0" height="298.0" fill="#ffffff" />
+  <text x="16.0" y="26" font-size="16" font-weight="600" fill="#191919">NeKo network as built (5 interactions, 2 bimodal)</text>
+  <g transform="translate(16.0 50.0)">
+    <g id="map_layout" class="SBGNAFLayout">
+      <g fill-opacity="1.0" fill="rgb(255, 255, 255)" id="map_layout_own" class="SBGNAFLayout_own">
+        <path d="M 0.0 0.0 L 70.79 0.0 L 70.79 192.0 L 0.0 192.0 Z">
+			</path>
+      </g>
+      <g id="a0" class="UnknownInfluenceLayout">
+        <g id="a0_own" class="UnknownInfluenceLayout_own">
+          <path fill="none" stroke-opacity="1.0" stroke="rgb(102, 102, 102)" stroke-width="1.25" id="a0_path" class="UnknownInfluenceLayout_path" d="M 26.2204 28.0 L 20.74 48.3 L 20.63 55.72 L 20.8 63.11 L 23.3901 72.3697">
+				</path>
+        </g>
+      </g>
+      <g id="a1" class="PositiveInfluenceLayout">
+        <g id="a1_own" class="PositiveInfluenceLayout_own">
+          <path fill="none" stroke-opacity="1.0" stroke="rgb(42, 120, 214)" stroke-width="1.25" id="a1_path" class="PositiveInfluenceLayout_path" d="M 33.7433 82.0 L 39.27 61.33 L 39.37 53.91 L 39.19 46.52 L 36.6758 37.6231">
+				</path>
+        </g>
+      </g>
+      <g id="a2" class="PositiveInfluenceLayout">
+        <g id="a2_own" class="PositiveInfluenceLayout_own">
+          <path fill="none" stroke-opacity="1.0" stroke="rgb(42, 120, 214)" stroke-width="1.25" id="a2_path" class="PositiveInfluenceLayout_path" d="M 33.7433 164.0 L 39.27 143.33 L 39.37 135.91 L 39.19 128.52 L 36.6758 119.6231">
+				</path>
+        </g>
+      </g>
+      <g id="a3" class="UnknownInfluenceLayout">
+        <g id="a3_own" class="UnknownInfluenceLayout_own">
+          <path fill="none" stroke-opacity="1.0" stroke="rgb(102, 102, 102)" stroke-width="1.25" id="a3_path" class="UnknownInfluenceLayout_path" d="M 26.2204 110.0 L 20.74 130.3 L 20.63 137.72 L 20.8 145.11 L 23.3901 154.3697">
+				</path>
+        </g>
+      </g>
+      <g id="a4" class="NegativeInfluenceLayout">
+        <g id="a4_own" class="NegativeInfluenceLayout_own">
+          <path fill="none" stroke-opacity="1.0" stroke="rgb(235, 104, 52)" stroke-width="1.25" id="a4_path" class="NegativeInfluenceLayout_path" d="M 39.6102 28.0 L 56.38 52.43 L 61.35 61.96 L 65.67 71.89 L 69.0 82.0 L 70.79 94.97 L 69.66 108.0 L 66.23 120.8 L 61.12 133.03 L 54.96 144.38 L 40.3938 164.0">
+				</path>
+        </g>
+      </g>
+      <g id="n0" class="BiologicalActivityLayout">
+        <g fill-opacity="1.0" fill="rgb(255, 255, 255)" stroke-opacity="1.0" stroke="rgb(25, 25, 25)" stroke-width="1.0" id="n0_own" class="BiologicalActivityLayout_own">
+          <path d="M 4.0 0.0 L 56.0 0.0 L 56.0 28.0 L 4.0 28.0 L 4.0 0.0 Z">
+				</path>
+        </g>
+        <g fill-opacity="1.0" fill="rgb(0, 0, 0)" font-family="DejaVu Sans" font-size="11.0" font-style="normal" font-weight="normal" stroke="none" class="TextLayout">
+          <text x="10.6562" y="17.8047">
+				MDM2
+				</text>
+        </g>
+      </g>
+      <g id="n1" class="BiologicalActivityLayout">
+        <g fill-opacity="1.0" fill="rgb(255, 255, 255)" stroke-opacity="1.0" stroke="rgb(25, 25, 25)" stroke-width="1.0" id="n1_own" class="BiologicalActivityLayout_own">
+          <path d="M 4.0 82.0 L 56.0 82.0 L 56.0 110.0 L 4.0 110.0 L 4.0 82.0 Z">
+				</path>
+        </g>
+        <g fill-opacity="1.0" fill="rgb(0, 0, 0)" font-family="DejaVu Sans" font-size="11.0" font-style="normal" font-weight="normal" stroke="none" class="TextLayout">
+          <text x="14.5625" y="99.8047">
+				TP53
+				</text>
+        </g>
+      </g>
+      <g id="n2" class="BiologicalActivityLayout">
+        <g fill-opacity="1.0" fill="rgb(255, 255, 255)" stroke-opacity="1.0" stroke="rgb(25, 25, 25)" stroke-width="1.0" id="n2_own" class="BiologicalActivityLayout_own">
+          <path d="M 0.0 164.0 L 60.0 164.0 L 60.0 192.0 L 0.0 192.0 L 0.0 164.0 Z">
+				</path>
+        </g>
+        <g fill-opacity="1.0" fill="rgb(0, 0, 0)" font-family="DejaVu Sans" font-size="11.0" font-style="normal" font-weight="normal" stroke="none" class="TextLayout">
+          <text x="4.4453" y="181.8047">
+				CDKN1A
+				</text>
+        </g>
+      </g>
+      <g fill-opacity="1.0" fill="rgb(255, 255, 255)" stroke-opacity="1.0" stroke="rgb(102, 102, 102)" stroke-width="1.25" id="a0_arrowhead" class="UnknownInfluenceLayout_arrowhead">
+        <path d="M 29.5522 75.838 L 26.0839 82.0 L 19.9218 78.5318 L 23.3901 72.3697 Z">
+					</path>
+      </g>
+      <g fill-opacity="1.0" fill="rgb(255, 255, 255)" stroke-opacity="1.0" stroke="rgb(42, 120, 214)" stroke-width="1.25" id="a1_arrowhead" class="PositiveInfluenceLayout_arrowhead">
+        <path d="M 31.8642 38.9829 L 33.9563 28.0 L 41.4874 36.2633 Z">
+					</path>
+      </g>
+      <g fill-opacity="1.0" fill="rgb(255, 255, 255)" stroke-opacity="1.0" stroke="rgb(42, 120, 214)" stroke-width="1.25" id="a2_arrowhead" class="PositiveInfluenceLayout_arrowhead">
+        <path d="M 31.8642 120.9829 L 33.9563 110.0 L 41.4874 118.2633 Z">
+					</path>
+      </g>
+      <g fill-opacity="1.0" fill="rgb(255, 255, 255)" stroke-opacity="1.0" stroke="rgb(102, 102, 102)" stroke-width="1.25" id="a3_arrowhead" class="UnknownInfluenceLayout_arrowhead">
+        <path d="M 29.5522 157.838 L 26.0839 164.0 L 19.9218 160.5318 L 23.3901 154.3697 Z">
+					</path>
+      </g>
+      <g fill-opacity="1.0" fill="rgb(235, 104, 52)" stroke-opacity="1.0" stroke="rgb(235, 104, 52)" stroke-width="2.5" id="a4_arrowhead" class="NegativeInfluenceLayout_arrowhead">
+        <path d="M 44.4083 166.9805 L 36.3793 161.0195">
+					</path>
+      </g>
+    </g>
+  </g>
+  <line x1="16.0" y1="278.0" x2="46.0" y2="278.0" stroke="#2a78d6" stroke-width="1.5" />
+  <polygon points="46.0,273.0 56.0,278.0 46.0,283.0" fill="#ffffff" stroke="#2a78d6" stroke-width="1.5" />
+  <text x="64.0" y="282.0" font-size="12" fill="#191919">activation (positive influence)</text>
+  <line x1="266.0" y1="278.0" x2="296.0" y2="278.0" stroke="#eb6834" stroke-width="1.5" />
+  <line x1="298.0" y1="272.0" x2="298.0" y2="284.0" stroke="#eb6834" stroke-width="2" />
+  <text x="314.0" y="282.0" font-size="12" fill="#191919">inhibition (negative influence)</text>
+  <line x1="516.0" y1="278.0" x2="546.0" y2="278.0" stroke="#666666" stroke-width="1.5" />
+  <polygon points="544.0,278.0 550.0,273.0 556.0,278.0 550.0,283.0" fill="#ffffff" stroke="#666666" stroke-width="1.5" />
+  <text x="564.0" y="282.0" font-size="12" fill="#191919">sign unknown or mixed</text>
+</svg>
