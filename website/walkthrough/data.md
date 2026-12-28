@@ -32,7 +32,8 @@ flowchart LR
     ---
 
     The [data-analyst](../agents/data-analyst.md) works in its own guarded folder and returns
-    tables, figures and proposals, each with source and units. It never changes a model.
+    tables, figures and proposals, each with source and units. Its analysis methods come
+    from the K-Dense scientific skills. It never changes a model.
 
 -   :material-gavel: **What you decide**
 

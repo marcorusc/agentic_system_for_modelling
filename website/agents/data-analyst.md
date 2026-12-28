@@ -52,6 +52,31 @@ targets). A *handoff* is the hashed summary of the session that the orchestrator
 This agent has no MCP tools. It works with `Read`, `Grep`, `Glob`, `Write`, `Bash`.
 <!-- END GENERATED: tools -->
 
+## Where its scientific methods come from
+
+The analysis know-how is not written by this project. The data-analyst reads twelve
+scientific skills from [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills),
+copied into the repository at a fixed commit and protected by a hash lock.
+
+| Part | Comes from |
+|---|---|
+| Scientific guides and their helper scripts: `depmap`, `database-lookup`, `gget`, `bulk-rnaseq`, `pydeseq2`, `pathway-enrichment`, `cellprofiler`, `statistical-analysis`, `scikit-learn`, `uncertainty-and-units`, `scientific-visualization`, `seaborn` | K-Dense-AI/scientific-agent-skills, under `vendor/scientific-agent-skills/` (the `depmap` skill is by Kuan-lin Huang) |
+| Sessions, the command allowlist, the guards, manifests, proposals and the handoff | This framework: the `data-workflow` skill and `scripts/data/` |
+| The tools the agent calls (`Read`, `Grep`, `Glob`, `Write`, `Bash`) | Claude Code |
+
+Each session's manifest lists the guides that informed the analysis, so a result can be
+traced to the method it used.
+
+!!! quote "Please cite the skills when you use results"
+
+    Timothy Kassis, Vinayak Agarwal, Yuhuan He, Darshil Patel, Aubrey M. Brueckner.
+    *Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents.*
+    arXiv:2609.00065 (2026). <https://arxiv.org/abs/2609.00065>
+
+Licences, authors and the pinned commit are in
+[`THIRD_PARTY_NOTICES.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/THIRD_PARTY_NOTICES.md); local changes to the copied files
+are listed in `vendor/scientific-agent-skills/VENDOR.md`.
+
 ## Skill and gate
 
 | | |

@@ -70,7 +70,7 @@ flowchart LR
 
     ---
 
-    Retrieves and analyses data, and returns proposals for you to approve. Claude Code only.
+    Retrieves and analyses data with the K-Dense scientific skills, and returns proposals for you to approve. Claude Code only.
 
     [Open the page](data-analyst.md)
 
