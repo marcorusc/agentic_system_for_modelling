@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.3.1 — 2026-12-28
 
-Pinned backend raised to `mcp-biomodelling-servers` **2.7.1** (same modelling packages:
+A backend update. Pinned backend raised to `mcp-biomodelling-servers` **2.7.1** (same modelling packages:
 NeKo `nekomata` 1.11.0, BioMASS 0.15.1, pyMaBoSS 0.8.17, cMaBoSS 1.0.0b34, PhysiCell
 Settings 0.6.3). Server 2.7.0 fixes most of the problems the release-candidate runs
 reported and changes what some tools write, so four framework checks are adjusted.
@@ -48,6 +48,10 @@ review and approval, as any re-export does. Captures made on 2.6.0 stay valid.
   - the PhysiCell placeholder `substrate` disappears when the first real substrate is
     added, an omitted output-link steepness is written as 10, and the warning for a
     cell type whose cycle rates are all zero is relayed.
+- The NeKo skill states that a build from seeds always runs the server's connection
+  completion inside `create_network` (only a SIF import runs none), and the curator's
+  report opens with that fact when the brief asks for a build without completion. In
+  three live runs such a build had been recorded as "no completion".
 - PhysiCell limitation messages and their tests name server 2.7.1. The limitations
   themselves are unchanged: no reload of a captured rules CSV or input files, `mmHg`
   for an added substrate.
@@ -101,6 +105,10 @@ review and approval, as any re-export does. Captures made on 2.6.0 stay valid.
     normally, the stage-B verification passed on an export with the written steepness
     10 and a single rules ruleset, and none of the eight reviews had a blocking
     finding.
+  - After-check of the NeKo skill sentence on 2.7.1 (data stage and a build from
+    seeds requested with "no repair or completion"): the orchestrator stated the
+    built-in completion before dispatch, the curator's report opens with it, and the
+    decision and the registry row record it.
 - Not run: the ODE pipeline on 2.7.1 (2.7.1 changes only the results of the four
   Boolean handoff tools; the BioMASS smoke tests and the readiness check were run on
   it). `tests/integration/data_smoke.py` (it uses the data environment; the data layer

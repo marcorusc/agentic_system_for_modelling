@@ -1,7 +1,7 @@
 # Agentic biological-modelling system: architecture
 
-**Document status:** describes the core pipeline as of release 1.3.0 (see
-[`CHANGELOG.md`](../CHANGELOG.md)) and the unreleased line after it, tested with
+**Document status:** describes the core pipeline as of release 1.3.1 (see
+[`CHANGELOG.md`](../CHANGELOG.md)), tested with
 `mcp-biomodelling-servers` 2.7.1. The data layer added in 1.2.0 has its own
 architecture documents, listed in the [documentation map](README.md). For usage, see the [README](../README.md); for
 day-to-day procedures, see [agentic operations](agentic-operations.md). Where this

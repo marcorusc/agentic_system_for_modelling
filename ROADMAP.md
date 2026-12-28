@@ -16,6 +16,8 @@ reordered as work progresses. Released changes are listed in
   pins and robustness. Live tests of the whole orchestration and the fixes they led to,
   network figures for reports, a third PhysiCell build template. The number was planned
   for spatial data, which now follows ODE-informed PhysiCell as 1.5.0.
+- **1.3.1** (2026-12-28): backend 2.7.1, with the framework checks adjusted to what the
+  2.7 servers write. 2.7.0 was skipped because of a handoff regression that 2.7.1 fixes.
 
 ## Next: a worked example (before 1.4.0)
 
