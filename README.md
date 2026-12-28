@@ -67,10 +67,11 @@ flowchart LR
   was reviewed; any later edit supersedes it.
 - **Gates.** Before a downstream stage, both independent reviewers must finish and
   `scripts/gate.py` must pass against the durable records. A dispatch hook re-checks
-  this before Claude starts the MaBoSS or PhysiCell specialist.
+  this before Claude starts the MaBoSS or PhysiCell specialist, and checks the data
+  line and the ODE source of every modelling-specialist brief.
 - **Provenance tags.** Every final rule and manual edge is labelled in
   `DECISIONS.md`: `database-default`, `literature-derived`, `manual-literature`,
-  `fitted-for-dynamics` or `readout`.
+  `data-derived`, `data-calibrated`, `fitted-for-dynamics` or `readout`.
 - **Sessions.** NeKo, MaBoSS, PhysiCell and BioMASS each issue their own session ID.
   `CURRENT_STATE.md` keeps an append-only registry linking every session to the
   upstream session it was derived from.
@@ -231,11 +232,13 @@ flowchart LR
    reviewer, two reviewers at a time) to `literature-reviewer`. Reports land in
    `evidence/reports/<neko_session_id>/<source>__<target>.md` and are never
    overwritten. Acting on evidence (changing topology) still needs your approval.
-4. **Export the topology.** After `/validate-stage`, both reviews and your approval,
-   the curator exports the typed NeKo→MaBoSS handoff. The orchestrator captures it
-   with `scripts/capture/record_neko_boolean_handoff.py`, which copies and hashes
-   the BNET, the `curation_file` history companion and, when present, the
-   `*.bnet.lineage.json` source-lineage sidecar.
+4. **Export the topology.** When you have reviewed the topology and its evidence and
+   ask for the export, the curator exports the typed NeKo→MaBoSS handoff. The
+   orchestrator captures it with `scripts/capture/record_neko_boolean_handoff.py`,
+   which copies and hashes the BNET, the `curation_file` history companion and, when
+   present, the `*.bnet.lineage.json` source-lineage sidecar. `/validate-stage` then
+   runs both independent reviews on that captured export, and you approve the exact
+   session, state and outputs.
 5. **Simulate Boolean dynamics.** The orchestrator runs
    `python3 scripts/gate.py check boolean-dynamics <neko_session> --outputs <nodes>`,
    verifies the backend manifest with `scripts/capture/verify_import_manifest.py`,
@@ -264,7 +267,7 @@ The exact gate, capture and record procedures are in
 | Command | Effect | Changes files or Git? |
 |---|---|---|
 | `/checkpoint-model` | Validate provenance and save a stage checkpoint (local `model/*` branch only) | Yes |
-| `/validate-stage` | Independent scientific review and reproducibility audit before a transition | Review reports only |
+| `/validate-stage` | Independent scientific review and reproducibility audit before a transition | Review reports, then the review and approval records in `DECISIONS.md` and the handoff status in `CURRENT_STATE.md` |
 | `/review-literature-evidence` | Structured evidence-review procedure | Through the reviewer's reports |
 | `/model-list [--all]` | Show the current attempt, named archives and (with `--all`) recovery points | No |
 | `/model-archive <name>` | Commit and tag the current model state | Yes |
@@ -376,8 +379,9 @@ a restore; specialists rebuild runtime state from handoffs and artifacts.
   plugin launch confirm `uvx` is found and the launch resolves:
   `uvx --from mcp-biomodelling-servers==2.7.1 python -c "import importlib.metadata as m; print(m.version('mcp-biomodelling-servers'))"`
   (the server commands have no `--help`; they start a stdio server). Run
-  `python scripts/setup.py --check`. Inline servers are skipped in untrusted folders
-  and headless (`claude -p`/SDK) runs.
+  `python scripts/setup.py --check`. Inline servers are skipped in an untrusted folder;
+  a headless (`claude -p`/SDK) run starts them only in a folder whose trust dialog was
+  accepted.
 - **The orchestrator sees modelling tools:** run `python scripts/check_isolation.py`
   and disable any enabled `neko`/`maboss`/`physicell`/`biomass` plugin or
   registration it reports.
@@ -399,10 +403,11 @@ a restore; specialists rebuild runtime state from handoffs and artifacts.
 python scripts/run_tests.py
 ```
 
-Runs the Codex, Claude and setup suites (120 s limit each) with no modelling server,
-credentials or third-party packages; backend-dependent contract tests skip. With the
-released backend installed (`pip install mcp-biomodelling-servers==2.7.1
-nekomata==1.11.0`) they run as well. CI runs both on Python 3.11 and 3.13, plus a job
+Runs the Codex, Claude, setup and data suites (300 s limit each) with no modelling
+server, credentials or third-party packages; backend-dependent contract tests skip.
+With the released backend installed (`pip install mcp-biomodelling-servers==2.7.1
+nekomata==1.11.0`) they run as well. CI runs both on Python 3.11 and 3.13 (the suites
+without a backend on Linux and macOS, with the released backend on Linux), plus a job
 that starts every server through the plugin launch and runs the real-backend BioMASS
 smoke test (`tests/integration/biomass_smoke.py`).
 

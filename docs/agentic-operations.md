@@ -258,9 +258,11 @@ multicellular-configurator only through a `DATA_INPUT` line, checked by
 NeKo data approvals are cumulative: a proposal is approved if any valid `data` approval of the
 session, binding the current handoff sha256, lists it. There is no revocation record; to
 withdraw a proposal, re-run the data analysis in a new session (new handoff). The
-mapping approval is looked up by its exact `approval` id. Any other occurrence of
-`DATA_INPUT` (any case or separator) in the prompt, a `runs/data-analyst` path or a data
-session id without the line, is refused, and any hook error denies the dispatch. Never
+mapping approval is looked up by its exact `approval` id. Any other payload-like
+occurrence of `DATA_INPUT` (any case or separator; one that starts a line, or is followed
+by `{` soon after or on the next line) is refused, while a prose mention is accepted. A
+`runs/data-analyst` path or a data session id without the line is refused too, and any
+hook error denies the dispatch. Never
 put data values in a brief. `state.py record` accepts `data_mapping` as a governance
 stage for `stage_approval` and `stage_review`, and `data_seeds` likewise.
 
@@ -392,7 +394,7 @@ origin, rationale and supplied PMIDs in the network history, separately from
 database evidence. A missing PMID stays empty; it is never filled in.
 
 Use provenance tags database-default, literature-derived, manual-literature,
-fitted-for-dynamics and readout as defined in CLAUDE.md. Orchestrator-authored inputs
+data-derived, data-calibrated, fitted-for-dynamics and readout as defined in CLAUDE.md. Orchestrator-authored inputs
 live under `runs/orchestrator/<purpose>/`, with CHANGES.md containing original
 path/hash, exact ordered edits, evidence/PMIDs, authorization, output path/hash and
 reproducible command or patch. Biological values are not inferred from signed edges.
@@ -480,7 +482,7 @@ line. It records the missing invocation through the normal recorder, which also 
 `report.md`, and is a no-op (`already-recorded`) when the hook did fire. In both cases it
 then saves the run's server exports (NeKo SIF/history, MaBoSS BND/CFG and run manifests with
 their node-marginal trajectories and engine inputs, PhysiCell XML and bundles) to `runs/<specialist>/<session>/exports/<agentId>/` with an `exports.json` hash
-manifest, since each MCP server and its sessions end with the run; rerunning it captures
+manifest, since each MCP server and its NeKo, MaBoSS or PhysiCell sessions end with the run; rerunning it captures
 exports for older runs that have no `exports/` directory yet; an existing capture is never
 amended (details in the capture README). data-analyst uses `receive.py`,
 which calls it.

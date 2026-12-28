@@ -111,8 +111,9 @@ review and approval, as any re-export does. Captures made on 2.6.0 stay valid.
     decision and the registry row record it.
 - Not run: the ODE pipeline on 2.7.1 (2.7.1 changes only the results of the four
   Boolean handoff tools; the BioMASS smoke tests and the readiness check were run on
-  it). `tests/integration/data_smoke.py` (it uses the data environment; the data layer
-  does not call the modelling servers). Not tested: macOS (CI only).
+  it). Not tested: macOS (CI only).
+- `tests/integration/data_smoke.py` passed on the release commit (all 17 steps); this
+  line was corrected after the release, whose entry listed it as not run.
 
 ## 1.3.0 — 2026-12-23
 
