@@ -150,14 +150,16 @@ change.
 
 | Hook | Script | Purpose |
 |---|---|---|
-| `PreToolUse` on `Agent`/`Task` (project) | `.claude/scripts/stage_gate_guard.py` | Before a MaBoSS or PhysiCell specialist is dispatched, requires a first-line `STAGE_GATE {...}` envelope and re-runs the gate against durable records |
+| `PreToolUse` on `Agent`/`Task` (project) | `.claude/scripts/stage_gate_guard.py` | Before a MaBoSS or PhysiCell specialist is dispatched, requires a first-line `STAGE_GATE {...}` envelope and re-runs the gate against durable records. For all four modelling specialists it checks the `DATA_INPUT` line, and for the ODE modeller the source of the brief |
 | `SubagentStop` (project) | `.claude/scripts/record_specialist_invocation.py` | Persists each specialist invocation (task, tool calls and results, final output, usage) |
 | `PreToolUse` on `Write` (each modelling specialist) | `.claude/scripts/specialist_report_guard.py` | Allows only `runs/<this specialist>/<session>/report.md`, for a session seen in this invocation's MCP calls |
 | `PreToolUse` on `Read`/`Write` (literature reviewer) | `.claude/scripts/literature_file_guard.py` | Allows writes only under `evidence/reports/…`. Blocks full reads of `literature_queue.json` and SIF files |
 | `PreToolUse` on `Write`/`Edit`/`MultiEdit`/`NotebookEdit` (project) | `.claude/scripts/recorder_write_guard.py` | Refuses file-tool writes to recorded reviewer runs and invocation records (the recorder is their only writer) and to `evidence/reports/` by anyone but the literature reviewer |
 
-ODE dispatch is deliberately not gated by the stage hook. It has its own source,
-readiness and whole-model approval contract (section 5.5).
+An ODE authoring brief needs no `STAGE_GATE` envelope: it has its own source,
+readiness and whole-model approval contract (section 5.5). The stage hook still
+covers the ODE dispatch: it refuses a NeKo source without a `STAGE_GATE`, resolves
+one that the brief carries, and checks the `DATA_INPUT` line of a calibration brief.
 
 ### 4.5 Workflow skills instead of resource manuals
 

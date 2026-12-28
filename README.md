@@ -67,7 +67,8 @@ flowchart LR
   was reviewed; any later edit supersedes it.
 - **Gates.** Before a downstream stage, both independent reviewers must finish and
   `scripts/gate.py` must pass against the durable records. A dispatch hook re-checks
-  this before Claude starts the MaBoSS or PhysiCell specialist.
+  this before Claude starts the MaBoSS or PhysiCell specialist, and checks the data
+  line and the ODE source of every modelling-specialist brief.
 - **Provenance tags.** Every final rule and manual edge is labelled in
   `DECISIONS.md`: `database-default`, `literature-derived`, `manual-literature`,
   `data-derived`, `data-calibrated`, `fitted-for-dynamics` or `readout`.
