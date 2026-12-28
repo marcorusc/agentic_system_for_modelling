@@ -212,7 +212,7 @@ outline:
   decay, ruleset folder `./elsewhere`), and the verified settings copied into the built project.
 - **SKIP conditions:** the build and settings-copy steps skip with `PHYSICELL_SMOKE_SKIP_BUILD=1`,
   without GitHub access or without an OpenMP toolchain. The real-server step skips without `uv`, when
-  `uv run --with mcp-biomodelling-servers==2.7.0` fails, or when its modelling venv cannot be set up.
+  `uv run --with mcp-biomodelling-servers==2.7.1` fails, or when its modelling venv cannot be set up.
 
 ## 8. Known limitations
 

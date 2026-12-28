@@ -421,7 +421,7 @@ project capture, typed v2 completion, edit preview, stale-version rejection and
 placeholder rejection. CI runs it through the pinned plugin launch; by hand:
 
 ```sh
-uvx --from mcp-biomodelling-servers==2.7.0 --with biomass==0.15.1 python -B tests/integration/biomass_smoke.py
+uvx --from mcp-biomodelling-servers==2.7.1 --with biomass==0.15.1 python -B tests/integration/biomass_smoke.py
 ```
 
 It is a software regression check with the server's example values, not

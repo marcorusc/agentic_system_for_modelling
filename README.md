@@ -16,7 +16,7 @@ state lives in version-controlled files, not in chat history.
 
 Release **1.3.0** was tested with `mcp-biomodelling-servers` 2.6.0. This checkout is
 the unreleased development line after it, tested with `mcp-biomodelling-servers`
-**2.7.0** (NeKo `nekomata` 1.11.0, PhysiCell Settings 0.6.3, bundled cmaboss,
+**2.7.1** (NeKo `nekomata` 1.11.0, PhysiCell Settings 0.6.3, bundled cmaboss,
 BioMASS 0.15.1). See
 [`CHANGELOG.md`](CHANGELOG.md) for changes and known limitations, and
 [`ROADMAP.md`](ROADMAP.md) for planned releases.
@@ -146,7 +146,7 @@ the smoke test and the manual verification checklist.
 
 ### Updating to a new backend
 
-A framework update that changes the pinned backend (now 2.7.0) needs these steps in a
+A framework update that changes the pinned backend (now 2.7.1) needs these steps in a
 checkout where setup has already run:
 
 ```text
@@ -159,7 +159,7 @@ Then restart the client, and rerun the ODE readiness check before ODE work. Deta
 the managed-environment case are in
 [automatic setup](docs/automatic-setup.md#updating-a-configured-checkout).
 
-What 2.7.0 changes for a model in progress: every server session now reports its package
+What the 2.7 servers change for a model in progress, compared with 2.6.0: every server session now reports its package
 versions, and exported files carry their sha256. Some files are written differently
 (BNET rules sorted by target, one MaBoSS `nodes.csv` column per output node, PhysiCell XML
 naming version 1.14.2), so a file exported again has other hashes than its 2.6.0 capture.
@@ -171,7 +171,7 @@ approval. See [`CHANGELOG.md`](CHANGELOG.md).
 The same servers are published as plugins in the `marcorusc` marketplace
 (`neko@marcorusc`, `maboss@marcorusc`, `physicell@marcorusc`, `biomass@marcorusc`).
 This project uses their launch command with the tested versions pinned,
-`uvx --from mcp-biomodelling-servers==2.7.0 --with <each pin> mcp-<server>-server`,
+`uvx --from mcp-biomodelling-servers==2.7.1 --with <each pin> mcp-<server>-server`,
 **inline in each specialist only**. Do not enable the plugins in this project: Claude Code connects
 an enabled plugin's servers to the main session, which would give the orchestrator
 modelling tools. Setup and `scripts/check_isolation.py` fail if they are enabled in
@@ -188,7 +188,7 @@ mcpServers:
   - neko-agent:
       type: stdio
       command: "uvx"
-      args: ["--from", "mcp-biomodelling-servers==2.7.0", "--with", "biomass==0.15.1", "--with", "cmaboss==1.0.0b34", "--with", "maboss==0.8.17", "--with", "nekomata==1.11.0", "--with", "physicell-settings==0.6.3", "mcp-neko-server"]
+      args: ["--from", "mcp-biomodelling-servers==2.7.1", "--with", "biomass==0.15.1", "--with", "cmaboss==1.0.0b34", "--with", "maboss==0.8.17", "--with", "nekomata==1.11.0", "--with", "physicell-settings==0.6.3", "mcp-neko-server"]
 ```
 
 Setup rewrites this to an absolute `uvx` and a fixed PATH, because desktop clients
@@ -376,7 +376,7 @@ a restore; specialists rebuild runtime state from handoffs and artifacts.
   Code after configuration changes.
 - **A modelling server does not start:** check the agent's inline transport. For the
   plugin launch confirm `uvx` is found and the launch resolves:
-  `uvx --from mcp-biomodelling-servers==2.7.0 python -c "import importlib.metadata as m; print(m.version('mcp-biomodelling-servers'))"`
+  `uvx --from mcp-biomodelling-servers==2.7.1 python -c "import importlib.metadata as m; print(m.version('mcp-biomodelling-servers'))"`
   (the server commands have no `--help`; they start a stdio server). Run
   `python scripts/setup.py --check`. Inline servers are skipped in untrusted folders
   and headless (`claude -p`/SDK) runs.
@@ -403,7 +403,7 @@ python scripts/run_tests.py
 
 Runs the Codex, Claude and setup suites (120 s limit each) with no modelling server,
 credentials or third-party packages; backend-dependent contract tests skip. With the
-released backend installed (`pip install mcp-biomodelling-servers==2.7.0
+released backend installed (`pip install mcp-biomodelling-servers==2.7.1
 nekomata==1.11.0`) they run as well. CI runs both on Python 3.11 and 3.13, plus a job
 that starts every server through the plugin launch and runs the real-backend BioMASS
 smoke test (`tests/integration/biomass_smoke.py`).

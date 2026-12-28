@@ -3,9 +3,9 @@
   "packages": [
     {
       "name": "mcp-biomodelling-servers",
-      "version": "2.7.0",
+      "version": "2.7.1",
       "path": "../../mcp-biomodelling-servers",
-      "commit": "f7014530dba8efbca34eeed6e3088d399b4149ba"
+      "commit": "6157d3c235ac2a002a2232ae806b1e01d5090a01"
     },
     {
       "name": "nekomata",

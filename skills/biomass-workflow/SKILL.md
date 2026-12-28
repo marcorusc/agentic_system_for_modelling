@@ -54,7 +54,7 @@ Read [reaction syntax](references/reaction_syntax.md) when authoring Text2Model,
 [editing](references/model_editing.md) before revising an existing document.
 For NeKo imports also read [network interpretation](references/network_to_reactions.md).
 [Provenance](references/provenance.json) records the reference hashes (the BioMASS
-0.15.0 documents, unchanged in server 2.7.0). To the 2.5.2 tool schemas server 2.7.0
+0.15.0 documents, unchanged in server 2.7.1). To the 2.5.2 tool schemas server 2.7.0
 adds an optional `expected_version` on `configure_model`, `set_reactions`,
 `import_text` and `import_text_file`, the quantity origin `calibrated`, `versions`
 and `version_warnings` in the `create_session` and `restore_session` results (report

@@ -5,8 +5,8 @@ description: "Operational guide for the MaBoSS MCP server — sessions, loading 
 
 # MaBoSS Simulation Workflow
 
-Operational snapshot for `mcp-biomodelling-servers` 2.7.0. Tool names and
-parameters were checked against the live 2.7.0 schemas, whose tool arguments are
+Operational snapshot for `mcp-biomodelling-servers` 2.7.1. Tool names and
+parameters were checked against the live 2.7.1 schemas, whose tool arguments are
 identical to 2.5.2 for MaBoSS (released package with pyMaBoSS `maboss` 0.8.17 and
 `cmaboss` 1.0.0b34). Behaviour the schemas do not describe follows the 2.5.x server
 documentation and the 2.7.0 changelog. Recheck this skill when the server package

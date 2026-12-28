@@ -5,8 +5,8 @@ description: "Operational guide for the PhysiCell MCP server — domain, substra
 
 # PhysiCell Simulation Configuration Workflow
 
-Operational snapshot for `mcp-biomodelling-servers` 2.7.0. Tool names and
-parameters were checked against the live 2.7.0 schemas (released package with
+Operational snapshot for `mcp-biomodelling-servers` 2.7.1. Tool names and
+parameters were checked against the live 2.7.1 schemas (released package with
 `physicell-settings` 0.6.3): the tool arguments are those of 2.5.2 plus the
 optional `apply_to_dead` of `add_single_cell_rule`. Behaviour the schemas do not
 describe follows the 2.5.0 server documentation and the 2.7.0 changelog. Recheck
@@ -86,7 +86,7 @@ after `STAGE_GATE`, names an approved `physicell_design.json` (stage A) or
   for a projection, also the design its `design.path` names and the MaBoSS handoff manifests that design lists.
   Return `blocked` if a MaBoSS handoff manifest the design names is missing or fails `import_maboss_handoff`'s verification.
   Never infer units; take names and values only from the verified files named on the `DATA_INPUT` line.
-- The server (2.7.0) cannot reload a captured rules CSV or other input files into a new session.
+- The server (2.7.1) cannot reload a captured rules CSV or other input files into a new session.
   Never re-add a captured configuration's rules by hand; if the captured configuration has a rules CSV, return blocked.
 - Building the approved design: with a `basis`, load the basis capture's packaged XML with
   `load_xml_configuration()` (`<basis capture>/package/config/PhysiCell_settings.xml`, as an absolute path under

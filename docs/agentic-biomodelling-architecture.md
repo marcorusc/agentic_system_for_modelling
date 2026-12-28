@@ -2,7 +2,7 @@
 
 **Document status:** describes the core pipeline as of release 1.3.0 (see
 [`CHANGELOG.md`](../CHANGELOG.md)) and the unreleased line after it, tested with
-`mcp-biomodelling-servers` 2.7.0. The data layer added in 1.2.0 has its own
+`mcp-biomodelling-servers` 2.7.1. The data layer added in 1.2.0 has its own
 architecture documents, listed in the [documentation map](README.md). For usage, see the [README](../README.md); for
 day-to-day procedures, see [agentic operations](agentic-operations.md). Where this
 document and the code disagree, the code is authoritative.
@@ -101,7 +101,7 @@ The tracked default launch is the marketplace plugins' command with the tested v
 pinned:
 
 ```text
-uvx --from mcp-biomodelling-servers==2.7.0 \
+uvx --from mcp-biomodelling-servers==2.7.1 \
     --with biomass==0.15.1 --with cmaboss==1.0.0b34 --with maboss==0.8.17 --with nekomata==1.11.0 --with physicell-settings==0.6.3 \
     mcp-<server>-server
 ```
@@ -535,12 +535,12 @@ locations.
 ## 10. Setup and deployment
 
 `setup/dependencies.toml` pins the tested backend set: `mcp-biomodelling-servers`
-2.7.0 and, under it, `nekomata` 1.11.0, BioMASS 0.15.1, pyMaBoSS 0.8.17, cMaBoSS 1.0.0b34
+2.7.1 and, under it, `nekomata` 1.11.0, BioMASS 0.15.1, pyMaBoSS 0.8.17, cMaBoSS 1.0.0b34
 and PhysiCell Settings 0.6.3. Every mode installs exactly these. `scripts/setup.py` offers three modes:
 
 | Mode | What runs the servers | Trade-off |
 |---|---|---|
-| `--environment-mode plugin` | `uvx --from mcp-biomodelling-servers==2.7.0 --with <each pin> …`. Needs only uv | Simplest. The server and the five modelling packages are pinned; their own dependencies follow the declared ranges |
+| `--environment-mode plugin` | `uvx --from mcp-biomodelling-servers==2.7.1 --with <each pin> …`. Needs only uv | Simplest. The server and the five modelling packages are pinned; their own dependencies follow the declared ranges |
 | `managed` (default) | A setup-owned Conda or venv environment | Exact installed snapshot (`resolved-requirements.txt`) |
 | `reuse` | An existing environment, verified but not modified | No installation |
 

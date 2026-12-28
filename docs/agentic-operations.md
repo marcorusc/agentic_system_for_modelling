@@ -436,7 +436,7 @@ Reports are easier to read with the network in front of the reader. The orchestr
 network or Boolean model with one read-only command:
 
 ```text
-uvx --from mcp-biomodelling-servers==2.7.0 --with momapy==0.17.0 python scripts/figures/network_map.py \
+uvx --from mcp-biomodelling-servers==2.7.1 --with momapy==0.17.0 python scripts/figures/network_map.py \
     runs/network-curator/<session>/exports/<agentId>/Network.sif \
     --out runs/orchestrator/<purpose>/figures --title "..." \
     [--nodes NODE ... [--neighbours]] [--highlight NODE ... --highlight-label "seed genes"]

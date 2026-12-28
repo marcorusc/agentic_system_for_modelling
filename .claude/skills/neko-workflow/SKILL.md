@@ -5,8 +5,8 @@ description: "Operational guide for the NeKo MCP server — session/network crea
 
 # NeKo Signalling Network Workflow
 
-Operational snapshot for `mcp-biomodelling-servers` 2.7.0. Tool names and
-parameters were checked against the live 2.7.0 schemas (released package with
+Operational snapshot for `mcp-biomodelling-servers` 2.7.1. Tool names and
+parameters were checked against the live 2.7.1 schemas (released package with
 NeKo `nekomata` 1.11.0); the tool arguments are identical to 2.6.0. Behaviour the
 schemas do not describe follows the 2.6.0 server documentation and the 2.7.0
 changelog. Recheck this skill when the server package is upgraded.

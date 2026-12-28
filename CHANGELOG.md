@@ -2,33 +2,38 @@
 
 ## Unreleased
 
-Pinned backend raised to `mcp-biomodelling-servers` **2.7.0** (same modelling packages:
+Pinned backend raised to `mcp-biomodelling-servers` **2.7.1** (same modelling packages:
 NeKo `nekomata` 1.11.0, BioMASS 0.15.1, pyMaBoSS 0.8.17, cMaBoSS 1.0.0b34, PhysiCell
 Settings 0.6.3). Server 2.7.0 fixes most of the problems the release-candidate runs
 reported and changes what some tools write, so four framework checks are adjusted.
+2.7.0 itself is not pinned: its four Boolean handoff tools returned an error, after
+doing their work, for a network created from a SIF, which is every restored NeKo
+session. The live pipeline on 2.7.0 found this, and 2.7.1 fixes it.
 
 **Existing models, before the next dispatch:** rerun setup so the specialist launches
 are regenerated, then restart the client (`docs/automatic-setup.md`, "Updating a
 configured checkout"; a managed environment needs a new `--env-prefix`). Rerun the ODE
-readiness check before ODE work. Files exported again by 2.7.0 can differ byte for byte
+readiness check before ODE work. Files exported again by 2.7.1 can differ byte for byte
 from their 2.6.0 captures (BNET rule order, MaBoSS `nodes.csv` columns, PhysiCell XML
 and rules CSV), so a re-export is a new artifact with new hashes and needs its own
 review and approval, as any re-export does. Captures made on 2.6.0 stay valid.
 
 ### Changed
 
-- Pinned backend raised to 2.7.0: `setup/dependencies.toml`, the four specialist
-  launches (`uvx --from mcp-biomodelling-servers==2.7.0 …`), install and documentation
-  strings, the release-version tests and the source-install example (`v2.7.0`,
-  `f701453`). The five modelling-package pins are unchanged.
-- Skill snapshots checked against the live 2.7.0 schemas. No tool was added or removed.
+- Pinned backend raised to 2.7.1: `setup/dependencies.toml`, the four specialist
+  launches (`uvx --from mcp-biomodelling-servers==2.7.1 …`), install and documentation
+  strings, the release-version tests and the source-install example (`v2.7.1`,
+  `6157d3c`). The five modelling-package pins are unchanged.
+- Skill snapshots checked against the live 2.7.0 and 2.7.1 schemas. No tool was added
+  or removed. 2.7.1 differs from 2.7.0 only in the type name of the manifest inside
+  four handoff results.
   New optional arguments: `expected_version` on BioMASS `configure_model`,
   `set_reactions`, `import_text` and `import_text_file`; `apply_to_dead` on PhysiCell
   `add_single_cell_rule`. New result fields: `sha256` in exported-file summaries,
   `created_files` in the NeKo and MaBoSS handoff exports, `versions` and
   `version_warnings` in BioMASS `create_session` and `restore_session`. The BioMASS
   quantity origin gains `calibrated`.
-- Specialist instructions follow the 2.7.0 behaviour:
+- Specialist instructions follow the behaviour 2.7.0 introduced:
   - every `create_session` result names the server and library versions, which the
     specialists quote in their reports;
   - a call without `session_id` fails once the default session is closed or evicted, so
@@ -37,10 +42,13 @@ review and approval, as any re-export does. Captures made on 2.6.0 stay valid.
     assignment (2.6.0 refused it);
   - accepted calibration values are stored with `origin: "calibrated"`, and whole-list
     BioMASS edits pass the inspected `expected_version`;
+  - a MaBoSS run's `nodes.csv` has one column per output node, in the model's own node
+    order, so trajectories are read by column name; only the handoff export keeps the
+    order given to `set_maboss_output_nodes`;
   - the PhysiCell placeholder `substrate` disappears when the first real substrate is
     added, an omitted output-link steepness is written as 10, and the warning for a
     cell type whose cycle rates are all zero is relayed.
-- PhysiCell limitation messages and their tests name server 2.7.0. The limitations
+- PhysiCell limitation messages and their tests name server 2.7.1. The limitations
   themselves are unchanged: no reload of a captured rules CSV or input files, `mmHg`
   for an added substrate.
 
@@ -67,13 +75,16 @@ review and approval, as any re-export does. Captures made on 2.6.0 stay valid.
 
 ### Verification
 
-- `scripts/run_tests.py`: all suites pass without a backend and inside the 2.7.0
+- `scripts/run_tests.py`: all suites pass without a backend and inside the 2.7.1
   environment with the five pins.
-- Real-backend smoke tests on 2.7.0: `biomass_smoke.py` (8 of 8),
+- Real-backend smoke tests on 2.7.1: `biomass_smoke.py` (8 of 8),
   `ode_calibration_smoke.py` (its export now built in the 2.7.0 layout) and
   `physicell_smoke.py` (its real-server step now also applies an output link with a
   null steepness). Before the two verification fixes, `physicell_smoke.py` failed at
   stage B on 2.7.0.
+- The handoff chain of a network created from a SIF (NeKo export, MaBoSS import and
+  export, PhysiCell import), called over the MCP protocol: all four tools return an
+  error on 2.7.0 and return normally on 2.6.0 and 2.7.1.
 - A real 2.7.0 BioMASS export was refused by `model_zip.introspect` before the fix and
   accepted after it; the same export on 2.6.0 is still accepted.
 - Not run: `tests/integration/data_smoke.py` (it uses the data environment; the data

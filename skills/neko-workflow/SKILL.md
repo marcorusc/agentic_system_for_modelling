@@ -36,7 +36,7 @@ important-paths summary, bounded literature queue, effective policies, history
 state, dimensions, warnings, and exact artifacts.
 
 The operational tool semantics were checked against the live
-`mcp-biomodelling-servers` 2.7.0 schemas (NeKo `nekomata` 1.11.0; tool arguments identical to 2.6.0) and must be
+`mcp-biomodelling-servers` 2.7.1 schemas (NeKo `nekomata` 1.11.0; tool arguments identical to 2.6.0) and must be
 revalidated after server upgrades. Bimodal edges block BNET export; resolving them (`set_effect` under
 manual-literature authorization, or `remove_bimodal_interactions`, which deletes
 them with their references and can disconnect the network) is a topology

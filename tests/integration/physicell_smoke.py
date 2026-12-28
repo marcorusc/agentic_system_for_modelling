@@ -11,7 +11,7 @@ Works in a temporary copy of the repo under a scratch folder in ~/.cache (never 
                 from a fixture invocation record; projection draft -> fill -> check -> approval (all through the CLIs).
   3. hook       the real dispatch hook accepts both multicellular-configurator DATA_INPUT forms and refuses a wrong sha.
   4. verify     verify_export.py passes on a hand-applied fixture "after" capture. Then, with the real PhysiCell and
-                MaBoSS servers (mcp-biomodelling-servers 2.7.0 in-process through `uv run`; SKIP when unavailable):
+                MaBoSS servers (mcp-biomodelling-servers 2.7.1 in-process through `uv run`; SKIP when unavailable):
                 a MaBoSS handoff, stage A, design/dictionary/projection with their approvals, stage B by replay plus
                 one rule, one input link and one output link, capture, verify -> passed; tampered captures -> failed.
   5. settings   the verified fixture capture is copied into the built project (build.py's copy_settings, after the
@@ -48,7 +48,7 @@ from tests.data.test_physicell_projection import PROJ, built_capture, fill_model
 from tests.data.test_physicell_verify import VerifyBase, placeholder_rules  # noqa: E402
 from tests.support.reviews import recorded_reviews  # noqa: E402
 
-SERVERS = "mcp-biomodelling-servers==2.7.0"
+SERVERS = "mcp-biomodelling-servers==2.7.1"
 VERSION = physicell_build.DEFAULT_VERSION
 ARCHIVE = physicell_build.URL.format(version=VERSION)
 DICT = "runs/orchestrator/p1/physicell_dictionary.json"
@@ -59,7 +59,7 @@ PREFIX = "mcp__physicell-agent__"
 FIXTURE_GATE = 'STAGE_GATE {"upstream_session_id": "%s", "outputs": ["A", "B"]}' % MABOSS
 STARTED = time.monotonic()
 
-# Run inside `uv run --no-project --with mcp-biomodelling-servers==2.7.0 python -I`: the MaBoSS and PhysiCell
+# Run inside `uv run --no-project --with mcp-biomodelling-servers==2.7.1 python -I`: the MaBoSS and PhysiCell
 # servers' tool functions called in-process (each run is a fresh process, like an MCP session ending with its run).
 SERVER_SCRIPT = r'''
 import inspect, json, os, sys

@@ -6,10 +6,11 @@ index_url = "https://pypi.org/simple"
 # Tested released backend set; historical workflow snapshots retain their original versions.
 # Source: https://github.com/marcorusc/mcp-biomodelling-servers
 package = "mcp-biomodelling-servers"
-version = "2.7.0"
+version = "2.7.1"
 # NeKo 1.11.0 (the 2.6.0 baseline; supported range >=1.11.0,<2) adds prepared Universes, PhosphoSIGNOR and corrected PSP
 # kinase-to-site signs. 2.6.0 also raises BioMASS to 0.15.x (range >=0.15.0,<0.16). 2.7.0 keeps the same ranges; its
 # fixes change exported bytes (sorted BNET rules, PhysiCell XML version, LF rules CSV), so 2.6.0 file hashes differ.
+# 2.7.0 itself is not pinned: its handoff tools return an error for a network created from a SIF. 2.7.1 fixes that.
 # The modelling packages under the server, at the tested versions. Every launch installs exactly these: the managed
 # environment, CI, and the plugin launch (one `--with name==version` each). The server package itself only gives ranges.
 dependency_pins = { biomass = "0.15.1", cmaboss = "1.0.0b34", maboss = "0.8.17", nekomata = "1.11.0", physicell-settings = "0.6.3" }
