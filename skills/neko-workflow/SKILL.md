@@ -36,7 +36,7 @@ important-paths summary, bounded literature queue, effective policies, history
 state, dimensions, warnings, and exact artifacts.
 
 The operational tool semantics were checked against the live
-`mcp-biomodelling-servers` 2.6.0 schemas (NeKo `nekomata` 1.11.0) and must be
+`mcp-biomodelling-servers` 2.7.1 schemas (NeKo `nekomata` 1.11.0; tool arguments identical to 2.6.0) and must be
 revalidated after server upgrades. Bimodal edges block BNET export; resolving them (`set_effect` under
 manual-literature authorization, or `remove_bimodal_interactions`, which deletes
 them with their references and can disconnect the network) is a topology
@@ -117,7 +117,9 @@ before any explicitly authorized repair; do not silently change policy to shrink
 sign-record totals; ties do not establish a sign and missing consensus fields
 resolve to undefined. It never implies multiple databases or higher confidence.
 A SIF import reports imported topology separately from later construction and runs
-no connection completion. Preserve the original identifiers/reference columns and
+no connection completion. A build from seeds always does: `create_network` itself
+runs `complete_connection` among the seeds, so never report it as "no completion".
+Preserve the original identifiers/reference columns and
 inspect imported counts/history before assuming equivalence. Path results are
 bounded (`max_paths`); no path within a bound does not establish disconnection.
 BNET export failures name offending node IDs/rows: report them, never silently

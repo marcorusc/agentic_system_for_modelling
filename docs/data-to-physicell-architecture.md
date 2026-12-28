@@ -4,7 +4,8 @@
 design (stage A) and an approved projection (stage B), plus a build skill (Claude Code only,
 sub-project 4). Tested with Claude Code 2.1.311, `mcp-biomodelling-servers` 2.5.2 (PhysiCell
 and MaBoSS servers) and PhysiCell 1.14.2; the unit suites and the end-to-end smoke test were rerun on
-2.6.0 (2026-12-21), whose PhysiCell and MaBoSS server code is unchanged from 2.5.2. For the step-by-step procedure, see
+2.6.0 (2026-12-21), whose PhysiCell and MaBoSS server code is unchanged from 2.5.2, and on 2.7.0 (2026-12-24) and 2.7.1 (2026-12-28), which change
+the exported files (section 8). For the step-by-step procedure, see
 [data workflow](data-workflow.md#data-to-physicell); for the typed handoffs and approvals this
 extends, see the [data-to-model handoffs](data-to-model-handoffs-architecture.md) and
 [data-to-ODE calibration](data-to-ode-calibration-architecture.md) architectures. Planned work
@@ -207,25 +208,38 @@ outline:
   a real PhysiCell 1.14.2 `template` build; the fixture design -> dictionary -> projection chain
   through the CLIs and the real hook; and with the real servers in-process, a MaBoSS handoff, stage
   A from the design's values (conformance passes; a decay-tampered copy is refused), stage B by
-  replay plus a rule and an input link, `verify_export.py` passed, tampered captures failed (changed
+  replay plus a rule, an input link and an output link with a null steepness, `verify_export.py` passed, tampered captures failed (changed
   decay, ruleset folder `./elsewhere`), and the verified settings copied into the built project.
 - **SKIP conditions:** the build and settings-copy steps skip with `PHYSICELL_SMOKE_SKIP_BUILD=1`,
   without GitHub access or without an OpenMP toolchain. The real-server step skips without `uv`, when
-  `uv run --with mcp-biomodelling-servers==2.6.0` fails, or when its modelling venv cannot be set up.
+  `uv run --with mcp-biomodelling-servers==2.7.1` fails, or when its modelling venv cannot be set up.
 
 ## 8. Known limitations
 
-Server 2.5.2, unchanged in 2.6.0 (each listed in ROADMAP "Later"):
+Server 2.5.2, unchanged in 2.6.0 and 2.7.0 (each listed in ROADMAP "Later"):
 - **No basis with input files.** It cannot reload rules CSVs, MaBoSS files or initial cells into a
   new session, so a design basis may have none and a projection's capture has no enabled rules. A
   revised projection is re-applied from the stage-A capture.
 - **Added substrates use `mmHg`.** The server writes `mmHg` for initial and Dirichlet values.
-- **The library default `substrate` is always present.** No tool removes or edits it; conformance
-  accepts it untouched, with values hard-coded from the probe (a server change fails closed).
 - **One MaBoSS session per design.**
 
+Changed by server 2.7.0:
+- **The library default `substrate`** is removed, unused, when the first real substrate is added
+  (2.6.0 always kept it). Conformance still accepts it untouched, with values hard-coded from the
+  probe, for a 2.6.0 capture or a design without substrates.
+- **Output-link steepness.** A projection entry with a null steepness means the PhysiBoSS default,
+  10. Server 2.6.0 wrote no element for it and 2.7.0 writes 10; `verify_export.py` accepts both and
+  no other value.
+- **The duplicate rules ruleset.** When the rules CSV is exported, 2.7.0 removes the disabled
+  placeholder ruleset naming the same file, which 2.6.0 kept beside the enabled one;
+  `verify_export.py` accepts that removal and no other change to the disabled rulesets.
+- **Exported bytes.** The XML names PhysiCell 1.14.2 and lists adhesion affinities for each defined
+  cell type, and the rules CSV has LF line endings, so a configuration exported again has other
+  hashes than its 2.6.0 capture.
+
 Also:
-- **No `apply_to_dead`.** It is not a 2.5.2 argument; rule rows are written with 0.
+- **No `apply_to_dead` in projections.** The 2.7.0 rule tool accepts it, but a projection has no
+  field for it; rule rows are written and verified with 0.
 - **No route for PhysiBoSS timing.** A `setting` path inside `phenotype/intracellular` is refused and
   no other entry kind sets a cell definition's PhysiBoSS settings, so the export leaves them empty and PhysiCell
   1.14.2 uses its built-in values: time step 12, time tick 0.5, scaling 1.0, time stochasticity 0, no state

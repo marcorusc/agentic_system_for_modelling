@@ -85,7 +85,8 @@ DOMAIN_KEYS = ("domain_x", "domain_y", "use_2d", "domain_z", "dx", "max_time", "
 LENGTH_UNIT, TIME_UNIT = "micron", "min"
 DIFFUSION_UNIT, DECAY_UNIT = "micron^2/min", "1/min"
 ADDED_CONCENTRATION_UNIT = "mmHg"
-LIBRARY_SUBSTRATE = "substrate"  # the library default create_simulation_domain inserts (origin library_default)
+LIBRARY_SUBSTRATE = "substrate"  # the library default create_simulation_domain inserts (origin library_default);
+#                                   server 2.7.0 removes it, unused, when the first real substrate is added
 SUBSTRATE_KEYS = ("name", "units", "description", "from", "diffusion_coefficient", "decay_rate", "initial_condition",
                   "dirichlet")
 SUBSTRATE_VALUES = ("diffusion_coefficient", "decay_rate", "initial_condition")
@@ -492,7 +493,7 @@ class _Checker(Citations):
                 self.error(f"{label}: {LIBRARY_SUBSTRATE!r} is the library default substrate the server inserts "
                            "with the domain (add_single_substrate cannot add it again); choose another name")
             if real_text(item["units"]) and item["units"] != ADDED_CONCENTRATION_UNIT:
-                self.error(f"{label}: units {item['units']!r}: server 2.6.0 writes initial_condition and "
+                self.error(f"{label}: units {item['units']!r}: server 2.7.1 writes initial_condition and "
                            f"Dirichlet_boundary_condition units {ADDED_CONCENTRATION_UNIT!r} for an added substrate "
                            "whatever its label, so only a substrate in that unit can be added consistently (units are "
                            "never inferred)")

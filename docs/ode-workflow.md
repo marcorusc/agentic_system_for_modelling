@@ -24,14 +24,15 @@ A source profile or a passing software fixture alone is not proof of readiness.
    Name no NeKo handoff tool or path in this brief (`import_neko_handoff`, `neko-to-biomass`,
    a `runs/network-curator` path): the dispatch hook refuses such an ODE brief without a `STAGE_GATE`.
 
-**Last complete verification:** 2026-12-23 with the pinned `mcp-biomodelling-servers` 2.6.0
+**Last complete verification:** 2026-12-28 with the pinned `mcp-biomodelling-servers` 2.7.1
 (plugin launch with the exact pins, BioMASS 0.15.1), in a test checkout of this repository.
 The smoke test passed all eight checks. `ode-modeler` saw 20 BioMASS tools (no
 `close_session`, `delete_session` or `clean_generated_files`), no other modelling or
-delegation tools, and `list_sessions` answered. A model then built in that checkout
-reports BioMASS 0.15.1 and its bundle requires `biomass==0.15.1`. The check of
-2026-12-22, on the same server package, also showed the `handoff_bundle` parameter in
-the `import_neko_handoff` schema. Rerun both steps after any backend or transport change, and in a client
+delegation tools, and `list_sessions` answered. The tool definitions it saw carry what
+2.7.0 added: `expected_version` on `configure_model`, `set_reactions`, `import_text` and
+`import_text_file`, the quantity origin `calibrated`, and the `handoff_bundle` parameter of
+`import_neko_handoff`. Earlier complete verifications: 2.7.0 on 2026-12-24 (not pinned) and
+2.6.0 on 2026-12-23. Rerun both steps after any backend or transport change, and in a client
 session started after the launches were configured.
 
 ## Formulation and inputs
@@ -98,10 +99,11 @@ Calibration is a portable job the researcher approves step by step; no specialis
    proposal, or a CSV under `runs/orchestrator/`) is mapped onto a captured model revision
    (`ode_mapping.py draft`, fill, `check`); approving the `ode_mapping`, which names it, is the researcher's
    acceptance of that revision as calibration model, and the bundle may be a provisional capture. The bundle is the BioMASS export zip as the server writes it
-   (2.5.x and 2.6.0 `export_bundle`): `model/` holds the exported revision folder (`integrity.json`,
+   (2.5.x, 2.6.0 and 2.7.0 `export_bundle`): `model/` holds the exported revision folder (`integrity.json`,
    `model_summary.json`, ...) with the Text2Model package in `model/generated_model/` (the single folder
    under `model/` holding `ode.py` and `name2idx/`; zero or several are refused), plus `simulate_*/`,
-   `requirements.txt` and `run_simulation.py`. `draft` derives `inputs.model.revision` from it: the
+   `requirements.txt` (the `biomass` pin; 2.7.0 adds the numpy and scipy of the server run, which the
+   job does not use) and `run_simulation.py`. `draft` derives `inputs.model.revision` from it: the
    captured revision folder (`rev_<32 hex>` directly in `runs/ode-modeler/<session>/captures/<capture>/`,
    where `record_ode_artifacts.py` puts it; folders elsewhere are ignored) whose `integrity.json` is
    byte-identical to the zip's `model/integrity.json` in every captured copy of that revision that has one
@@ -420,7 +422,7 @@ project capture, typed v2 completion, edit preview, stale-version rejection and
 placeholder rejection. CI runs it through the pinned plugin launch; by hand:
 
 ```sh
-uvx --from mcp-biomodelling-servers==2.6.0 --with biomass==0.15.1 python -B tests/integration/biomass_smoke.py
+uvx --from mcp-biomodelling-servers==2.7.1 --with biomass==0.15.1 python -B tests/integration/biomass_smoke.py
 ```
 
 It is a software regression check with the server's example values, not

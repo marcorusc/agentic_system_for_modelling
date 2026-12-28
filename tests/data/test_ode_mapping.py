@@ -160,6 +160,14 @@ class IntrospectTests(OdeFixture):
         make_zip(path, requirements="biomass==0.14.0\n")
         with self.assertRaisesRegex(ValueError, "found .biomass==0.14.0.*export the model again"):
             model_zip.introspect(path)
+        # server 2.7.0 adds the numpy and scipy pins of its run; nothing else may follow the BioMASS pin
+        make_zip(path, requirements="biomass==0.15.1\nnumpy==2.5.5\nscipy==1.18.1\n")
+        self.assertEqual(model_zip.introspect(path)["parameters"], PARAMS)
+        for extra in ("pandas==3.0.0\n", "numpy==2.5.5\nnumpy==2.5.4\n", "scipy==1.18.1\nnumpy==2.5.5\n",
+                      "numpy>=2\n", "numpy==2.5.5", "numpy==2.5.5\n--index-url http://example.org\n"):
+            make_zip(path, requirements="biomass==0.15.1\n" + extra)
+            with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, "at most a numpy and a scipy pin"):
+                model_zip.introspect(path)
         make_zip(path, species="X = 1\n")
         with self.assertRaisesRegex(ValueError, "NAMES"):
             model_zip.introspect(path)

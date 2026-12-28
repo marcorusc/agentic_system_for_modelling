@@ -5,12 +5,23 @@ description: "Operational guide for the PhysiCell MCP server — domain, substra
 
 # PhysiCell Simulation Configuration Workflow
 
-Operational snapshot for `mcp-biomodelling-servers` 2.6.0. Tool names and
-parameters were checked against the live 2.6.0 schemas, which are identical to
-2.5.2 for PhysiCell (released package with `physicell-settings` 0.6.3; the
-PhysiCell server code is unchanged since 2.5.2). Behaviour the schemas do not
-describe follows the 2.5.0 server documentation. Recheck this skill when the
-server package is upgraded.
+Operational snapshot for `mcp-biomodelling-servers` 2.7.1. Tool names and
+parameters were checked against the live 2.7.1 schemas (released package with
+`physicell-settings` 0.6.3): the tool arguments are those of 2.5.2 plus the
+optional `apply_to_dead` of `add_single_cell_rule`. Behaviour the schemas do not
+describe follows the 2.5.0 server documentation and the 2.7.0 changelog. Recheck
+this skill when the server package is upgraded.
+
+Since 2.7.0 the exported XML names PhysiCell 1.14.2, lists adhesion affinities
+for every defined cell type (1.0 each, no `default` entry), and the rules CSV has
+LF line endings, so exported bytes and hashes differ from 2.6.0. `create_session`
+returns the full session ID and one `Versions:` line (server package and
+`physicell-settings`): quote both. Pass `session_id` on every call: a call without
+it fails once the default session is closed or evicted. `model_revision` in
+configuration results is the PhysiCell configuration hash, never the MaBoSS
+revision. Relay every warning a result carries, including the one for a cell type
+whose cycle transition rates are all 0 (`live` by default): set rates only when
+the brief gives them.
 
 PhysiCell configures agent-based tissue simulations: domain, substrates, cell
 types, and signal-behavior rules. It's a complete tool on its own — pure
@@ -31,8 +42,9 @@ configurations active.
    always holds at least one substrate. If none was specified, the library's
    required default is materialized with origin `library_default`; report its
    name, units and values and never call it biologically neutral.
-   `add_single_substrate()` once per biological substrate (the default is
-   preserved; a duplicate name fails). Its `units` argument is a cosmetic
+   `add_single_substrate()` once per biological substrate (2.7.0 removes the
+   unused library default when the first one is added and says so in the result;
+   a duplicate name fails). Its `units` argument is a cosmetic
    label defaulting to "dimensionless"; set it from the specification rather
    than leaving the default to stand in for a unit.
 5. `add_single_cell_type()` once per cell population;
@@ -57,8 +69,8 @@ configurations active.
 5. Recheck `get_simulation_summary()`, export to a new session artifact.
 
 **Discovery run (`STAGE_GATE`, no `DATA_INPUT`):** before a new configuration's design, create a session, call
-`get_simulation_summary()` once (it returns the full session ID that `create_session` truncates; the run is
-recorded under that ID), then `get_available_cycle_models()`, and report every key and name verbatim; build nothing (the orchestrator copies
+`get_simulation_summary()` once (the run is recorded under the session ID of this structured result; the
+recorder does not read the text `create_session` returns), then `get_available_cycle_models()`, and report every key and name verbatim; build nothing (the orchestrator copies
 them into the design's `cycle_models`).
 
 **Approved design or projection (`DATA_INPUT` on line 2):** the brief's line 2,
@@ -74,7 +86,7 @@ after `STAGE_GATE`, names an approved `physicell_design.json` (stage A) or
   for a projection, also the design its `design.path` names and the MaBoSS handoff manifests that design lists.
   Return `blocked` if a MaBoSS handoff manifest the design names is missing or fails `import_maboss_handoff`'s verification.
   Never infer units; take names and values only from the verified files named on the `DATA_INPUT` line.
-- The server (2.6.0) cannot reload a captured rules CSV or other input files into a new session.
+- The server (2.7.1) cannot reload a captured rules CSV or other input files into a new session.
   Never re-add a captured configuration's rules by hand; if the captured configuration has a rules CSV, return blocked.
 - Building the approved design: with a `basis`, load the basis capture's packaged XML with
   `load_xml_configuration()` (`<basis capture>/package/config/PhysiCell_settings.xml`, as an absolute path under
@@ -106,7 +118,8 @@ after `STAGE_GATE`, names an approved `physicell_design.json` (stage A) or
 - `configure_cell_parameters()` — once per cell type (repeatable to revise)
 - `set_substrate_interaction()` — once per cell-type/substrate pair
 - `add_single_cell_rule()` — once per signal-behavior relationship (the tool reports no base
-  value: it is the behaviour's value in the XML)
+  value: it is the behaviour's value in the XML). Leave `apply_to_dead` (2.7.0) at its default,
+  false, unless the brief names it; an approved projection's rules never set it
 - PhysiBoSS input links, output links, and mutations — each repeatable
 
 These tools use **patch semantics**: omitted values are preserved, not
@@ -160,7 +173,8 @@ Preferred typed workflow:
 3. `configure_physiboss_settings()` — timing and inheritance.
 4. `add_physiboss_input_link()` — PhysiCell signals → Boolean nodes.
 5. `add_physiboss_output_link()` — Boolean nodes → cell behaviors; optional
-   integer `steepness` (omission writes no element, and PhysiCell 1.14.2 then uses 10).
+   integer `steepness` (omitted, 2.7.0 writes PhysiBoSS's default, 10, into the XML; pass it only when
+   the brief or the approved projection gives a value).
 6. `apply_physiboss_mutation()` — optional fixed-node perturbations.
 
 Standalone files with no handoff manifest: `set_maboss_context()` +

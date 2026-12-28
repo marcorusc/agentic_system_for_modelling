@@ -44,7 +44,9 @@ def transcript_sessions(path, specialist):
                 # UUID-looking text, paths and unrelated IDs are never scanned.
                 pattern = None
                 if tool == 'create_session':
-                    pattern = r'^Session created: ([A-Za-z0-9][A-Za-z0-9._-]*)(?: \([^\n]*\))?\s*$'
+                    # server 2.7.0 adds one line naming the package versions
+                    pattern = (r'^Session created: ([A-Za-z0-9][A-Za-z0-9._-]*)(?: \([^\n]*\))?'
+                               r'(?:\nVersions: [^\n]*)?\s*$')
                 elif tool == 'create_network':
                     pattern = r'^Network created(?:: session=| \(session=)([A-Za-z0-9][A-Za-z0-9._-]*)(?:[ )]|$)'
                 match = re.match(pattern, value) if pattern else None

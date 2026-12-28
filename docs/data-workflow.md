@@ -462,7 +462,7 @@ the configurator never relies on a tool default or a typical value: the domain (
 `decay_rate`, `initial_condition` and `dirichlet` `{enabled, value}`, and each cell definition's `cycle_model` (a key
 of the `cycle_models` list `[{key, name}]` copied from the discovery run's `get_available_cycle_models`). Units must be
 the ones the exported XML writes: `micron` and `min` for the domain and `max_time`, `micron^2/min` and `1/min` for
-diffusion and decay, and `mmHg` for an added substrate's initial and Dirichlet values (server 2.6.0 writes `mmHg` there
+diffusion and decay, and `mmHg` for an added substrate's initial and Dirichlet values (server 2.7.1 writes `mmHg` there
 whatever the label, so an added substrate must be in `mmHg`); a basis substrate keeps its captured values and units,
 `from: "basis"`, and every basis cell definition and substrate is declared. `capture_dictionary.py` (and again the
 projection check) compares the stage-A capture with the design and names every mismatch: the cell definitions and
@@ -470,7 +470,8 @@ their cycles, the substrates and their values, units and Dirichlet settings, the
 basis's), the MaBoSS models on exactly the declared cells, each holding exactly its design handoff's `.bnd` and `.cfg`
 bytes (the captured dependency sha256 equals the handoff manifest's `bnd_file`/`cfg_file` sha256; a stale or other
 export is refused), no PhysiBoSS link and no enabled rules ruleset. The library
-default substrate `substrate` that `create_simulation_domain` inserts is accepted only untouched.
+default substrate `substrate` that `create_simulation_domain` inserts is accepted only untouched; server 2.7.0
+removes it when the first real substrate is added, so the capture of a design with substrates holds none.
 The design fixes the cycle model only: its rates stay the library defaults (`live`: 0.0 1/min, so cells
 never divide) until a stage-B `setting` entry sets them.
 
@@ -515,7 +516,7 @@ it recomputes the verification (`verify_export.compute`) on the file's own proje
 refuses unless it passes with the same entries, unexpected changes, bindings and projection. Settings with an
 intracellular MaBoSS model need `--template template_BM` or `physiboss-tutorial` (`template` is refused).
 
-**Limitations.** Server 2.6.0 cannot reload a captured configuration's input files into a new session, so a
+**Limitations.** Server 2.7.1 cannot reload a captured configuration's input files into a new session, so a
 design basis may have no input files (rules CSV, MaBoSS models, initial cells) and a projection's capture no
 enabled rules; a revised projection is re-applied from the stage-A capture. A design takes its MaBoSS models from
 one MaBoSS session (the `STAGE_GATE` upstream). PhysiBoSS timing has no route yet: no entry kind sets a cell definition's PhysiBoSS settings, so the export leaves them empty and PhysiCell
@@ -531,7 +532,7 @@ approval id.
 
 **Smoke test.** `python3 tests/integration/physicell_smoke.py` runs the chain in a temporary repo copy under
 `~/.cache`: fixture design, dictionary, projection and approvals, the real dispatch hook, `verify_export.py`, and,
-when `uv` can run `mcp-biomodelling-servers==2.6.0`, the real MaBoSS and PhysiCell servers in-process (stage A,
+when `uv` can run `mcp-biomodelling-servers==2.7.1`, the real MaBoSS and PhysiCell servers in-process (stage A,
 stage B by replay, verification, tampered captures failing). It also downloads and compiles PhysiCell
 (`build.py --template template`) and copies the verified settings into it; that part prints `SKIP` without
 network or an OpenMP compiler, or with `PHYSICELL_SMOKE_SKIP_BUILD=1`.

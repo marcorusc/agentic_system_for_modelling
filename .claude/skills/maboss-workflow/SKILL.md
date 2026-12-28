@@ -5,11 +5,23 @@ description: "Operational guide for the MaBoSS MCP server — sessions, loading 
 
 # MaBoSS Simulation Workflow
 
-Operational snapshot for `mcp-biomodelling-servers` 2.6.0. Tool names and
-parameters were checked against the live 2.6.0 schemas, which are identical to
-2.5.2 for MaBoSS (released package with pyMaBoSS `maboss` 0.8.17 and `cmaboss`
-1.0.0b34). Behaviour the schemas do not describe follows the 2.5.x server
-documentation. Recheck this skill when the server package is upgraded.
+Operational snapshot for `mcp-biomodelling-servers` 2.7.1. Tool names and
+parameters were checked against the live 2.7.1 schemas, whose tool arguments are
+identical to 2.5.2 for MaBoSS (released package with pyMaBoSS `maboss` 0.8.17 and
+`cmaboss` 1.0.0b34). Behaviour the schemas do not describe follows the 2.5.x server
+documentation and the 2.7.0 changelog. Recheck this skill when the server package
+is upgraded.
+
+Since 2.7.0: `create_session` adds one `Versions:` line (server package, `maboss`,
+`cmaboss`) to quote in the report; a run's `nodes.csv` has one column per
+configured output node, with 0 for a node that is never active; its columns and the
+run manifest's `outputs` follow the model's own node order, not the order given to
+`set_maboss_output_nodes`, so read trajectory columns by name; the answer of
+`set_maboss_output_nodes` and the handoff export keep the output-node order
+the caller gave, and the handoff result lists every written file in
+`created_files`; exported-file summaries carry a `sha256`; mutant run manifests
+resolve `$nb_mutable`; a call without `session_id` fails once the default session
+is closed or evicted, so pass `session_id` on every call.
 
 MaBoSS runs stochastic simulations of Boolean models. It's a complete tool
 on its own — any BNET file can be loaded and simulated without ever

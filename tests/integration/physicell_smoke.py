@@ -11,9 +11,9 @@ Works in a temporary copy of the repo under a scratch folder in ~/.cache (never 
                 from a fixture invocation record; projection draft -> fill -> check -> approval (all through the CLIs).
   3. hook       the real dispatch hook accepts both multicellular-configurator DATA_INPUT forms and refuses a wrong sha.
   4. verify     verify_export.py passes on a hand-applied fixture "after" capture. Then, with the real PhysiCell and
-                MaBoSS servers (mcp-biomodelling-servers 2.6.0 in-process through `uv run`; SKIP when unavailable):
+                MaBoSS servers (mcp-biomodelling-servers 2.7.1 in-process through `uv run`; SKIP when unavailable):
                 a MaBoSS handoff, stage A, design/dictionary/projection with their approvals, stage B by replay plus
-                one rule and one input link, capture, verify -> passed; tampered captures -> failed.
+                one rule, one input link and one output link, capture, verify -> passed; tampered captures -> failed.
   5. settings   the verified fixture capture is copied into the built project (build.py's copy_settings, after the
                 same verification re-binding the --verification flag runs). SKIP when step 1 was skipped.
 Prints `[ok]` lines and ends with PHYSICELL SMOKE PASSED; any failure exits non-zero and keeps the scratch folder.
@@ -48,7 +48,7 @@ from tests.data.test_physicell_projection import PROJ, built_capture, fill_model
 from tests.data.test_physicell_verify import VerifyBase, placeholder_rules  # noqa: E402
 from tests.support.reviews import recorded_reviews  # noqa: E402
 
-SERVERS = "mcp-biomodelling-servers==2.6.0"
+SERVERS = "mcp-biomodelling-servers==2.7.1"
 VERSION = physicell_build.DEFAULT_VERSION
 ARCHIVE = physicell_build.URL.format(version=VERSION)
 DICT = "runs/orchestrator/p1/physicell_dictionary.json"
@@ -59,7 +59,7 @@ PREFIX = "mcp__physicell-agent__"
 FIXTURE_GATE = 'STAGE_GATE {"upstream_session_id": "%s", "outputs": ["A", "B"]}' % MABOSS
 STARTED = time.monotonic()
 
-# Run inside `uv run --no-project --with mcp-biomodelling-servers==2.6.0 python -I`: the MaBoSS and PhysiCell
+# Run inside `uv run --no-project --with mcp-biomodelling-servers==2.7.1 python -I`: the MaBoSS and PhysiCell
 # servers' tool functions called in-process (each run is a fresh process, like an MCP session ending with its run).
 SERVER_SCRIPT = r'''
 import inspect, json, os, sys
@@ -182,8 +182,15 @@ def configure(stage):
                 physicell(s, "add_physiboss_input_link", cell_type=e["cell_definition"], physicell_signal=e["signal"],
                           boolean_node=e["node"], action=e["action"], threshold=e["threshold"]["model_value"],
                           smoothing=e["smoothing"])
+            elif e["kind"] == "physiboss_output":
+                # a null steepness is not passed: server 2.7.0 then writes the PhysiBoSS default (10) into the XML
+                steepness = {} if e["steepness"] is None else {"steepness": e["steepness"]}
+                physicell(s, "add_physiboss_output_link", cell_type=e["cell_definition"],
+                          physicell_behavior=e["behavior"], boolean_node=e["node"], action=e["action"],
+                          value=e["value"]["model_value"], base_value=e["base_value"]["model_value"],
+                          smoothing=e["smoothing"], **steepness)
             else:
-                raise ValueError(f"the smoke applies only rule and physiboss_input entries, not {e['kind']}")
+                raise ValueError(f"the smoke applies only rule and PhysiBoSS link entries, not {e['kind']}")
         if rules:
             physicell(s, "export_cell_rules_csv", filename="cell_rules.csv")
     physicell(s, "export_xml_configuration", filename="PhysiCell_settings.xml")
@@ -601,7 +608,10 @@ class Smoke:
              "saturation_value": q(0.6, "1/h", "unit_factor", 1 / 60, target_unit="1/min"),
              "half_max": q(0.5, "dimensionless"), "hill_power": q(2, "dimensionless")},
             {"entry_id": "in1", "kind": "physiboss_input", **common, "cell_definition": "tumor", "signal": "oxygen",
-             "node": "A", "action": "activation", "threshold": q(10, "mmHg"), "smoothing": 0}]
+             "node": "A", "action": "activation", "threshold": q(10, "mmHg"), "smoothing": 0},
+            {"entry_id": "out1", "kind": "physiboss_output", **common, "cell_definition": "tumor", "node": "B",
+             "behavior": "migration speed", "action": "activation", "value": q(0.5, "micron/min"),
+             "base_value": q(0, "micron/min"), "smoothing": 0, "steepness": None}]
         # without model values the check refuses and prints the value to paste (the orchestrator pastes them)
         draft = json.loads((self.root / REAL_PROJ).read_text())
         write_json(self.root / REAL_PROJ, {**draft, "entries": entries})
@@ -611,12 +621,13 @@ class Smoke:
         write_json(self.root / REAL_PROJ, draft)
         self.check_refused_then_passes("scripts/physicell/physicell_projection.py", REAL_PROJ,
                                        lambda data: fill_model_values(data.update(entries=entries) or data))
-        self.approve("proj-2", "physicell_projection", a["session"], ["rule1", "in1"], REAL_PROJ)
+        self.approve("proj-2", "physicell_projection", a["session"], ["rule1", "in1", "out1"], REAL_PROJ)
         dispatched = self.hook(gate, {"projection": REAL_PROJ, "sha256": sha256(self.root / REAL_PROJ),
                                       "approval": "proj-2", "record_session_id": a["session"]},
                                "Replay the approved design, then apply the approved projection.")
         assert dispatched.returncode == 0, dispatched.stderr
-        step("real projection (rule1: pressure increases apoptosis, 0.6 1/h -> 0.01 1/min; in1: oxygen -> A) "
+        step("real projection (rule1: pressure increases apoptosis, 0.6 1/h -> 0.01 1/min; in1: oxygen -> A; "
+             "out1: B -> migration speed, steepness null) "
              "refused without model values (the check prints the value to paste), pasted, checked and approved; the "
              "hook accepts its DATA_INPUT line; stage B applies each model_value verbatim")
 
@@ -626,8 +637,12 @@ class Smoke:
         self.task_record(b["session"], "agent-b", dispatched.prompt)
         code, report, rel = self.verify(REAL_PROJ, b["capture"])
         assert code == 0 and report["passed"], json.dumps(report["entries"] + report["unexpected_changes"])
-        step(f"real stage B: session {b['session']} replayed the design and applied rule1 and in1; "
-             f"verify_export.py passed ({rel})")
+        written = ET.fromstring((self.root / b["capture"] / "package/config" / sx.XML_NAME).read_bytes()).findtext(
+            "cell_definitions/cell_definition[@name='tumor']/phenotype/intracellular/mapping/"
+            "output[@physicell_name='migration speed']/settings/steepness")
+        assert written == "10", written  # server 2.7.0 writes the PhysiBoSS default for a null steepness
+        step(f"real stage B: session {b['session']} replayed the design and applied rule1, in1 and out1 (its null "
+             f"steepness is written as the PhysiBoSS default, 10); verify_export.py passed ({rel})")
 
         # tampered copies of the stage-B XML fail verification
         folder = Path(b["artifacts"])

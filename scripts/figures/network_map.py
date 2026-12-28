@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw a captured network (NeKo SIF) or Boolean model (BNET) as an SBGN activity-flow map.
 
-  uvx --from mcp-biomodelling-servers==2.6.0 --with momapy==0.17.0 python scripts/figures/network_map.py \\
+  uvx --from mcp-biomodelling-servers==2.7.1 --with momapy==0.17.0 python scripts/figures/network_map.py \\
       SOURCE.sif|SOURCE.bnet --out DIR [--name STEM] [--title TEXT] [--nodes NODE ... [--neighbours]]
       [--highlight NODE ...] [--highlight-label TEXT]
 
@@ -46,7 +46,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 MOMAPY = "0.17.0"
-COMMAND = ("uvx --from mcp-biomodelling-servers==2.6.0 --with momapy==" + MOMAPY
+COMMAND = ("uvx --from mcp-biomodelling-servers==2.7.1 --with momapy==" + MOMAPY
            + " python scripts/figures/network_map.py")
 SBGN_NS = "http://sbgn.org/libsbgn/0.3"
 SVG_NS = "http://www.w3.org/2000/svg"

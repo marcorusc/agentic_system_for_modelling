@@ -39,8 +39,9 @@ Configuration tools return the values actually stored; require the specialist
 to report them and compare them with the request. Every configuration holds at
 least one substrate: a library default (origin `library_default`) is
 materialized when none was specified and must be reported with its units and
-values, never called biologically neutral. Cycle edits (`cycle_transitions`)
-target existing phase pairs only; output-link `steepness` is an integer;
+values, never called biologically neutral (2.7.0 removes it, unused, when the
+first real substrate is added). Cycle edits (`cycle_transitions`)
+target existing phase pairs only; output-link `steepness` is an integer (omitted, 2.7.0 writes PhysiBoSS's default 10);
 fractional `time_stochasticity` is allowed. Use
 `list_all_available_behaviors(cell_type=...)` for cycle-specific phase exits.
 
@@ -83,7 +84,7 @@ request and read exported XML back before acceptance; the 2.4.0 benchmark's
 multi-field patch reported success while apoptosis retained its default. Flag
 missing capabilities instead of silently editing scientific XML or inventing a value.
 Operational semantics were checked against the live `mcp-biomodelling-servers`
-2.6.0 schemas (identical to 2.5.2 for PhysiCell); revalidate after server upgrades. Import handoffs by
+2.7.1 schemas (the 2.5.2 tool arguments plus the optional `apply_to_dead` of `add_single_cell_rule`); revalidate after server upgrades. Import handoffs by
 `manifest_path`; do not request `handoff_bundle`.
 
 MaBoSS elapsed time = PhysiCell update interval / scaling. Scaling therefore relates
