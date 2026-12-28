@@ -470,7 +470,8 @@ their cycles, the substrates and their values, units and Dirichlet settings, the
 basis's), the MaBoSS models on exactly the declared cells, each holding exactly its design handoff's `.bnd` and `.cfg`
 bytes (the captured dependency sha256 equals the handoff manifest's `bnd_file`/`cfg_file` sha256; a stale or other
 export is refused), no PhysiBoSS link and no enabled rules ruleset. The library
-default substrate `substrate` that `create_simulation_domain` inserts is accepted only untouched.
+default substrate `substrate` that `create_simulation_domain` inserts is accepted only untouched; server 2.7.0
+removes it when the first real substrate is added, so the capture of a design with substrates holds none.
 The design fixes the cycle model only: its rates stay the library defaults (`live`: 0.0 1/min, so cells
 never divide) until a stage-B `setting` entry sets them.
 
