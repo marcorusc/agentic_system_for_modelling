@@ -258,9 +258,11 @@ multicellular-configurator only through a `DATA_INPUT` line, checked by
 NeKo data approvals are cumulative: a proposal is approved if any valid `data` approval of the
 session, binding the current handoff sha256, lists it. There is no revocation record; to
 withdraw a proposal, re-run the data analysis in a new session (new handoff). The
-mapping approval is looked up by its exact `approval` id. Any other occurrence of
-`DATA_INPUT` (any case or separator) in the prompt, a `runs/data-analyst` path or a data
-session id without the line, is refused, and any hook error denies the dispatch. Never
+mapping approval is looked up by its exact `approval` id. Any other payload-like
+occurrence of `DATA_INPUT` (any case or separator; one that starts a line, or is followed
+by `{` soon after or on the next line) is refused, while a prose mention is accepted. A
+`runs/data-analyst` path or a data session id without the line is refused too, and any
+hook error denies the dispatch. Never
 put data values in a brief. `state.py record` accepts `data_mapping` as a governance
 stage for `stage_approval` and `stage_review`, and `data_seeds` likewise.
 
