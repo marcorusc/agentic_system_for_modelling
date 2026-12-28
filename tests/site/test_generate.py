@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -137,6 +139,18 @@ class CommittedPagesTest(TemporaryRepository):
         agent = self.tmp / ".claude/agents/network-curator.md"
         agent.write_text(agent.read_text() + "\nOne more instruction.\n")
         self.assertEqual(generate.main(["--check", "--root", str(self.tmp)]), 1)
+
+    def test_the_version_pins_quoted_in_the_pages_match_the_dependency_file(self):
+        pins = tomllib.loads((ROOT / "setup" / "dependencies.toml").read_text(encoding="utf-8"))
+        expected = {pins["package"]: pins["version"], **pins["dependency_pins"]}
+        wrong = []
+        for page in sorted((ROOT / "website").rglob("*.md")):
+            if page.name in {"DESIGN.md", "PLAN.md", "STYLE.md"}:
+                continue
+            for name, version in re.findall(r"([A-Za-z0-9_.-]+)==([0-9][A-Za-z0-9.]*)", page.read_text(encoding="utf-8")):
+                if name in expected and version.rstrip(".") != expected[name]:
+                    wrong.append(f"{page.relative_to(ROOT).as_posix()}: {name}=={version}")
+        self.assertEqual(wrong, [])
 
 
 if __name__ == "__main__":
