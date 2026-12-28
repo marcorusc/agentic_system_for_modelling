@@ -1,5 +1,15 @@
 # network-curator
 
+The network curator builds and curates the signalling network with NeKo: which proteins are in the model and which one activates or inhibits which.
+
+```mermaid
+flowchart LR
+    O["Orchestrator"] -->|"brief: objective, policies,<br/>optional DATA_INPUT seeds"| NC["network-curator"]
+    NC <-->|"tool calls"| N[("NeKo server<br/>this agent only")]
+    NC -->|"report, literature queue,<br/>SIF and history exports"| O
+    NC -.->|"only after your approval:<br/>BNET and typed handoff"| O
+```
+
 <!-- BEGIN GENERATED: card -->
 | | |
 |---|---|
@@ -12,6 +22,30 @@
 | **Preloaded skill** | `neko-workflow` |
 | **Definition** | [`.claude/agents/network-curator.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/network-curator.md) |
 <!-- END GENERATED: card -->
+
+A *brief* is the bounded task text the orchestrator sends. A *session* is one network held by
+the NeKo server; it ends with the run, so only exported files survive. A *handoff* is the
+typed, hashed export the next stage imports ([handoffs](../workspace/handoffs.md)).
+
+## What it does
+
+- Builds a network in a new NeKo session from the seed genes, database and policies the brief names.
+- Inspects components, history, references and candidate connectors on its own initiative (read-only).
+- Applies the curation steps the brief explicitly requests, and reports the state ID before and after each.
+- Adds a manual-literature edge (`edit_interactions`) only with the edge, effect, rationale and PMIDs inlined in the brief.
+- Reports the workflow recommendations it did not apply: the edges affected and the consequence.
+- Ends every run with a SIF export (the list of edges) and a history export, and prepares the literature queue.
+
+## What it never does
+
+- Changes the topology on its own judgement, even when the workflow guide recommends it.
+- Relies on a default for `path_policy`, `reuse_policy`, `max_len`, `only_signed`, `consensus` or the database.
+- Judges evidence quality, invents a PMID or adds a missing endpoint: evidence is the [literature reviewer](literature-reviewer.md)'s role.
+- Exports the BNET (the network as Boolean rules) or a typed handoff because the topology looks stable.
+- Rebuilds a session the server no longer knows, unless the brief authorizes that restore.
+- Deletes a session, cleans generated files or writes shared state files.
+
+## Its tools
 
 <!-- BEGIN GENERATED: tools -->
 ??? abstract "MCP tools of the NeKo server (37, as listed by server 2.7.1; 2 removed for this agent)"
@@ -56,6 +90,82 @@
     | `set_network_history_limit` | Configure optional NeKo history pruning for this session. | yes |
     | `status` | Return a one-line session summary: session ID, node count, edge count. | yes |
 <!-- END GENERATED: tools -->
+
+## Skill and gate
+
+| | |
+|---|---|
+| **Preloaded skill** | `neko-workflow`: the operational guide for the NeKo server (session and network creation, connectivity auditing, connection strategies, history, export). See [skills](../contribute/skills.md). |
+| **Gate before dispatch** | None. This is the first modelling stage, so its brief has no `STAGE_GATE` line. Each topology change still needs your explicit request in that brief. |
+| **Data seeds** | Only on line 1 of the brief: `DATA_INPUT {...}` naming approved `seed_genes` proposals of a data session, or an approved `seeds.json`. The dispatch hook checks the approval and the hashes ([hooks](../contribute/hooks.md)). |
+| **Gated export** | The BNET and handoff exports happen only when the brief states that the topology and its literature review were reviewed and approved, and asks for the export. |
+| **After the run** | `python3 scripts/capture/recover.py --specialist network-curator --agent-id <agentId>` records the run and copies its exports. |
+
+The stage in the walkthrough: [the network](../walkthrough/network.md).
+
+## An example brief
+
+A build from approved data seeds, shortened: `[...]` marks removed text and hashes are cut to
+8 characters (a real `DATA_INPUT` line carries the full sha256).
+
+```text
+DATA_INPUT {"data_session": "data-20261228T014151Z-d6ebe269", "proposals": {"P1": "9b02c3f6"}}
+
+Bounded task (software test of the workflow; toy p53-MDM2 loop model; no scientific
+conclusions are drawn).
+
+Objective: build one NeKo network, in one new NeKo session, from the researcher-approved
+seed genes of the data proposal named on line 1 (all rows, all tiers; symbols verbatim
+from its hgnc_symbol column [...]).
+
+Researcher-specified construction contract (pass every value explicitly on the build
+call; rely on no tool or session default):
+- database: omnipath
+- max_len = 1
+- path_policy = one_shortest
+- reuse_policy = discovered_paths
+- only_signed = true
+- consensus = false
+
+Scope: BUILD ONLY. After create_session and the single create_network build call,
+perform no topology mutation of any kind [...]. Read-only inspection is welcome. If the
+workflow guide would recommend any mutation, report it as a flagged recommendation [...];
+do not apply it.
+
+Export: no BNET/handoff export. End with the usual SIF + history exports only. [...]
+```
+
+<div class="test-note" markdown>
+Software test on synthetic tables (toy p53-MDM2 model, December 2026). Not a scientific result.
+</div>
+
+## How it is deployed
+
+=== "Claude Code"
+
+    The definition is [`.claude/agents/network-curator.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/network-curator.md).
+    Its `mcpServers` block starts the NeKo server inline, for this agent only.
+    `python scripts/setup.py --client claude ...` rewrites the launch for your machine.
+    The committed file pins:
+
+    ```text
+    mcpServers:
+      - neko-agent:
+          type: stdio
+          command: "uvx"
+          args: ["--from", "mcp-biomodelling-servers==2.7.1", "--with", "biomass==0.15.1", "--with", "cmaboss==1.0.0b34", "--with", "maboss==0.8.17", "--with", "nekomata==1.11.0", "--with", "physicell-settings==0.6.3", "mcp-neko-server"]
+    ```
+
+=== "Codex"
+
+    The specialist dispatcher (`start_network_curator`) starts this agent as a separate
+    isolated process with exactly one modelling server, NeKo. Setup writes your local
+    profile from [`.codex/profiles/biomodel-network-curator.config.toml.example`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.codex/profiles/biomodel-network-curator.config.toml.example).
+    See the [specialist dispatcher](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/docs/specialist-dispatcher.md).
+
+    The Codex runtime was not tested live in December 2026.
+
+## The full definition
 
 <!-- BEGIN GENERATED: definition -->
 ??? note "Full agent definition (`.claude/agents/network-curator.md`, the instructions without the frontmatter)"

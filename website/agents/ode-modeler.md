@@ -1,5 +1,15 @@
 # ode-modeler
 
+The ODE modeller writes the model as reactions and differential equations with BioMASS, for when you need amounts over time instead of on/off states. This branch is optional.
+
+```mermaid
+flowchart LR
+    O["Orchestrator"] -->|"brief: approved NeKo graph handoff,<br/>a Text2Model file, or reactions"| OD["ode-modeler"]
+    OD <-->|"tool calls"| B[("BioMASS server<br/>this agent only")]
+    OD -->|"typed result, draft report,<br/>server artifact paths and hashes"| O
+    J["Calibration job<br/>outside any agent"] -.->|"calibration proposal<br/>for your approval"| O
+```
+
 <!-- BEGIN GENERATED: card -->
 | | |
 |---|---|
@@ -12,6 +22,30 @@
 | **Preloaded skill** | `biomass-workflow` |
 | **Definition** | [`.claude/agents/ode-modeler.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/ode-modeler.md) |
 <!-- END GENERATED: card -->
+
+A *session* is one model held by the BioMASS server; a *revision* is one generated, immutable
+version of its equations. A *handoff* is the typed, hashed export of the network stage
+([handoffs](../workspace/handoffs.md)).
+
+## What it does
+
+- Authors reactions from an approved NeKo graph, a standalone Text2Model file or an explicit reaction request.
+- Proposes mechanisms, kinetic laws, observables, parameters and initial values, each with its source and consequence.
+- Validates syntax, generation, coverage and scientific criteria separately, and inspects the generated equations.
+- Simulates only the approved scenarios you explicitly requested, with explicit time spans.
+- Applies an approved calibration: exactly the accepted parameters at the proposal's best values, tagged `data-calibrated`.
+- Preserves a provisional candidate bundle inside a workflow you already authorized.
+
+## What it never does
+
+- Derives a reaction or a kinetic law from a signed edge or a PMID alone, or adds dummy reactions to cover an edge.
+- Infers units, or uses generated numerical defaults as evidence.
+- Fits parameters, runs a sensitivity analysis or couples the ODEs to PhysiCell: fits run as jobs outside any agent.
+- Treats a preserved candidate as accepted: a conclusive export needs your approval of the exact revision.
+- Deletes or closes a session, or cleans generated artifacts.
+- Calls NeKo, MaBoSS, PhysiCell or literature tools; missing evidence goes back to the orchestrator.
+
+## Its tools
 
 <!-- BEGIN GENERATED: tools -->
 ??? abstract "MCP tools of the BioMASS server (22, as listed by server 2.7.1; 2 removed for this agent)"
@@ -41,6 +75,86 @@
     | `validate_model` | Report syntax and optional generation validity independently of scientific validity. | yes |
     | `visualize_model` | Visualize a generated species graph without requiring simulation or calibration. | yes |
 <!-- END GENERATED: tools -->
+
+## Skill and gate
+
+| | |
+|---|---|
+| **Preloaded skill** | `biomass-workflow`: authorized ODE construction, Text2Model editing, BioMASS validation, provisional candidate preservation and approved exploratory simulation. See [skills](../contribute/skills.md). |
+| **Always required** | The [ODE readiness check](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/docs/ode-workflow.md) passes for the pinned backend, and you confirmed the ODE formulation. |
+| **From a NeKo graph** | The topology's two reviews and your approval are recorded. The orchestrator runs `python3 scripts/gate.py check biomass_ode <NeKo session> --outputs <every node_id of the exported graph>` and starts the brief with `STAGE_GATE {...}`. The dispatch hook refuses a brief that names a NeKo source without that line. |
+| **From a Text2Model file or reactions** | No `STAGE_GATE` line. It needs your explicit standalone authorization, and keeps the source hash or the bounded request. |
+| **Applying a calibration** | Line 1: `DATA_INPUT {"calibration": ..., "sha256": ..., "approval": ..., "record_session_id": ..., "accept": [...]}`, with a recorded `ode_calibration` approval. |
+| **After the run** | `python3 scripts/capture/recover.py --specialist ode-modeler --agent-id <agentId>`. |
+
+The stage in the walkthrough: [ODE model](../walkthrough/ode.md). The exact rules are in the
+[ODE contract](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/docs/ode-contract.md).
+
+## An example brief
+
+The first run of the toy ODE workflow (import and inspect only), shortened: `[...]` marks
+removed text and hashes are cut to 8 characters.
+
+```text
+STAGE_GATE {"upstream_session_id":"2502084f-17f3-4217-92d7-c39dd000a42a","outputs":["P04637","P38936","Q00987"]}
+
+Bounded task, run 1 of the authorized ODE workflow: create one new BioMASS session,
+import the approved NeKo-to-BioMASS graph handoff, inspect, and return. Software test of
+the ODE branch in a test copy of the project (toy model; no scientific conclusion).
+
+Authority and scope (researcher, 2026-12-25, recorded in DECISIONS.md): the researcher
+confirmed the ODE formulation (mechanistic ODEs with BioMASS, input_kind neko) and
+authorized "importing the handoff, authoring these reactions, configuring, validating,
+generating one revision and exporting the provisional bundle [...]". This run performs
+only the first part. [...]
+
+Upstream (verified by the orchestrator today: stage review topology-review-2502084f-1,
+researcher approval topology-approval-2502084f-1, registry Handoff=exported, gate check
+passed, import-manifest verification passed): [...]
+- Manifest to import (the server's original [...]): <server artifact store>/
+  neko_to_biomass.handoff.json, sha256 3f911dc1. Import it by `manifest_path` [...]
+
+Steps
+1. Inspect your tool inventory (BioMASS only).
+2. `create_session` (one new session). [...]
+3. `import_neko_handoff` with `manifest_path` above into that session.
+4. Inspect (`inspect_model`, `inspect_reactions`) [...]. Compare with the expected
+   graph; any difference is a blocker.
+5. Stop. No `build_reactions`, `set_reactions`, `import_text`, `set_evidence` [...]
+```
+
+<div class="test-note" markdown>
+Software test on synthetic tables (toy p53-MDM2 model, December 2026). Not a scientific result.
+</div>
+
+## How it is deployed
+
+=== "Claude Code"
+
+    The definition is [`.claude/agents/ode-modeler.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/ode-modeler.md).
+    Its `mcpServers` block starts the BioMASS server inline, for this agent only.
+    `python scripts/setup.py --client claude ... --with-biomass` configures and verifies it
+    for your machine. The committed file pins:
+
+    ```text
+    mcpServers:
+      - biomass-agent:
+          type: stdio
+          command: "uvx"
+          args: ["--from", "mcp-biomodelling-servers==2.7.1", "--with", "biomass==0.15.1", "--with", "cmaboss==1.0.0b34", "--with", "maboss==0.8.17", "--with", "nekomata==1.11.0", "--with", "physicell-settings==0.6.3", "mcp-biomass-server"]
+    ```
+
+=== "Codex"
+
+    The specialist dispatcher (`start_ode_modeler`) starts this agent as a separate isolated
+    process with exactly one modelling server, BioMASS. Setup with `--with-biomass` writes your
+    local profile from [`.codex/profiles/biomodel-ode-modeler.config.toml.example`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.codex/profiles/biomodel-ode-modeler.config.toml.example).
+    See the [specialist dispatcher](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/docs/specialist-dispatcher.md).
+
+    Applying an approved calibration is Claude Code only: the Codex runtime refuses it.
+    The Codex runtime was not tested live in December 2026.
+
+## The full definition
 
 <!-- BEGIN GENERATED: definition -->
 ??? note "Full agent definition (`.claude/agents/ode-modeler.md`, the instructions without the frontmatter)"

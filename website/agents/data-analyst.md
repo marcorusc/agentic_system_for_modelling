@@ -1,5 +1,15 @@
 # data-analyst
 
+The data analyst retrieves and analyses data, public or your own, and turns the results into proposals that you approve before any model uses them.
+
+```mermaid
+flowchart LR
+    O["Orchestrator"] -->|"brief: objective, input files<br/>with path and sha256"| DA["data-analyst"]
+    DA -->|"saved scripts, run by<br/>guarded commands"| D[("its own session folder:<br/>scripts, outputs, proposals")]
+    DA -->|"report ending with<br/>the Handoff line"| O
+    O -->|"receive.py, then<br/>the proposals"| R(["You approve or change"])
+```
+
 <!-- BEGIN GENERATED: card -->
 | | |
 |---|---|
@@ -13,9 +23,111 @@
 | **Definition** | [`.claude/agents/data-analyst.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/data-analyst.md) |
 <!-- END GENERATED: card -->
 
+A *session* is one folder, `runs/data-analyst/<session>/`, created for one invocation. A
+*proposal* is a table of suggested model inputs (seed genes, perturbations, validation
+targets). A *handoff* is the hashed summary of the session that the orchestrator validates
+([handoffs](../workspace/handoffs.md)).
+
+## What it does
+
+- Creates exactly one data session per invocation and writes only inside its folder.
+- Saves every analysis as a script in that folder, then runs it.
+- Registers your input files and records the release of every source it retrieves.
+- Writes outputs and proposals, then builds and verifies the session manifest.
+- Builds the handoff with `handoff.py`, which generates one decision per proposal.
+- Returns a report with fixed headings, from "Question and scope" to "Proposals and decisions".
+
+## What it never does
+
+- Edits a shared state file, advances a stage, approves anything or delegates.
+- Decides a data-to-model choice: seed genes, initial states, mutations, targets and parameters are proposals.
+- States a mechanism from co-essentiality, correlation or enrichment: candidate edges go to the [literature reviewer](literature-reviewer.md).
+- Infers a unit or an identifier, or invents a value.
+- Runs inline interpreter code, or writes `handoff.json` by hand.
+- Calls an MCP server: it has none.
+
+## Its tools
+
 <!-- BEGIN GENERATED: tools -->
 This agent has no MCP tools. It works with `Read`, `Grep`, `Glob`, `Write`, `Bash`.
 <!-- END GENERATED: tools -->
+
+## Skill and gate
+
+| | |
+|---|---|
+| **Preloaded skill** | `data-workflow`: session lifecycle, the exact command allowlist, the index of vendored scientific guides, and the report, output and proposal templates. See [skills](../contribute/skills.md). |
+| **Gate before dispatch** | None: its brief has no `STAGE_GATE` line. It needs the data environment `.venv-data` (setup with `--with-data`). |
+| **The brief must list** | Every upstream artifact the analyst may read, with its path and sha256. |
+| **Concurrency** | It never runs at the same time as another specialist or a state write. |
+| **After the run** | `python3 scripts/data/receive.py --session <id> --agent-id <agentId>` must print `RECEIVED <session> OK` before any proposal is shown to you or used. |
+| **Your approval** | Recorded as a `stage_approval` for stage `data`; each approved product is then registered in `DATA_DICTIONARY.md`. Approved proposals reach the models only through a `DATA_INPUT` line. |
+| **Guards** | A hook, `data_guard.py`, checks every Bash and Write call of this agent ([hooks](../contribute/hooks.md)). |
+
+The stage in the walkthrough: [data, or no data](../walkthrough/data.md). The exact procedure is
+in the [data workflow](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/docs/data-workflow.md).
+
+## An example brief
+
+The data task of the toy model, shortened: `[...]` marks removed text and hashes are cut to
+8 characters.
+
+```text
+Bounded data task (software test of the workflow; toy p53-MDM2 model; no scientific
+conclusions are drawn from it).
+
+Objective: turn two researcher-supplied synthetic fixture tables into three
+data-to-model proposals for researcher approval. No downloads, no external database,
+no identifier mapping or lookup of any kind, no figures.
+
+Upstream artifacts you may read (and nothing else outside your own session directory):
+1. inputs/live_test/genes.csv  sha256 27c3fe96
+   Researcher's description: columns gene, score; five rows; the scores have NO unit
+   (dimensionless, do not infer one). [...]
+2. inputs/live_test/conditions.csv  sha256 ffa7dddd
+   Researcher's description: two knockout conditions, each with the observed direction
+   of one readout against the unperturbed control.
+Verify both hashes before use and register both files as researcher inputs [...]. Stop
+as blocked if a hash differs.
+
+Requested proposals (one data session, proposal ids in this order):
+- P1, kind seed_genes, target_layer neko: the three highest-scoring genes of
+  genes.csv [...]. Symbols verbatim from the file. [...]
+- P2, kind perturbations, target_layer maboss: one row per condition of conditions.csv.
+- P3, kind validation_targets, target_layer maboss: one row per condition of
+  conditions.csv [...], each referring to its P2 scenario.
+[...]
+```
+
+<div class="test-note" markdown>
+Software test on synthetic tables (toy p53-MDM2 model, December 2026). Not a scientific result.
+</div>
+
+## How it is deployed
+
+=== "Claude Code"
+
+    The definition is [`.claude/agents/data-analyst.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/data-analyst.md).
+    It starts no server. Setup with `--with-data` creates the `.venv-data` environment
+    (it needs `uv`); `--with-cellprofiler` adds CellProfiler. The committed file grants:
+
+    ```text
+    tools:
+      - Read
+      - Grep
+      - Glob
+      - Write
+      - Bash
+    ```
+
+=== "Codex"
+
+    The data-analyst is Claude Code only: there is no Codex profile for it, and a Codex
+    orchestrator must not run the vendored scripts or use `.venv-data`.
+
+    The Codex runtime was not tested live in December 2026.
+
+## The full definition
 
 <!-- BEGIN GENERATED: definition -->
 ??? note "Full agent definition (`.claude/agents/data-analyst.md`, the instructions without the frontmatter)"

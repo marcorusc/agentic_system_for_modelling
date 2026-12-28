@@ -1,5 +1,15 @@
 # literature-reviewer
 
+The literature reviewer checks each interaction of the network against PubMed and writes one evidence report per interaction.
+
+```mermaid
+flowchart LR
+    O["Orchestrator"] -->|"brief: NeKo session ID,<br/>up to 13 edges, known PMIDs,<br/>biological context"| LIT["literature-reviewer"]
+    LIT <-->|"search, metadata, full text"| P[("PubMed server")]
+    LIT -->|"one write-once report per edge"| E[("evidence/reports/<br/>one folder per NeKo session")]
+    LIT -->|"one verdict line per edge"| O
+```
+
 <!-- BEGIN GENERATED: card -->
 | | |
 |---|---|
@@ -12,6 +22,30 @@
 | **Preloaded skill** | `review-literature-evidence` |
 | **Definition** | [`.claude/agents/literature-reviewer.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/literature-reviewer.md) |
 <!-- END GENERATED: card -->
+
+An *edge* is one interaction, written as a literal triple `[source, effect, target]`. A
+*session* is the NeKo network the edges come from: reports are filed under its full ID, so a
+later revision of the network never overwrites them.
+
+## What it does
+
+- Reviews exactly the edges inlined in the brief, those with supplied PMIDs first.
+- Judges existence, direction and sign of an edge separately, and separates direct from indirect evidence.
+- Records organism, tissue, cell type, disease context, perturbation and study type, and any conflicting evidence.
+- Distinguishes experiments, reviews and computational predictions, and says when only an abstract was available.
+- Writes each report to `evidence/reports/<neko_session_id>/<source>__<target>.md`, ending with a checked footer, and reads it back.
+- In ODE mode (`review_kind=ode`), reviews mechanism, kinetic-law and quantity claims of a BioMASS session.
+
+## What it never does
+
+- Changes NeKo, MaBoSS, PhysiCell or BioMASS state: it has no access to those tools.
+- Infers support from a title, or guesses what a full text might say.
+- Infers a missing effect: an edge without an effect is returned as incomplete.
+- Overwrites a report or writes into another session's folder; a re-review is a new `.r2.md` file.
+- Keeps searching: one search for an edge with supplied references, two for a candidate without PMIDs.
+- Falls back to web search: that needs your explicit authorization.
+
+## Its tools
 
 <!-- BEGIN GENERATED: tools -->
 ??? abstract "PubMed tools this agent may call (7)"
@@ -26,6 +60,78 @@
     | `get_copyright_status` |
     | `lookup_article_by_citation` |
 <!-- END GENERATED: tools -->
+
+## Skill and gate
+
+| | |
+|---|---|
+| **Preloaded skill** | `review-literature-evidence`: the checklist applied to every claim (precise claim, direction and sign, context, original studies first, conflicts, abstract-only access). See [skills](../contribute/skills.md). |
+| **Gate before dispatch** | None. Evidence gathering may proceed on its own. A topology change based on the evidence needs your explicit authorization. |
+| **The brief must give** | The full NeKo session ID, the literal triples with any known PMIDs, and the biological context. Without a session ID the reviewer stops and asks. |
+| **Limits** | At most 13 coherent edges per invocation and two reviewers at the same time. After an interruption only the missing reports are sent again. |
+| **File guard** | A hook, `literature_file_guard.py`, validates every Read and Write of this agent ([hooks](../contribute/hooks.md)). |
+
+The stage in the walkthrough: [literature review](../walkthrough/literature.md). The report
+format and footer are in [agentic operations](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/docs/agentic-operations.md).
+
+## An example brief
+
+The live tests of December 2026 recorded no literature-reviewer brief. This one is
+**illustrative**: it follows the rules of the definition and the skill, on the toy network.
+
+```text
+Literature review of network edges.
+neko_session_id: 0434f836-5b4e-4984-a608-df3c621b4774
+
+Biological context: human proteins (HGNC symbols); no tissue, cell type, disease or
+experimental constraint is specified (toy p53-MDM2 loop, software test).
+
+Edges to review, literal [source, effect, target], exactly these three:
+1. [TP53, stimulation, MDM2]      known PMIDs: none supplied
+2. [CDKN1A, stimulation, TP53]    known PMIDs: none supplied
+3. [MDM2, inhibition, CDKN1A]     known PMIDs: none supplied
+
+Rules for this run:
+- The list above is complete: do not open literature_queue.json.
+- A reference lookup in the SIF is a source/target-scoped Grep, never a full Read.
+- PubMed only; web search is not authorized.
+- Write one report per edge under
+  evidence/reports/0434f836-5b4e-4984-a608-df3c621b4774/ and read each one back.
+
+Return one verdict line and one report path per completed edge, and name every edge
+left incomplete.
+```
+
+<div class="test-note" markdown>
+Software test on synthetic tables (toy p53-MDM2 model, December 2026). Not a scientific result.
+</div>
+
+## How it is deployed
+
+=== "Claude Code"
+
+    The definition is [`.claude/agents/literature-reviewer.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/literature-reviewer.md).
+    It starts no server of its own: it uses the `pubmed` server registered for the project
+    (`claude mcp add --transport http pubmed https://pubmed.mcp.claude.com/mcp`).
+    The committed file names it:
+
+    ```text
+    mcpServers:
+      - pubmed  # must match your configured PubMed MCP server name
+    ```
+
+=== "Codex"
+
+    The specialist dispatcher (`start_literature_reviewer`) starts this agent as a separate
+    isolated process with the PubMed backend and no modelling server. Setup writes your local
+    profile from [`.codex/profiles/biomodel-literature-reviewer.config.toml.example`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.codex/profiles/biomodel-literature-reviewer.config.toml.example).
+    See the [specialist dispatcher](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/docs/specialist-dispatcher.md).
+
+    On Codex the reviewer returns report drafts and the orchestrator writes them with
+    `scripts/codex/write_literature_report.py`.
+    The Codex runtime was not tested live in December 2026.
+
+## The full definition
 
 <!-- BEGIN GENERATED: definition -->
 ??? note "Full agent definition (`.claude/agents/literature-reviewer.md`, the instructions without the frontmatter)"

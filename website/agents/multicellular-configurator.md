@@ -1,5 +1,14 @@
 # multicellular-configurator
 
+The multicellular configurator writes the PhysiCell configuration (tissue domain, substrates, cell types, and how the Boolean model inside a cell drives its behaviour) and never runs the simulation.
+
+```mermaid
+flowchart LR
+    O["Orchestrator"] -->|"brief: STAGE_GATE line,<br/>DATA_INPUT design or projection,<br/>approved MaBoSS handoff"| MC["multicellular-configurator"]
+    MC <-->|"tool calls"| P[("PhysiCell server<br/>this agent only")]
+    MC -->|"report with stored values,<br/>XML and Cell Rules CSV paths"| O
+```
+
 <!-- BEGIN GENERATED: card -->
 | | |
 |---|---|
@@ -12,6 +21,31 @@
 | **Preloaded skill** | `physicell-workflow` |
 | **Definition** | [`.claude/agents/multicellular-configurator.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/multicellular-configurator.md) |
 <!-- END GENERATED: card -->
+
+A *design* is the approved file that declares the domain, substrates and cell definitions
+(stage A). A *projection* is the approved file of rules, links and settings applied on top of
+it (stage B). A *handoff* is the typed, hashed export of the Boolean stage
+([handoffs](../workspace/handoffs.md)).
+
+## What it does
+
+- Discovery run: creates a session and lists the server's cycle models, and builds nothing.
+- Stage A: builds exactly the approved design and imports each MaBoSS handoff onto its cell definition.
+- Stage B: rebuilds the design in a new session, then applies exactly the projection's entries.
+- Passes every tool argument explicitly from the approved file, and reports the stored value each tool returns.
+- Compares each stored value with the approved `model_value` and returns `blocked` on any difference.
+- Exports the Cell Rules CSV before the XML when rules exist.
+
+## What it never does
+
+- Executes PhysiCell or reviews a simulation: it generates configuration only.
+- Invents a unit or a biological parameter, or uses a tool default or a "typical" value.
+- Takes a name or a value from the prose of the brief instead of the verified files.
+- Does arithmetic on a projection value: each `model_value` is applied verbatim.
+- Passes `record_session_id` to a tool: it is a lineage anchor, never a live session.
+- Re-adds the rules of a captured configuration by hand, or deletes a session.
+
+## Its tools
 
 <!-- BEGIN GENERATED: tools -->
 ??? abstract "MCP tools of the PhysiCell server (36, as listed by server 2.7.1; 2 removed for this agent)"
@@ -55,6 +89,85 @@
     | `set_substrate_interaction` | Patch a cell type's secretion and uptake rates for one substrate. | yes |
     | `validate_xml_file` | Validate a PhysiCell XML configuration file without loading it. | yes |
 <!-- END GENERATED: tools -->
+
+## Skill and gate
+
+| | |
+|---|---|
+| **Preloaded skill** | `physicell-workflow`: the operational guide for the PhysiCell server (domain, substrates, cell types, signal-behaviour rules, PhysiBoSS integration, XML and rules export). See [skills](../contribute/skills.md). |
+| **Recorded before dispatch** | Both independent reviews of the MaBoSS export (`stage_review`), your approval of that exact session, model revision and outputs (`stage_approval`), and the registry row with Handoff `exported`. |
+| **Gate command** | `python3 scripts/gate.py check multicellular <MaBoSS session> --outputs <outputs>`, plus `--design <design>` when the dispatch applies a design or a projection. |
+| **First line of the brief** | `STAGE_GATE {"upstream_session_id":"...","outputs":["..."]}`. The dispatch hook checks the records again ([hooks](../contribute/hooks.md)). |
+| **Second line** | None for a discovery run. Stage A: `DATA_INPUT {"design": ...}` with a `physicell_design` approval. Stage B: `DATA_INPUT {"projection": ...}` with a `physicell_projection` approval. |
+| **After the run** | `python3 scripts/capture/recover.py --specialist multicellular-configurator --agent-id <agentId>`, then capture. Stage A is checked with `capture_dictionary.py`, stage B with `verify_export.py`. |
+
+The stage in the walkthrough: [multicellular configuration](../walkthrough/multicellular.md).
+Each captured stage passes its own two reviews before the next step uses it.
+
+## An example brief
+
+The stage-A build of the toy design, shortened: `[...]` marks removed text and hashes are cut
+to 8 characters (a real line carries the full sha256).
+
+```text
+STAGE_GATE {"upstream_session_id":"3fd1f90f-1ac6-4b4c-a838-e308b8f18b4a","outputs":["TP53","MDM2","CDKN1A"]}
+DATA_INPUT {"design": "runs/orchestrator/p53toy-physicell/physicell_design.json", "sha256": "51b4bcc1", "approval": "physicell-design-approval-p53toy-1", "record_session_id": "p53toy-physicell"}
+
+Stage-A build of the researcher-approved PhysiCell design named on line 2 (software test
+on synthetic fixtures; no scientific conclusions). [...]
+
+Researcher-authorized scope, nothing more:
+
+1. Create one new PhysiCell session. Never pass the anchor from line 2 or the MaBoSS
+   session id to any tool as a session.
+2. Build exactly the design [...]: the declared domain, the declared substrate, the
+   declared cell definition with its declared cycle model key, then import the design's
+   one MaBoSS handoff onto its cell definition with `import_maboss_handoff` [...]. Take
+   every name and value only from the verified design file; pass every tool argument
+   explicitly; never use a tool default or a typical value.
+3. Handoff import path: [...] The import tool accepts only the original server manifest,
+   which the orchestrator verified against that capture with
+   `scripts/capture/verify_import_manifest.py` (passed) immediately before this dispatch.
+4. After the last structural call, call `list_all_available_signals()` and
+   `list_all_available_behaviors(cell_type=...)` for the design's cell definition.
+5. Export the configuration (`PhysiCell_settings.xml` [...]). Add no rule, no PhysiBoSS
+   link, no user parameter, no initial-cell CSV, no bundle, no other value.
+
+On any tool error, stop immediately and return `blocked` with the exact error text [...]
+```
+
+<div class="test-note" markdown>
+Software test on synthetic tables (toy p53-MDM2 model, December 2026). Not a scientific result.
+</div>
+
+## How it is deployed
+
+=== "Claude Code"
+
+    The definition is [`.claude/agents/multicellular-configurator.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/multicellular-configurator.md).
+    Its `mcpServers` block starts the PhysiCell server inline, for this agent only.
+    `python scripts/setup.py --client claude ...` rewrites the launch for your machine.
+    The committed file pins:
+
+    ```text
+    mcpServers:
+      - physicell-agent:
+          type: stdio
+          command: "uvx"
+          args: ["--from", "mcp-biomodelling-servers==2.7.1", "--with", "biomass==0.15.1", "--with", "cmaboss==1.0.0b34", "--with", "maboss==0.8.17", "--with", "nekomata==1.11.0", "--with", "physicell-settings==0.6.3", "mcp-physicell-server"]
+    ```
+
+=== "Codex"
+
+    The specialist dispatcher (`start_multicellular_configurator`) starts this agent as a
+    separate isolated process with exactly one modelling server, PhysiCell. Setup writes your
+    local profile from [`.codex/profiles/biomodel-multicellular-configurator.config.toml.example`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.codex/profiles/biomodel-multicellular-configurator.config.toml.example).
+    See the [specialist dispatcher](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/docs/specialist-dispatcher.md).
+
+    A brief that applies a design or a projection is Claude Code only for now: the Codex
+    runtime refuses it. The Codex runtime was not tested live in December 2026.
+
+## The full definition
 
 <!-- BEGIN GENERATED: definition -->
 ??? note "Full agent definition (`.claude/agents/multicellular-configurator.md`, the instructions without the frontmatter)"

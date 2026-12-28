@@ -1,5 +1,15 @@
 # reproducibility-auditor
 
+The reproducibility auditor checks that a finished stage can be traced and repeated: which session, which inputs, which settings and which files, with which hashes.
+
+```mermaid
+flowchart LR
+    O["Orchestrator"] -->|"brief: stage, full session IDs,<br/>artifact paths with sha256,<br/>claims, command outputs"| RA["reproducibility-auditor"]
+    F[("Session registry, handoffs,<br/>invocation records, manifests")] -->|"Read, Grep, Glob only"| RA
+    RA -->|"report: recommendation,<br/>checks, findings"| O
+    O -->|"recover.py records the run"| G["stage_review record<br/>cites this audit"]
+```
+
 <!-- BEGIN GENERATED: card -->
 | | |
 |---|---|
@@ -13,9 +23,110 @@
 | **Definition** | [`.claude/agents/reproducibility-auditor.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/reproducibility-auditor.md) |
 <!-- END GENERATED: card -->
 
+*Lineage* is the chain from a session back to the sessions and files it was derived from, kept
+in the registry of `CURRENT_STATE.md`. An *artifact* is a captured file, named by its path and
+sha256. The audit is one of the two reviews that a *gate* requires before the next stage
+([reviews and approvals](../walkthrough/reviews.md)).
+
+## What it does
+
+- Traces the exact session and its upstream lineage through the registry, the typed handoffs, the invocation records and the manifests.
+- Checks that the record holds what is needed to repeat the claim: tools, versions, policies, input files, numerical values, initial states, threads, seeds, failures and outputs.
+- Separates a hash it only read from a hash that was recomputed, and labels the first unverified.
+- Relies on the literal validator and `sha256sum` output the orchestrator saved for it.
+- Applies its checklists: PhysiCell closure, ODE calibration, PhysiCell data stage, data stage and mapping.
+- Returns a recommendation (`no_blocking_findings`, `revision_required` or `blocked`) with each check marked pass, fail or unverified.
+
+## What it never does
+
+- Runs a validator, recomputes a hash or reruns software: it has `Read`, `Grep` and `Glob` only.
+- Reports a successful rerun, or complete reproducibility, because files or commands are listed.
+- Reads a large record whole: it greps `tool_calls.json`, transcripts, SIF files and manifests for the field it traces.
+- Infers the active model from the conversation: with a missing input it returns `blocked`.
+- Approves an assumption or chooses the next stage: its recommendation does not authorize a stage transition.
+
+## Its tools
+
 <!-- BEGIN GENERATED: tools -->
 This agent has no MCP tools. It works with `Read`, `Grep`, `Glob`.
 <!-- END GENERATED: tools -->
+
+## Skill and gate
+
+| | |
+|---|---|
+| **Preloaded skill** | None. The orchestrator loads `validate-stage`, which coordinates this audit and the scientific review. See [skills](../contribute/skills.md). |
+| **Gate before dispatch** | None: this agent is part of the gate of the next stage. |
+| **The brief must give** | The stage, the complete session IDs, the exact artifact paths each with its sha256, the claimed conclusions and the requested scope. |
+| **Command outputs** | The orchestrator saves the literal output of every gate, validator and `sha256sum` command under `runs/orchestrator/reviews/<session>/` and names that file in the brief. |
+| **Timing** | Never in parallel with downstream work. A new or re-exported artifact needs a new audit run. |
+| **After the run** | `python3 scripts/capture/recover.py --specialist reproducibility-auditor --agent-id <agentId>` prints the `review:` reference that the `stage_review` record cites. |
+
+Its partner is the [scientific reviewer](scientific-reviewer.md). The record format is in
+[agentic operations](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/docs/agentic-operations.md).
+
+## An example brief
+
+The audit of the toy network export, shortened: `[...]` marks removed text and hashes are cut
+to 8 characters.
+
+```text
+Independent reproducibility audit, stage: topology (NeKo), of a NeKo-to-MaBoSS export.
+This project is a declared SOFTWARE TEST of the workflow on a toy model built from
+synthetic fixtures; no scientific conclusion is drawn. Audit provenance and lineage
+honestly against the records; do not relax a check because it is a test.
+
+Reviewed artifact (the handoff under audit):
+- runs/network-curator/0434f836-[...]/boolean-handoffs/export-1/import.handoff.json
+  sha256 e3aa9e57
+  Same folder: original.handoff.json (sha256 f5616475), relocation.json (e00b7c85),
+  neko_to_maboss.bnet (a35fffc1) [...]. The manifests and companions have very long
+  lines: Grep for the field you trace, never Read them whole.
+
+Sessions (full IDs) and lineage claimed:
+- data session data-20261228T014151Z-d6ebe269 [...]: inputs/live_test/genes.csv
+  (sha256 27c3fe96) -> proposal P1 seed_genes (sha256 9b02c3f6) [...]
+- NeKo build session 1cbcb40a-2184-4f75-91a3-4da51086e26b ([...]; superseded): brief
+  line 1 DATA_INPUT naming P1; create_network with database omnipath, max_len=1 [...]
+- NeKo session under audit 0434f836-5b4e-4984-a608-df3c621b4774 ([...]):
+  researcher-authorized restore from that captured SIF [...] ->
+  remove_bimodal_interactions [...] -> export_neko_handoff [...]
+
+Files you may read: [...]
+- runs/orchestrator/reviews/0434f836-[...]/command_outputs.txt (sha256 49bc83d1): literal
+  outputs of the orchestrator's sha256sum commands [...]. You cannot run commands: rely
+  on this file for recomputed hashes and label any other integrity check unverified. [...]
+```
+
+<div class="test-note" markdown>
+Software test on synthetic tables (toy p53-MDM2 model, December 2026). Not a scientific result.
+</div>
+
+## How it is deployed
+
+=== "Claude Code"
+
+    The definition is [`.claude/agents/reproducibility-auditor.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/reproducibility-auditor.md).
+    It starts no server. It is the one agent that does not inherit the model of the main
+    session. The committed file sets:
+
+    ```text
+    model: opus
+    tools:
+      - Read
+      - Grep
+      - Glob
+    ```
+
+=== "Codex"
+
+    Stage reviews are Claude Code only until Codex has reviewer specialists: the dispatcher
+    has no reviewer role, so it cannot produce the recorded runs a `stage_review` must cite.
+    Run `validate-stage` from Claude Code.
+
+    The Codex runtime was not tested live in December 2026.
+
+## The full definition
 
 <!-- BEGIN GENERATED: definition -->
 ??? note "Full agent definition (`.claude/agents/reproducibility-auditor.md`, the instructions without the frontmatter)"

@@ -1,5 +1,15 @@
 # scientific-reviewer
 
+The scientific reviewer reads a finished stage and tells you whether the claimed conclusions follow from the specification, the exact files and the recorded evidence.
+
+```mermaid
+flowchart LR
+    O["Orchestrator"] -->|"brief: stage, full session IDs,<br/>artifact paths with sha256,<br/>claims, scope"| SR["scientific-reviewer"]
+    F[("State files, captured artifacts,<br/>evidence reports")] -->|"Read, Grep, Glob only"| SR
+    SR -->|"report: recommendation,<br/>checks, findings"| O
+    O -->|"recover.py records the run"| G["stage_review record<br/>cites this review"]
+```
+
 <!-- BEGIN GENERATED: card -->
 | | |
 |---|---|
@@ -13,9 +23,107 @@
 | **Definition** | [`.claude/agents/scientific-reviewer.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/scientific-reviewer.md) |
 <!-- END GENERATED: card -->
 
+A *stage* is one step of the pipeline (topology, Boolean dynamics, ODE, multicellular). An
+*artifact* is a captured file, named by its path and sha256. The review is one of the two
+that a *gate* requires before the next stage ([reviews and approvals](../walkthrough/reviews.md)).
+
+## What it does
+
+- Checks whether the claims follow from `MODEL_SPEC.md`, the exact artifacts, the cited evidence reports, the accepted assumptions and your decisions.
+- Uses `VALIDATION_PLAN.md` as the acceptance criterion, and separates execution, numerical checks and biological validation.
+- Looks for mismatches of scope, context and mechanism, unsupported parameters or units, and contradictory evidence.
+- Applies its checklists: PhysiCell closure, ODE calibration, PhysiCell data stage, data stage and mapping.
+- Returns a recommendation (`no_blocking_findings`, `revision_required` or `blocked`) with each check marked pass, fail or unverified.
+
+## What it never does
+
+- Writes or edits a file, runs a command, searches the web or calls any MCP tool.
+- Retrieves new literature, or claims to have read a paper when only its report or abstract was supplied.
+- Infers the active model from the conversation: with a missing input it returns `blocked`.
+- Turns an unverified check into a pass.
+- Approves an assumption or chooses the next stage: its recommendation does not authorize a stage transition.
+
+## Its tools
+
 <!-- BEGIN GENERATED: tools -->
 This agent has no MCP tools. It works with `Read`, `Grep`, `Glob`.
 <!-- END GENERATED: tools -->
+
+## Skill and gate
+
+| | |
+|---|---|
+| **Preloaded skill** | None. The orchestrator loads `validate-stage`, which coordinates this review and the reproducibility audit. See [skills](../contribute/skills.md). |
+| **Gate before dispatch** | None: this agent is part of the gate of the next stage. |
+| **The brief must give** | The stage, the complete session IDs, the exact artifact paths each with its sha256, the claimed conclusions and the requested scope. |
+| **Timing** | Never in parallel with downstream work. A new or re-exported artifact needs a new review run. |
+| **After the run** | `python3 scripts/capture/recover.py --specialist scientific-reviewer --agent-id <agentId>` prints the `review:` reference that the `stage_review` record cites. |
+| **What counts as a review** | Only the recorded `runs/scientific-reviewer/<agentId>/report.md`, the reviewer's own final message. Nobody writes, copies or summarises a review into that folder. |
+
+Its partner is the [reproducibility auditor](reproducibility-auditor.md). The record format is
+in [agentic operations](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/docs/agentic-operations.md).
+
+## An example brief
+
+The review of the toy network export, shortened: `[...]` marks removed text and hashes are
+cut to 8 characters.
+
+```text
+Independent scientific review, stage: topology (NeKo), of a NeKo-to-MaBoSS export. This
+project is a declared SOFTWARE TEST of the workflow on a toy model built from synthetic
+fixtures: the researcher draws no scientific conclusion from it. Review it honestly
+against the project's own records; do not invent evidence and do not relax a check
+because it is a test [...]
+
+Reviewed artifact (the handoff under review):
+- runs/network-curator/0434f836-[...]/boolean-handoffs/export-1/import.handoff.json  sha256 e3aa9e57
+- BNET in the same folder: neko_to_maboss.bnet  sha256 a35fffc1 [...]
+
+Sessions (full IDs):
+- NeKo session under review: 0434f836-5b4e-4984-a608-df3c621b4774 (authorized restore
+  from the captured SIF of the session below, then remove_bimodal_interactions, then
+  export [...]) [...]
+
+Files you may read:
+- MODEL_SPEC.md, ASSUMPTIONS.md, DECISIONS.md, CURRENT_STATE.md, VALIDATION_PLAN.md,
+  DATA_DICTIONARY.md
+- runs/network-curator/0434f836-[...]/report.md (sha256 4cb33f4d) [...]
+
+Claims to check (these are the only claims made; no biological conclusion is claimed):
+1. The exported network has exactly nodes TP53, MDM2, CDKN1A and exactly three signed
+   edges: TP53 stimulation MDM2; CDKN1A stimulation TP53; MDM2 inhibition CDKN1A.
+[...]
+Scope requested: whether claims 1-5 follow from the artifacts and records [...]
+```
+
+<div class="test-note" markdown>
+Software test on synthetic tables (toy p53-MDM2 model, December 2026). Not a scientific result.
+</div>
+
+## How it is deployed
+
+=== "Claude Code"
+
+    The definition is [`.claude/agents/scientific-reviewer.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/scientific-reviewer.md).
+    It starts no server. The committed file grants three read-only tools and removes the
+    rest:
+
+    ```text
+    tools:
+      - Read
+      - Grep
+      - Glob
+    ```
+
+=== "Codex"
+
+    Stage reviews are Claude Code only until Codex has reviewer specialists: the dispatcher
+    has no reviewer role, so it cannot produce the recorded runs a `stage_review` must cite.
+    Run `validate-stage` from Claude Code.
+
+    The Codex runtime was not tested live in December 2026.
+
+## The full definition
 
 <!-- BEGIN GENERATED: definition -->
 ??? note "Full agent definition (`.claude/agents/scientific-reviewer.md`, the instructions without the frontmatter)"

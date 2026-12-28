@@ -1,5 +1,15 @@
 # boolean-dynamics-modeler
 
+The Boolean dynamics modeller simulates the approved network as an on/off (Boolean) model with MaBoSS: the unperturbed model and the mutations you name, under the same settings.
+
+```mermaid
+flowchart LR
+    O["Orchestrator"] -->|"brief: STAGE_GATE line,<br/>approved NeKo handoff,<br/>outputs, initial states, runs"| BD["boolean-dynamics-modeler"]
+    BD <-->|"tool calls"| M[("MaBoSS server<br/>this agent only")]
+    BD -->|"report, run IDs,<br/>trajectory files"| O
+    BD -.->|"only after your approval:<br/>MaBoSS-to-PhysiCell handoff"| O
+```
+
 <!-- BEGIN GENERATED: card -->
 | | |
 |---|---|
@@ -12,6 +22,30 @@
 | **Preloaded skill** | `maboss-workflow` |
 | **Definition** | [`.claude/agents/boolean-dynamics-modeler.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/boolean-dynamics-modeler.md) |
 <!-- END GENERATED: card -->
+
+A *handoff* is the typed, hashed export of the previous stage ([handoffs](../workspace/handoffs.md)).
+A *gate* is the check, against the recorded reviews and your approval, that this agent may be
+started on that exact handoff. A *session* is one model held by the MaBoSS server for one run.
+
+## What it does
+
+- Imports the verified NeKo handoff into a fresh MaBoSS session and inspects exact node names, rules and rates.
+- Sets only the output nodes, initial states and parameter values the brief names, and reports them back.
+- Runs the wild type and each named mutation under matched parameters.
+- Records the run ID and model revision of every run, and thread settings and random seeds when supported.
+- With a data mapping, simulates exactly the mapping's scenarios: each context, each perturbation and its control.
+- In rule-refinement mode, searches Boolean functions over the existing regulators of the nodes you named.
+
+## What it never does
+
+- Selects an output node, initial state, mutation or parameter value by itself.
+- Changes a logical rule outside an explicitly invoked rule-refinement task.
+- Adds nodes or edges: a structural need goes back to the [network curator](network-curator.md).
+- Chooses the rule, rate or initial probability of a readout (a summary node you name).
+- Exports the PhysiCell handoff because the simulations finished or look stable.
+- Presents simulation output as biological proof, or deletes a session.
+
+## Its tools
 
 <!-- BEGIN GENERATED: tools -->
 ??? abstract "MCP tools of the MaBoSS server (26, as listed by server 2.7.1; 2 removed for this agent)"
@@ -45,6 +79,86 @@
     | `update_maboss_parameters` | Update one or more MaBoSS simulation parameters, or list current values. | yes |
     | `visualize_network_trajectories` | Plot a saved run without engine execution; retain every plot variant. | yes |
 <!-- END GENERATED: tools -->
+
+## Skill and gate
+
+| | |
+|---|---|
+| **Preloaded skill** | `maboss-workflow`: the operational guide for the MaBoSS server (sessions, loading a NeKo handoff, nodes, rules and rates, output nodes, readouts, durable runs, mutation studies). See [skills](../contribute/skills.md). |
+| **Recorded before dispatch** | Both independent reviews of the NeKo export (`stage_review`), your approval of that exact session and outputs (`stage_approval`), and the registry row with Handoff `exported`. |
+| **Gate command** | `python3 scripts/gate.py check boolean-dynamics <NeKo session> --outputs <nodes>`, run and quoted by the orchestrator. |
+| **First line of the brief** | `STAGE_GATE {"upstream_session_id":"...","outputs":["..."]}`. The dispatch hook checks the records again ([hooks](../contribute/hooks.md)). A BNET you supply yourself uses `standalone_decision_id` instead. |
+| **Data** | Line 2: `DATA_INPUT {"mapping": ..., "sha256": ..., "approval": ...}`, with a recorded `data_mapping` approval. |
+| **After the run** | `python3 scripts/capture/recover.py --specialist boolean-dynamics-modeler --agent-id <agentId>`. |
+
+The stage in the walkthrough: [Boolean dynamics](../walkthrough/boolean.md); the reviews:
+[reviews and approvals](../walkthrough/reviews.md).
+
+## An example brief
+
+The six mapped runs of the toy model, shortened: `[...]` marks removed text and hashes are
+cut to 8 characters (a real line carries the full sha256).
+
+```text
+STAGE_GATE {"upstream_session_id":"0434f836-5b4e-4984-a608-df3c621b4774","outputs":["TP53","MDM2","CDKN1A"]}
+DATA_INPUT {"mapping": "runs/orchestrator/p53toy-mapping/mapping.json", "sha256": "e296ed1a", "approval": "data-mapping-approval-p53toy-1"}
+
+Bounded task (software test of the workflow; toy p53-MDM2 model from synthetic fixtures;
+no scientific conclusions are drawn). Everything below is researcher-specified and
+approved; choose nothing yourself. On ANY tool error: stop immediately [...] and return
+blocked with the exact error text.
+
+1. Session and import. create_session(), then import_neko_handoff with the ORIGINAL
+   server manifest (verified by the orchestrator against the project capture [...]):
+   <server artifact store>/neko_to_maboss.handoff.json   (sha256 f5616475)
+2. Inspect before any change: get_maboss_nodes [...], get_maboss_initial_state,
+   get_maboss_mutations. If nodes or rules differ from the expected ones, return blocked.
+3. Configuration (exactly these; nothing else):
+   - No rule, rate, readout or topology edit of any kind. [...]
+   - Parameters: max_time = 20, time_tick = 0.5, sample_count = 1000, thread_count = 2,
+     and the pseudorandom seed = 100 [...]. Time has no declared unit. [...]
+   - Output nodes: exactly TP53, MDM2, CDKN1A [...].
+   - Initial state for every run: TP53 ON with probability 1, MDM2 OFF with
+     probability 1, CDKN1A OFF with probability 1. [...]
+4. Runs: exactly the scenarios of the DATA_INPUT mapping [...]. That is six runs, every
+   one with seed 100, the same parameters and initial state, no replicates [...]
+5. No PhysiCell handoff: do NOT call export_maboss_handoff. No handoff bundle.
+
+Report (as your final message): [...]
+```
+
+<div class="test-note" markdown>
+Software test on synthetic tables (toy p53-MDM2 model, December 2026). Not a scientific result.
+</div>
+
+## How it is deployed
+
+=== "Claude Code"
+
+    The definition is [`.claude/agents/boolean-dynamics-modeler.md`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.claude/agents/boolean-dynamics-modeler.md).
+    Its `mcpServers` block starts the MaBoSS server inline, for this agent only.
+    `python scripts/setup.py --client claude ...` rewrites the launch for your machine.
+    The committed file pins:
+
+    ```text
+    mcpServers:
+      - maboss-agent:
+          type: stdio
+          command: "uvx"
+          args: ["--from", "mcp-biomodelling-servers==2.7.1", "--with", "biomass==0.15.1", "--with", "cmaboss==1.0.0b34", "--with", "maboss==0.8.17", "--with", "nekomata==1.11.0", "--with", "physicell-settings==0.6.3", "mcp-maboss-server"]
+    ```
+
+=== "Codex"
+
+    The specialist dispatcher (`start_boolean_dynamics_modeler`) starts this agent as a
+    separate isolated process with exactly one modelling server, MaBoSS. Setup writes your
+    local profile from [`.codex/profiles/biomodel-boolean-dynamics-modeler.config.toml.example`](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/.codex/profiles/biomodel-boolean-dynamics-modeler.config.toml.example).
+    See the [specialist dispatcher](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/docs/specialist-dispatcher.md).
+
+    The runtime runs the same `STAGE_GATE` check before it starts the process.
+    The Codex runtime was not tested live in December 2026.
+
+## The full definition
 
 <!-- BEGIN GENERATED: definition -->
 ??? note "Full agent definition (`.claude/agents/boolean-dynamics-modeler.md`, the instructions without the frontmatter)"
