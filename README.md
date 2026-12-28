@@ -232,11 +232,13 @@ flowchart LR
    reviewer, two reviewers at a time) to `literature-reviewer`. Reports land in
    `evidence/reports/<neko_session_id>/<source>__<target>.md` and are never
    overwritten. Acting on evidence (changing topology) still needs your approval.
-4. **Export the topology.** After `/validate-stage`, both reviews and your approval,
-   the curator exports the typed NeKo→MaBoSS handoff. The orchestrator captures it
-   with `scripts/capture/record_neko_boolean_handoff.py`, which copies and hashes
-   the BNET, the `curation_file` history companion and, when present, the
-   `*.bnet.lineage.json` source-lineage sidecar.
+4. **Export the topology.** When you have reviewed the topology and its evidence and
+   ask for the export, the curator exports the typed NeKo→MaBoSS handoff. The
+   orchestrator captures it with `scripts/capture/record_neko_boolean_handoff.py`,
+   which copies and hashes the BNET, the `curation_file` history companion and, when
+   present, the `*.bnet.lineage.json` source-lineage sidecar. `/validate-stage` then
+   runs both independent reviews on that captured export, and you approve the exact
+   session, state and outputs.
 5. **Simulate Boolean dynamics.** The orchestrator runs
    `python3 scripts/gate.py check boolean-dynamics <neko_session> --outputs <nodes>`,
    verifies the backend manifest with `scripts/capture/verify_import_manifest.py`,
@@ -265,7 +267,7 @@ The exact gate, capture and record procedures are in
 | Command | Effect | Changes files or Git? |
 |---|---|---|
 | `/checkpoint-model` | Validate provenance and save a stage checkpoint (local `model/*` branch only) | Yes |
-| `/validate-stage` | Independent scientific review and reproducibility audit before a transition | Review reports only |
+| `/validate-stage` | Independent scientific review and reproducibility audit before a transition | Review reports, then the review and approval records in `DECISIONS.md` and the handoff status in `CURRENT_STATE.md` |
 | `/review-literature-evidence` | Structured evidence-review procedure | Through the reviewer's reports |
 | `/model-list [--all]` | Show the current attempt, named archives and (with `--all`) recovery points | No |
 | `/model-archive <name>` | Commit and tag the current model state | Yes |
