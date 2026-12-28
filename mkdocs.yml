@@ -27,6 +27,7 @@ theme:
     - content.code.copy
     - content.tabs.link
     - toc.follow
+    - toc.integrate
 
 extra_css:
   - stylesheets/extra.css

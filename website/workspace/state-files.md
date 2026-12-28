@@ -20,13 +20,13 @@ cannot edit these files. A *session* is one working instance of a modelling serv
 
 ```mermaid
 flowchart LR
-    R["You<br/>'I approve this network<br/>with outputs A and B'"] --> O["Orchestrator<br/>writes request.json"]
-    O --> S["scripts/state.py record<br/>checks quotation, file hash,<br/>outputs, unique id"]
-    S --> D[("DECISIONS.md<br/>governance record")]
-    D --> G["scripts/gate.py check"]
+    R["You<br/>'I approve this<br/>network with<br/>outputs A and B'"] --> O["Orchestrator<br/>writes<br/>request.json"]
+    O --> S["state.py record<br/>checks quotation,<br/>file hash, outputs,<br/>unique id"]
+    S --> D[("DECISIONS.md<br/>governance<br/>record")]
+    D --> G["gate.py<br/>check"]
     G -->|passed| N["Next specialist<br/>is dispatched"]
     G -->|refused| O
-    D -.->|read again| H["Dispatch hook"]
+    D -.->|read again| H["Dispatch<br/>hook"]
     H -.-> N
 ```
 

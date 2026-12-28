@@ -41,28 +41,22 @@ Model revision
 sequenceDiagram
     actor R as You
     participant O as Orchestrator
-    participant S as network-curator
-    participant M as NeKo server
-    participant C as Capture scripts
+    participant S as network-curator<br/>with the NeKo server
     participant V as Two reviewers
-    participant G as Gate
     participant D as boolean-dynamics-modeler
-    R->>O: authorize the export, name the output nodes
+    R->>O: authorize the export,<br/>name the output nodes
     O->>S: task to export the handoff
-    S->>M: export BNET and manifest
-    S-->>O: report
-    O->>C: recover.py, then record_neko_boolean_handoff.py
-    C-->>O: capture with hashes, row in runs/index.json
+    S-->>O: report: BNET and manifest exported
+    O->>O: recover.py, then<br/>record_neko_boolean_handoff.py:<br/>capture with hashes,<br/>row in runs/index.json
     O->>V: capture path and sha256
-    V-->>O: scientific review and reproducibility audit
+    V-->>O: scientific review and<br/>reproducibility audit
     O->>O: state.py record stage_review
-    R->>O: approve this session, state and outputs
-    O->>O: state.py record stage_approval, registry-handoff
-    O->>G: gate.py check boolean-dynamics SESSION --outputs A B
-    G-->>O: passed
-    O->>C: verify_import_manifest.py
+    R->>O: approve this session,<br/>state and outputs
+    O->>O: state.py record stage_approval,<br/>registry-handoff
+    O->>O: gate.py check boolean-dynamics<br/>SESSION --outputs A B: passed
+    O->>O: verify_import_manifest.py
     O->>D: task with STAGE_GATE as first line
-    Note over G,D: the dispatch hook checks the records again before the run starts
+    Note over O,D: the dispatch hook checks the records again before the run starts
 ```
 
 ## MaBoSS to PhysiCell
@@ -71,26 +65,21 @@ sequenceDiagram
 sequenceDiagram
     actor R as You
     participant O as Orchestrator
-    participant S as boolean-dynamics-modeler
-    participant M as MaBoSS server
-    participant C as Capture scripts
+    participant S as boolean-dynamics-modeler<br/>with the MaBoSS server
     participant V as Two reviewers
-    participant G as Gate
     participant D as multicellular-configurator
-    R->>O: sign off the results, authorize the export
-    O->>S: new run, same approved NeKo handoff and edits
-    S->>M: import, repeat edits, export BND, CFG and manifest
-    S-->>O: report with the same model revision
-    O->>C: recover.py, then record_maboss_physicell_handoff.py
+    R->>O: sign off the results,<br/>authorize the export
+    O->>S: new run, same approved<br/>NeKo handoff and edits
+    S-->>O: report with the same model revision:<br/>BND, CFG and manifest exported
+    O->>O: recover.py, then<br/>record_maboss_physicell_handoff.py
     O->>V: capture path and sha256
-    V-->>O: scientific review and reproducibility audit
+    V-->>O: scientific review and<br/>reproducibility audit
     O->>O: state.py record stage_review
-    R->>O: approve this session, model revision and outputs
-    O->>O: state.py record stage_approval, registry-handoff
-    O->>G: gate.py check multicellular SESSION --outputs A B
-    G-->>O: passed
+    R->>O: approve this session,<br/>model revision and outputs
+    O->>O: state.py record stage_approval,<br/>registry-handoff
+    O->>O: gate.py check multicellular<br/>SESSION --outputs A B: passed
     O->>D: task with STAGE_GATE as first line
-    Note over G,D: its exported configuration is captured and reviewed in the same way
+    Note over O,D: its exported configuration is captured and reviewed in the same way
 ```
 
 ## What the gate checks before a dispatch

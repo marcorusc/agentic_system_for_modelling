@@ -6,8 +6,7 @@ Planned releases, in order. Versions are indicative and may be reordered as work
 timeline
     title Releases
     section Released
-        1.2.0 (November 2026) : Data layer : Data to PhysiCell
-        1.2.1 (November 2026) : Hardening : macOS support
+        1.2.0 and 1.2.1 (November 2026) : Data layer : Data to PhysiCell : Hardening, macOS support
         1.3.0 (December 2026) : Backend 2.6.0 : Exact version pins : Live orchestration tests
         1.3.1 (December 2026) : Backend 2.7.1
     section Planned

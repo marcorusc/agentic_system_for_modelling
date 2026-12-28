@@ -43,3 +43,16 @@
 
 /* Draft marker for pages the researcher will rewrite. */
 .md-typeset .draft-note { border-left: 4px solid #0891b2; background: var(--asm-tint); padding: .5rem .8rem; font-size: .72rem; }
+
+/* Wider page: the table of contents sits in the left navigation (toc.integrate),
+   so diagrams, figures and tables get the freed width. */
+.md-grid {
+  max-width: 74rem;
+}
+
+/* Four cards: two rows of two, not three and an orphan. */
+@media screen and (min-width: 45em) {
+  .md-typeset .grid.cards:has(> ul > li:nth-child(4):last-child) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

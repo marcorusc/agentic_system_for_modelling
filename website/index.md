@@ -69,25 +69,12 @@ flowchart LR
 ## How it works, in one picture
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart LR
     R([You]) <--> O[Orchestrator<br/>plans, asks, records<br/>has no modelling tools]
+    O --> SP["<b>Specialists</b><br/>network-curator · NeKo<br/>literature-reviewer · PubMed<br/>boolean-dynamics-modeler · MaBoSS<br/>ode-modeler · BioMASS<br/>multicellular-configurator · PhysiCell<br/>data-analyst · guarded scripts"]
+    O --> RV["<b>Reviewers</b><br/>scientific-reviewer · read-only<br/>reproducibility-auditor · read-only"]
     O <--> F[(State files,<br/>runs, evidence)]
-    subgraph Specialists
-        direction TB
-        NC[network-curator · NeKo]
-        LR[literature-reviewer · PubMed]
-        BD[boolean-dynamics-modeler · MaBoSS]
-        OD[ode-modeler · BioMASS]
-        MC[multicellular-configurator · PhysiCell]
-        DA[data-analyst · guarded scripts]
-    end
-    subgraph Reviewers
-        direction TB
-        SR[scientific-reviewer · read-only]
-        RA[reproducibility-auditor · read-only]
-    end
-    O --> Specialists
-    O --> Reviewers
     classDef you fill:#e6f4f7,stroke:#0e7490,color:#155e75;
     class R you;
 ```

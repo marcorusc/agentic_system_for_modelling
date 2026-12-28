@@ -52,6 +52,12 @@ Diagram (flowchart, sequenceDiagram, stateDiagram-v2, timeline and gantt are ava
         A[Question] --> B[Network]
     ```
 
+A diagram wider than the text column is shrunk to fit, so keep it narrow: at most five
+boxes in a row, labels broken with `<br/>`, at most five participants in a sequence
+diagram. A longer chain goes in two labelled rows (`flowchart TB` with two subgraphs, each
+`direction LR`, linked subgraph to subgraph: an edge between a node inside and a node
+outside makes Mermaid ignore the row direction). Four cards are laid out two by two.
+
 Tabs (use the same labels everywhere: "Claude Code", "Codex"):
 
     === "Claude Code"
