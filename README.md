@@ -38,8 +38,8 @@ What it does **not** do: it does not run PhysiCell simulations (it produces
 configuration, and the `physicell-build` skill compiles a project ready to run), it does not treat successful execution
 as biological validation, and it never invents units, parameter values or citations.
 ODE work additionally requires the ODE readiness check to pass for the pinned
-backend, and to be rerun after any backend or transport change. For 2.7.0 both of its
-steps, the real-backend smoke test and the live isolation check, passed on 2026-12-24 in a
+backend, and to be rerun after any backend or transport change. For 2.7.1 both of its
+steps, the real-backend smoke test and the live isolation check, passed on 2026-12-28 in a
 test checkout ([ODE workflow](docs/ode-workflow.md#ode-readiness-check)); run it again in
 your own checkout after setup.
 

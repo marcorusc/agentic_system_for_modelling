@@ -87,8 +87,24 @@ review and approval, as any re-export does. Captures made on 2.6.0 stay valid.
   error on 2.7.0 and return normally on 2.6.0 and 2.7.1.
 - A real 2.7.0 BioMASS export was refused by `model_zip.introspect` before the fix and
   accepted after it; the same export on 2.6.0 is still accepted.
-- Not run: `tests/integration/data_smoke.py` (it uses the data environment; the data
-  layer does not call the modelling servers). Not tested: macOS (CI only).
+- Live pipelines on toy models, with headless orchestrator sessions in a configured
+  checkout (plugin-mode launches):
+  - ODE pipeline on 2.7.0 (data, network, ODE model, calibration job, application of
+    the accepted values, hold-out scoring): completed with no blocking review finding.
+    The calibrated values and the hold-out score equal those of the same pipeline on
+    2.6.0.
+  - PhysiCell pipeline on 2.7.0: stopped at the handoff error described above.
+  - ODE readiness check on 2.7.1 (2026-12-28): passed.
+  - PhysiCell pipeline on 2.7.1 (data, network build, restore from the captured SIF
+    and export, MaBoSS runs and export, PhysiCell discovery, stage A, stage B,
+    compile-only build of PhysiCell 1.14.2): completed. The four handoff tools returned
+    normally, the stage-B verification passed on an export with the written steepness
+    10 and a single rules ruleset, and none of the eight reviews had a blocking
+    finding.
+- Not run: the ODE pipeline on 2.7.1 (2.7.1 changes only the results of the four
+  Boolean handoff tools; the BioMASS smoke tests and the readiness check were run on
+  it). `tests/integration/data_smoke.py` (it uses the data environment; the data layer
+  does not call the modelling servers). Not tested: macOS (CI only).
 
 ## 1.3.0 — 2026-12-23
 

@@ -3,7 +3,7 @@
 **Document status:** describes how measured data drive the BioMASS ODE layer through a
 checked mapping and a portable calibration job (Claude Code only, sub-project 3), tested
 with Claude Code 2.1.311, `mcp-biomodelling-servers` 2.5.2 and `biomass` 0.14.0; the unit suites
-and the end-to-end smoke test were rerun on 2.6.0 with `biomass` 0.15.0 (2026-12-21) and 0.15.1 (2026-12-23), now the pin, and on 2.7.0 (2026-12-24). For the
+and the end-to-end smoke test were rerun on 2.6.0 with `biomass` 0.15.0 (2026-12-21) and 0.15.1 (2026-12-23), now the pin, on 2.7.0 (2026-12-24) and on 2.7.1 (2026-12-28). For the
 step-by-step procedure, see [ODE workflow](ode-workflow.md); for the data analyst, see
 [data workflow](data-workflow.md); for the typed handoffs this builds on, see the
 [data-to-model handoffs architecture](data-to-model-handoffs-architecture.md). Where this

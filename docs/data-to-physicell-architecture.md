@@ -4,7 +4,7 @@
 design (stage A) and an approved projection (stage B), plus a build skill (Claude Code only,
 sub-project 4). Tested with Claude Code 2.1.311, `mcp-biomodelling-servers` 2.5.2 (PhysiCell
 and MaBoSS servers) and PhysiCell 1.14.2; the unit suites and the end-to-end smoke test were rerun on
-2.6.0 (2026-12-21), whose PhysiCell and MaBoSS server code is unchanged from 2.5.2, and on 2.7.0 (2026-12-24), which changes
+2.6.0 (2026-12-21), whose PhysiCell and MaBoSS server code is unchanged from 2.5.2, and on 2.7.0 (2026-12-24) and 2.7.1 (2026-12-28), which change
 the exported files (section 8). For the step-by-step procedure, see
 [data workflow](data-workflow.md#data-to-physicell); for the typed handoffs and approvals this
 extends, see the [data-to-model handoffs](data-to-model-handoffs-architecture.md) and
