@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{# Review deployment: keep search engines away and tell readers it is a draft.
+   Remove both blocks when the site is released. #}
+{% block extrahead %}
+  <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block announce %}
+  Draft documentation under review. Pages may change; please send comments to the maintainers.
+{% endblock %}

@@ -109,6 +109,7 @@ repository files, so they cannot go out of date silently.
 | Check them (exit 1 and a list of stale pages) | `python3 scripts/site/generate.py --check` |
 | Refresh the tool lists after a backend change | `scripts/site/snapshot_tools.py`, run with the pinned backend, writes `scripts/site/data/tools-<version>.json` |
 | Preview the site | `uvx --from mkdocs-material==9.8.3 mkdocs serve` |
+| Publish the site to GitHub Pages (the `gh-pages` branch) | `uvx --from mkdocs-material==9.8.3 mkdocs gh-deploy` |
 
 Never edit between the `BEGIN GENERATED` and `END GENERATED` markers: change the source
 file and run the generator. `tests/site/test_generate.py` fails when a committed page is stale.

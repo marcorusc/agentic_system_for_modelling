@@ -115,7 +115,7 @@ that branch is merged.
 ### The walkthrough
 
 It follows the toy p53-MDM2 model through both branches, with the artifacts of the live
-runs of December 2026 (`~/projects/agentic-live-tests/report-2026-12-23/figures`), each
+runs of December 2026 (the figures of the test report of 2026-12-23, kept outside the repository), each
 under a note that it is a software test on synthetic tables. Every stage page has the
 same four parts: what you ask, what the agents do, what you decide, what is written.
 A real biological case replaces the toy when one exists (roadmap: "a worked example").

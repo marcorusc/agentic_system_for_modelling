@@ -1,4 +1,5 @@
 site_name: Agentic system for biological modelling
+site_url: https://marcorusc.github.io/agentic_system_for_modelling/
 site_description: A governed, agent-driven workflow from a biological question to network, Boolean, ODE and multicellular models.
 repo_url: https://github.com/marcorusc/agentic_system_for_modelling
 repo_name: marcorusc/agentic_system_for_modelling
@@ -10,6 +11,7 @@ exclude_docs: |
 
 theme:
   name: material
+  custom_dir: scripts/site/overrides
   palette:
     scheme: default
     primary: custom
