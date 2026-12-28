@@ -38,6 +38,12 @@ Boolean-model simulation, `export_neko_handoff` hands off to
    `database` explicitly (since 2.6.0 it is unset by default, which still means
    OmniPath). `universe_id` replaces `database` only for a Universe the brief
    authorizes (section "Prepared Universes"); never pass both.
+   A build from seeds is never "no completion": the `create_network` call
+   itself runs `complete_connection` among the seeds with those values, and
+   the history records it as its own state. Only a SIF import runs none.
+   When the brief asks for a build without completion, open the report with
+   this: the build call ran the built-in completion, and no separate
+   connection call was made.
    Seeds missing from the database are dropped without appearing in the
    tool result; check coverage with `analyze_gene_set(genes=[...])` and
    report every requested gene that is absent.

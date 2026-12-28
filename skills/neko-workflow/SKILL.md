@@ -117,7 +117,9 @@ before any explicitly authorized repair; do not silently change policy to shrink
 sign-record totals; ties do not establish a sign and missing consensus fields
 resolve to undefined. It never implies multiple databases or higher confidence.
 A SIF import reports imported topology separately from later construction and runs
-no connection completion. Preserve the original identifiers/reference columns and
+no connection completion. A build from seeds always does: `create_network` itself
+runs `complete_connection` among the seeds, so never report it as "no completion".
+Preserve the original identifiers/reference columns and
 inspect imported counts/history before assuming equivalence. Path results are
 bounded (`max_paths`); no path within a bound does not establish disconnection.
 BNET export failures name offending node IDs/rows: report them, never silently
