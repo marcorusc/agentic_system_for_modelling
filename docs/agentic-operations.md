@@ -392,7 +392,7 @@ origin, rationale and supplied PMIDs in the network history, separately from
 database evidence. A missing PMID stays empty; it is never filled in.
 
 Use provenance tags database-default, literature-derived, manual-literature,
-fitted-for-dynamics and readout as defined in CLAUDE.md. Orchestrator-authored inputs
+data-derived, data-calibrated, fitted-for-dynamics and readout as defined in CLAUDE.md. Orchestrator-authored inputs
 live under `runs/orchestrator/<purpose>/`, with CHANGES.md containing original
 path/hash, exact ordered edits, evidence/PMIDs, authorization, output path/hash and
 reproducible command or patch. Biological values are not inferred from signed edges.

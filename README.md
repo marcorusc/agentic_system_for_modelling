@@ -70,7 +70,7 @@ flowchart LR
   this before Claude starts the MaBoSS or PhysiCell specialist.
 - **Provenance tags.** Every final rule and manual edge is labelled in
   `DECISIONS.md`: `database-default`, `literature-derived`, `manual-literature`,
-  `fitted-for-dynamics` or `readout`.
+  `data-derived`, `data-calibrated`, `fitted-for-dynamics` or `readout`.
 - **Sessions.** NeKo, MaBoSS, PhysiCell and BioMASS each issue their own session ID.
   `CURRENT_STATE.md` keeps an append-only registry linking every session to the
   upstream session it was derived from.
