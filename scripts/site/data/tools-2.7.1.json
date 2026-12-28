@@ -1,0 +1,494 @@
+{
+ "BioMASS": [
+  {
+   "name": "build_reactions",
+   "summary": "Construct or edit reactions from a conversation, network, or existing file."
+  },
+  {
+   "name": "clean_generated_files",
+   "summary": "Delete generated artifacts while preserving authoring state and source lineage."
+  },
+  {
+   "name": "close_session",
+   "summary": "Close a session, retaining its authoring snapshot and artifacts on disk."
+  },
+  {
+   "name": "configure_model",
+   "summary": "Configure observables, numerical defaults, conditions, time, and unit provenance."
+  },
+  {
+   "name": "create_session",
+   "summary": "Create an isolated, durable BioMASS authoring session."
+  },
+  {
+   "name": "export_model_bundle",
+   "summary": "Export a selected revision, evidence, graphs, runs, and reproduction script."
+  },
+  {
+   "name": "export_model_graph",
+   "summary": "Export BioMASS's directed species projection as DOT."
+  },
+  {
+   "name": "generate_model",
+   "summary": "Generate a new immutable BioMASS revision from the current authoring state."
+  },
+  {
+   "name": "import_neko_handoff",
+   "summary": "Verify and import a NeKo network and its complete reference provenance."
+  },
+  {
+   "name": "import_text",
+   "summary": "Import or replace standalone text and its line provenance atomically."
+  },
+  {
+   "name": "import_text_file",
+   "summary": "Read a Text2Model file verbatim for expansion or editing with build_reactions."
+  },
+  {
+   "name": "inspect_model",
+   "summary": "Inspect authoring state, evidence, retained revisions, and edge coverage."
+  },
+  {
+   "name": "inspect_reactions",
+   "summary": "Inventory stable reaction IDs, text lines, and generated parameter names."
+  },
+  {
+   "name": "list_artifact_sessions",
+   "summary": "Discover artifact sessions saved on disk across server restarts."
+  },
+  {
+   "name": "list_generated_files",
+   "summary": "List all nested session artifacts, including snapshots and diagnostics."
+  },
+  {
+   "name": "list_sessions",
+   "summary": "List active sessions and current generated revisions."
+  },
+  {
+   "name": "restore_session",
+   "summary": "Restore authoring state from a previously created BioMASS session."
+  },
+  {
+   "name": "run_simulation",
+   "summary": "Run bounded exploratory simulation, recording every condition's numerical values."
+  },
+  {
+   "name": "set_evidence",
+   "summary": "Store agent-extracted evidence, including contradictory or inaccessible sources."
+  },
+  {
+   "name": "set_reactions",
+   "summary": "Replace the COMPLETE ordered reaction list, retaining prior records explicitly."
+  },
+  {
+   "name": "validate_model",
+   "summary": "Report syntax and optional generation validity independently of scientific validity."
+  },
+  {
+   "name": "visualize_model",
+   "summary": "Visualize a generated species graph without requiring simulation or calibration."
+  }
+ ],
+ "MaBoSS": [
+  {
+   "name": "bnet_to_bnd_and_cfg",
+   "summary": "Convert a BNET file to MaBoSS BND and CFG files."
+  },
+  {
+   "name": "build_simulation",
+   "summary": "Load a MaBoSS simulation from BND and CFG files into the session."
+  },
+  {
+   "name": "change_maboss_rule",
+   "summary": "Change the Boolean rule for a specific node in the MaBoSS simulation network."
+  },
+  {
+   "name": "clean_generated_files",
+   "summary": "Remove all artifact files (BND, CFG, PNG, \u2026) for the given session."
+  },
+  {
+   "name": "create_session",
+   "summary": "Create a new MaBoSS session."
+  },
+  {
+   "name": "delete_session",
+   "summary": "Delete a MaBoSS session and optionally its artifact files."
+  },
+  {
+   "name": "edit_maboss_readouts",
+   "summary": "Add/update explicitly approved summary nodes; regulators must be core nodes."
+  },
+  {
+   "name": "export_handoff_bundle",
+   "summary": "Pack a verified handoff, its NeKo parent and all referenced files into one JSON value."
+  },
+  {
+   "name": "export_maboss_bnd_cfg",
+   "summary": "Export the current in-memory MaBoSS simulation to .bnd and .cfg files."
+  },
+  {
+   "name": "export_maboss_handoff",
+   "summary": "Export an integrity-protected MaBoSS-to-PhysiCell handoff."
+  },
+  {
+   "name": "get_maboss_initial_state",
+   "summary": "Return the current initial state probability configuration of the MaBoSS simulation."
+  },
+  {
+   "name": "get_maboss_logical_rules",
+   "summary": "Return the Boolean logical rules of the loaded MaBoSS network."
+  },
+  {
+   "name": "get_maboss_mutations",
+   "summary": "Return the mutation settings currently applied to the MaBoSS network."
+  },
+  {
+   "name": "get_maboss_nodes",
+   "summary": "Return the list of node names in the loaded MaBoSS network."
+  },
+  {
+   "name": "get_simulation_result",
+   "summary": "Read a bounded saved run, including after restart. Omit run_id for latest ordinary run."
+  },
+  {
+   "name": "import_neko_handoff",
+   "summary": "Verify, convert, and atomically load a typed NeKo handoff."
+  },
+  {
+   "name": "list_artifact_sessions",
+   "summary": "List all MaBoSS sessions that have artifact files on disk (including past server runs)."
+  },
+  {
+   "name": "list_generated_files",
+   "summary": "List all artifact files (BND, CFG, PNG, \u2026) for a session or across all sessions."
+  },
+  {
+   "name": "list_sessions",
+   "summary": "List all active MaBoSS sessions with their simulation and result status."
+  },
+  {
+   "name": "run_simulation",
+   "summary": "Execute the loaded MaBoSS simulation and store the result in the session."
+  },
+  {
+   "name": "set_default_session",
+   "summary": "Set the default (active) MaBoSS session used when session_id is omitted in other tools."
+  },
+  {
+   "name": "set_maboss_initial_state",
+   "summary": "Set initial state probabilities for one or more nodes in the MaBoSS simulation."
+  },
+  {
+   "name": "set_maboss_output_nodes",
+   "summary": "Set which nodes are treated as outputs in the MaBoSS simulation."
+  },
+  {
+   "name": "simulate_mutation",
+   "summary": "Run an explicitly requested mutant copy and preserve its exact inputs/results."
+  },
+  {
+   "name": "update_maboss_parameters",
+   "summary": "Update one or more MaBoSS simulation parameters, or list current values."
+  },
+  {
+   "name": "visualize_network_trajectories",
+   "summary": "Plot a saved run without engine execution; retain every plot variant."
+  }
+ ],
+ "NeKo": [
+  {
+   "name": "add_nodes",
+   "summary": "Add one or more gene nodes to the current network in a single call."
+  },
+  {
+   "name": "analyze_connectivity",
+   "summary": "Report isolated (0-edge) nodes AND the full connected-component partition."
+  },
+  {
+   "name": "analyze_gene_set",
+   "summary": "Audit a requested gene set without exporting or modifying the network."
+  },
+  {
+   "name": "apply_global_connection",
+   "summary": "Apply a whole-network closure strategy to resolve missing edges."
+  },
+  {
+   "name": "bridge_components",
+   "summary": "Connect two named groups of genes (e.g. two disconnected components) together."
+  },
+  {
+   "name": "clean_generated_files",
+   "summary": "Delete all exported artifact files (SIF, BNET) for the given session."
+  },
+  {
+   "name": "compare_network_states",
+   "summary": "Compare two saved topologies without changing the checked-out state."
+  },
+  {
+   "name": "connect_targeted_nodes",
+   "summary": "Integrate specific gene(s) into the existing network (upstream regulators or a dense subgroup)."
+  },
+  {
+   "name": "create_network",
+   "summary": "Build a NeKo gene regulatory network from seed genes and/or a SIF file."
+  },
+  {
+   "name": "create_session",
+   "summary": "Create a new isolated modelling session (always call before create_network)."
+  },
+  {
+   "name": "create_universe",
+   "summary": "Prepare a reusable, fixed Universe without building or replacing a network."
+  },
+  {
+   "name": "delete_session",
+   "summary": "Permanently delete a session and its in-memory network."
+  },
+  {
+   "name": "edit_interactions",
+   "summary": "Apply authorized add/set_effect edits atomically; no implicit nodes or export."
+  },
+  {
+   "name": "export_biomass_handoff",
+   "summary": "Export the curated graph with complete references and available mechanisms."
+  },
+  {
+   "name": "export_handoff_bundle",
+   "summary": "Pack a verified handoff and every file it references into one JSON value."
+  },
+  {
+   "name": "export_neko_handoff",
+   "summary": "Export a versioned, integrity-protected NeKo-to-MaBoSS handoff."
+  },
+  {
+   "name": "export_network",
+   "summary": "Export the current network to SIF or BNET format."
+  },
+  {
+   "name": "filter_interactions",
+   "summary": "Filter interactions by effect, scalar endpoints, or a node set."
+  },
+  {
+   "name": "find_paths",
+   "summary": "Find and display all directed paths between two genes up to maxlen edges."
+  },
+  {
+   "name": "get_references",
+   "summary": "Show literature references for interactions involving one or two genes."
+  },
+  {
+   "name": "inspect_universe",
+   "summary": "Return only dimensions, source/filter flags and bounded warnings; no rows."
+  },
+  {
+   "name": "list_artifact_sessions",
+   "summary": "List all NeKo sessions that have artifact files on disk (including past server runs)."
+  },
+  {
+   "name": "list_bnet_files",
+   "summary": "List names of all .bnet files in the session artifact directory (newline-separated)."
+  },
+  {
+   "name": "list_genes_and_interactions",
+   "summary": "Return a Markdown table of all nodes and directed edges in the network."
+  },
+  {
+   "name": "list_network_history",
+   "summary": "List exact state IDs and branch relationships for the current network."
+  },
+  {
+   "name": "list_sessions",
+   "summary": "List all active sessions with network presence and basic node/edge counts."
+  },
+  {
+   "name": "navigate_network_history",
+   "summary": "Move through NeKo's branching history while preserving saved states."
+  },
+  {
+   "name": "preview_connection_impact",
+   "summary": "Preview possible repairs for a disconnected network without mutating it."
+  },
+  {
+   "name": "remove_bimodal_interactions",
+   "summary": "Remove all bimodal (simultaneously activating and inhibiting) edges from the network."
+  },
+  {
+   "name": "remove_gene",
+   "summary": "Remove a gene node (and all its edges) from the current network."
+  },
+  {
+   "name": "remove_interaction",
+   "summary": "Remove a directed edge A -> B from the network (does not affect B -> A if it exists)."
+  },
+  {
+   "name": "remove_undefined_interactions",
+   "summary": "Remove all edges whose Effect is 'undefined' (unknown sign) from the network."
+  },
+  {
+   "name": "reset_network",
+   "summary": "Discard the current network in the session without deleting the session itself."
+  },
+  {
+   "name": "set_default_params",
+   "summary": "Persist completion defaults used by previews and later connection calls."
+  },
+  {
+   "name": "set_default_session",
+   "summary": "Set the default session used when session_id is omitted in other tool calls."
+  },
+  {
+   "name": "set_network_history_limit",
+   "summary": "Configure optional NeKo history pruning for this session."
+  },
+  {
+   "name": "status",
+   "summary": "Return a one-line session summary: session ID, node count, edge count."
+  }
+ ],
+ "PhysiCell": [
+  {
+   "name": "add_physiboss_input_link",
+   "summary": "Create an input link from a PhysiCell signal to a MaBoSS boolean node."
+  },
+  {
+   "name": "add_physiboss_model",
+   "summary": "Integrate a PhysiBoSS boolean network model into a cell type."
+  },
+  {
+   "name": "add_physiboss_output_link",
+   "summary": "Map a Boolean node to a cell behavior and return the stored mapping."
+  },
+  {
+   "name": "add_single_cell_rule",
+   "summary": "Add a signal-behaviour rule that makes cells respond to environmental cues."
+  },
+  {
+   "name": "add_single_cell_type",
+   "summary": "Add a cell type (cancer, immune, fibroblast, etc.) to the simulation."
+  },
+  {
+   "name": "add_single_substrate",
+   "summary": "Add a chemical substrate (oxygen, glucose, drug, etc.) to the simulation environment."
+  },
+  {
+   "name": "analyze_biological_scenario",
+   "summary": "Store a biological scenario description to provide context for subsequent simulation setup."
+  },
+  {
+   "name": "analyze_loaded_configuration",
+   "summary": "Show an overview of the loaded XML configuration with modification instructions."
+  },
+  {
+   "name": "apply_physiboss_mutation",
+   "summary": "Fix a MaBoSS boolean node to a constant value, simulating a genetic mutation."
+  },
+  {
+   "name": "clean_generated_files",
+   "summary": "Remove all artifact files (XML, CSV, etc.) for the active session."
+  },
+  {
+   "name": "configure_cell_parameters",
+   "summary": "Inspect or patch stored volume, motility, death and existing cycle transitions."
+  },
+  {
+   "name": "configure_physiboss_settings",
+   "summary": "Patch timing, fractional stochasticity and inheritance on an attached model."
+  },
+  {
+   "name": "configure_simulation_inputs",
+   "summary": "Store explicitly typed parameters or register an existing x,y,z,type CSV."
+  },
+  {
+   "name": "create_session",
+   "summary": "Create a new PhysiCell simulation session."
+  },
+  {
+   "name": "create_simulation_domain",
+   "summary": "Create the spatial and temporal framework for a PhysiCell simulation."
+  },
+  {
+   "name": "delete_session",
+   "summary": "Delete a simulation session and all its state permanently."
+  },
+  {
+   "name": "export_cell_rules_csv",
+   "summary": "Export cell signal-behaviour rules to a CSV file in the session artifact directory."
+  },
+  {
+   "name": "export_configuration_bundle",
+   "summary": "Save a unique ZIP with XML, supported inputs, checksums and working-directory instructions."
+  },
+  {
+   "name": "export_xml_configuration",
+   "summary": "Export the complete PhysiCell configuration to an XML file in the session artifact directory."
+  },
+  {
+   "name": "get_available_cycle_models",
+   "summary": "List all available PhysiCell cell cycle models with their identifiers."
+  },
+  {
+   "name": "get_help",
+   "summary": "Return the same workflow guide exposed as a prompt and resource."
+  },
+  {
+   "name": "get_maboss_context",
+   "summary": "Return all stored MaBoSS contexts or select one target cell type."
+  },
+  {
+   "name": "get_simulation_summary",
+   "summary": "Return a comprehensive summary of the current simulation configuration."
+  },
+  {
+   "name": "get_workflow_status",
+   "summary": "Return the current workflow status and recommended next steps."
+  },
+  {
+   "name": "import_maboss_handoff",
+   "summary": "Verify and atomically attach a typed MaBoSS handoff through PhysiBoSS."
+  },
+  {
+   "name": "list_all_available_behaviors",
+   "summary": "List all PhysiCell behaviours that can be controlled by cell rules."
+  },
+  {
+   "name": "list_all_available_signals",
+   "summary": "List all PhysiCell signals that can be used in cell rules."
+  },
+  {
+   "name": "list_artifact_sessions",
+   "summary": "List all PhysiCell sessions that have artifact files on disk (including past server runs)."
+  },
+  {
+   "name": "list_generated_files",
+   "summary": "List PhysiCell artifact files (XML/CSV) for the active session."
+  },
+  {
+   "name": "list_loaded_components",
+   "summary": "Inspect stored components in created or imported configurations, including substrate origins."
+  },
+  {
+   "name": "list_sessions",
+   "summary": "List all active simulation sessions with their status and progress."
+  },
+  {
+   "name": "load_xml_configuration",
+   "summary": "Load an existing PhysiCell XML configuration file into the current session."
+  },
+  {
+   "name": "set_default_session",
+   "summary": "Switch the default session used by subsequent tool calls."
+  },
+  {
+   "name": "set_maboss_context",
+   "summary": "Store MaBoSS model context for integration into a PhysiCell simulation."
+  },
+  {
+   "name": "set_substrate_interaction",
+   "summary": "Patch a cell type's secretion and uptake rates for one substrate."
+  },
+  {
+   "name": "validate_xml_file",
+   "summary": "Validate a PhysiCell XML configuration file without loading it."
+  }
+ ]
+}

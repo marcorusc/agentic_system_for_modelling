@@ -1,3 +1,20 @@
 # Skills
 
-In preparation.
+<!-- BEGIN GENERATED: table -->
+| Skill | Preloaded into | Claude Code | Codex | Purpose |
+|---|---|---|---|---|
+| `biomass-workflow` | `ode-modeler` | yes | yes | Route authorized ODE construction, Text2Model editing, BioMASS validation, provisional candidate preservation and approved exploratory simulation through the isolated ODE specialist. |
+| `biomodelling-orchestrator` | the main session, on demand | no | yes | Coordinate this repository's staged biological-modelling workflow, specialist routing, approvals, lineage, and durable state. Use for end-to-end model work or deciding the next permitted stage. |
+| `checkpoint-model` | the main session, on demand | yes | yes | Checkpoints the biological modelling project before compaction, clearing, stage transition, or session exit. |
+| `data-workflow` | `data-analyst` | yes | no | Operational guide for the data-analyst specialist (sessions, command allowlist, vendored guide index, output and proposal templates). Preloaded into data-analyst; the main session delegates data work to that agent instead of loading this skill. |
+| `maboss-workflow` | `boolean-dynamics-modeler` | yes | yes | Operational guide for the MaBoSS MCP server — sessions, loading a BNET or NeKo handoff, inspecting nodes/rules/rates, restricting output nodes, summary readouts, running and analysing durable simulation runs, mutation studies, and debugging slow or hanging runs. Preloaded into the boolean-dynamics-modeler subagent; in the main session, delegate MaBoSS work to boolean-dynamics-modeler instead of loading this skill. |
+| `model-archive` | the main session, on demand | yes | yes | Create a named, Git-backed archive of the current biological-model state. Use only when the user explicitly invokes /model-archive and supplies an archive name. |
+| `model-list` | the main session, on demand | yes | yes | List the currently loaded biological-model attempt and named Git-backed archives. Use only when the user invokes /model-list or asks which model states are available. |
+| `model-restart` | the main session, on demand | yes | yes | Safely discard the current modelling direction and reset scientific state to pristine templates. Use only when the user explicitly invokes /model-restart. |
+| `model-restore` | the main session, on demand | yes | yes | Restore a named biological-model archive without rolling back agent configuration or inputs. Use only when the user explicitly invokes /model-restore with an archive name. |
+| `neko-workflow` | `network-curator` | yes | yes | Operational guide for the NeKo MCP server — session/network creation, connectivity auditing, connection strategies (connect_targeted_nodes, bridge_components, apply_global_connection), history navigation, export, and debugging exploded or disconnected networks. Preloaded into the network-curator subagent; in the main session, delegate NeKo work to network-curator instead of loading this skill. |
+| `physicell-build` | the main session, on demand | yes | no | Set up and compile PhysiCell (template, template_BM or physiboss-tutorial) from a pinned release, optionally with a verified captured configuration copied in. Use when the researcher asks to set up, install or compile PhysiCell. Orchestrator only; no specialist. |
+| `physicell-workflow` | `multicellular-configurator` | yes | yes | Operational guide for the PhysiCell MCP server — domain, substrate, and cell-type setup, parameter and substrate-interaction patches, signal-behavior rules, PhysiBoSS integration, and XML/cell-rules export. Preloaded into the multicellular-configurator subagent; in the main session, delegate PhysiCell work to multicellular-configurator instead of loading this skill. |
+| `review-literature-evidence` | `literature-reviewer` | yes | yes | Reviews PubMed evidence for biological interactions and model assumptions using an explicit evidence matrix. |
+| `validate-stage` | the main session, on demand | yes | yes | Coordinates independent scientific review and reproducibility audit before approving a modelling-stage transition. |
+<!-- END GENERATED: table -->
