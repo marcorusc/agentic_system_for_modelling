@@ -480,7 +480,7 @@ line. It records the missing invocation through the normal recorder, which also 
 `report.md`, and is a no-op (`already-recorded`) when the hook did fire. In both cases it
 then saves the run's server exports (NeKo SIF/history, MaBoSS BND/CFG and run manifests with
 their node-marginal trajectories and engine inputs, PhysiCell XML and bundles) to `runs/<specialist>/<session>/exports/<agentId>/` with an `exports.json` hash
-manifest, since each MCP server and its sessions end with the run; rerunning it captures
+manifest, since each MCP server and its NeKo, MaBoSS or PhysiCell sessions end with the run; rerunning it captures
 exports for older runs that have no `exports/` directory yet; an existing capture is never
 amended (details in the capture README). data-analyst uses `receive.py`,
 which calls it.
