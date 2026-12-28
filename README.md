@@ -402,10 +402,11 @@ a restore; specialists rebuild runtime state from handoffs and artifacts.
 python scripts/run_tests.py
 ```
 
-Runs the Codex, Claude and setup suites (120 s limit each) with no modelling server,
-credentials or third-party packages; backend-dependent contract tests skip. With the
-released backend installed (`pip install mcp-biomodelling-servers==2.7.1
-nekomata==1.11.0`) they run as well. CI runs both on Python 3.11 and 3.13, plus a job
+Runs the Codex, Claude, setup and data suites (300 s limit each) with no modelling
+server, credentials or third-party packages; backend-dependent contract tests skip.
+With the released backend installed (`pip install mcp-biomodelling-servers==2.7.1
+nekomata==1.11.0`) they run as well. CI runs both on Python 3.11 and 3.13 (the suites
+without a backend on Linux and macOS, with the released backend on Linux), plus a job
 that starts every server through the plugin launch and runs the real-backend BioMASS
 smoke test (`tests/integration/biomass_smoke.py`).
 
