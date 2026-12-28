@@ -34,7 +34,7 @@ other agents are on [the team](index.md) page.
 | Validates what comes back | Recovers the recorded run, then validates, relocates, hashes and indexes the exports with the capture scripts |
 | Obtains your decisions | Topology and rule changes, readouts and rates, conclusive exports and stage transitions are recorded in `DECISIONS.md` with your words |
 | Controls every stage transition | Both independent reviews, your approval of the exact session and outputs, then the gate |
-| Writes the shared state | It is the only writer of the state files, through `scripts/state.py` ([state files](../workspace/state-files.md)) |
+| Writes the shared state | It is the only writer of the state files: records, registry and validation results through `scripts/state.py`, the specification files by direct edit ([state files](../workspace/state-files.md)) |
 
 ## What it never does
 
@@ -65,7 +65,7 @@ More on this loop: [reviews and approvals](../walkthrough/reviews.md) and [hando
 |---|---|
 | `scripts/state.py` | Checked, atomic edits of decisions, registry, validation and checkpoints, from JSON input files |
 | `scripts/gate.py check <stage> <session> --outputs ...` | Fails closed on an unreviewed, unapproved or stale downstream request |
-| `scripts/capture/recover.py` | After each specialist or reviewer run: recovers the recorded invocation and copies the server exports |
+| `scripts/capture/recover.py` | After each modelling-specialist or reviewer run: recovers the recorded invocation and copies the server exports |
 | `scripts/capture/*.py` | Validate, relocate, hash and index server exports; `verify_import_manifest.py` confirms the manifest given to the next agent is the captured original |
 | `scripts/data/receive.py` | After a data-analyst run: validates the handoff before any proposal is shown |
 | `scripts/validate/*.py` | Read-only analyses of captured artifacts: declared criteria, fixed points, bounded attractors, readout exclusivity |

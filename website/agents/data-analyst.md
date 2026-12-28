@@ -24,8 +24,8 @@ flowchart LR
 <!-- END GENERATED: card -->
 
 A *session* is one folder, `runs/data-analyst/<session>/`, created for one invocation. A
-*proposal* is a table of suggested model inputs (seed genes, perturbations, validation
-targets). A *handoff* is the hashed summary of the session that the orchestrator validates
+*proposal* is a table of suggested model inputs (for example seed genes, perturbations or
+validation targets). A *handoff* is the hashed summary of the session that the orchestrator validates
 ([handoffs](../workspace/handoffs.md)).
 
 ## What it does

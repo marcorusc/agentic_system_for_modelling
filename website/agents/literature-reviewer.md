@@ -76,7 +76,8 @@ format and footer are in [agentic operations](https://github.com/marcorusc/agent
 
 ## An example brief
 
-The live tests of December 2026 recorded no literature-reviewer brief. This one is
+The run recorder does not keep literature-reviewer briefs, so the live tests of December
+2026 left none to quote. This one is
 **illustrative**: it follows the rules of the definition and the skill, on the toy network.
 
 ```text

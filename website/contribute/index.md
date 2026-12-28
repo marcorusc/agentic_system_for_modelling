@@ -86,8 +86,8 @@ Every script is listed with its purpose on the [Scripts](scripts.md) page.
 1. **Raise the pins** in `setup/dependencies.toml`, the four specialist launch lines, the
    install strings in the documentation and the release-version tests.
 2. **Recheck each workflow skill** against the live tool schemas of the new release and
-   update its "Operational snapshot" line. Setup checks that each snapshot version
-   matches the pin.
+   update the "Operational snapshot" line of the NeKo, MaBoSS and PhysiCell skills. Setup
+   checks that those three match the pin.
 3. **Run the checks:** the suites, the real-backend smoke tests and the ODE readiness check.
 4. **Run a live pipeline.** The handoff regression of server 2.7.0 was found this way,
    which is why 2.7.1 is pinned and 2.7.0 is not.

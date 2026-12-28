@@ -129,7 +129,7 @@ Boolean output drives one cell behaviour. Show me the design draft before any ru
 | Command | Effect | Changes files or Git? |
 |---|---|---|
 | `/checkpoint-model` | Validate provenance and save a stage checkpoint (local `model/*` branch only) | Yes |
-| `/validate-stage` | Independent scientific review and reproducibility audit before a transition | Review reports only |
+| `/validate-stage` | Independent scientific review and reproducibility audit before a transition | Review reports, then the review and approval records in `DECISIONS.md` and the handoff status in the registry |
 | `/review-literature-evidence` | Structured evidence-review procedure | Through the reviewer's reports |
 | `/model-list [--all]` | Show the current attempt, named archives and (with `--all`) recovery points | No |
 | `/model-archive <name>` | Commit and tag the current model state | Yes |

@@ -38,9 +38,10 @@ flowchart LR
   clients, and reinstall the Codex plugin after changing its skills.
 - To preload a skill, list it under `skills:` in the agent definition
   (`.claude/agents/<name>.md`).
-- A workflow skill opens with an "Operational snapshot" line naming the server version.
-  Setup checks it against the pin, so recheck the skill against the live tool schemas at
-  every backend change.
+- The NeKo, MaBoSS and PhysiCell workflow skills open with an "Operational snapshot" line
+  naming the server version. Setup checks those three against the pin; `biomass-workflow`
+  has no such line. Recheck every workflow skill against the live tool schemas at each
+  backend change.
 - A skill that only the user may start carries `disable-model-invocation: true`.
 - Tests pin strings in skills (`tests/codex/test_static_governance.py`,
   `tests/codex/test_ode_profiles_skills.py`). Run the suites, then

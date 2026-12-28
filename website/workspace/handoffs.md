@@ -133,17 +133,20 @@ with the same nodes and only interactions added, removed or sign-changed.
     The script refuses when nodes changed or a rule changed without an interaction. More than 5 changed
     interactions since the last full review, or any rule, readout or rate edit, need the full review.
 
-## Sessions end with the run
+## What survives a run
 
-Each specialist starts its own modelling server, and that server and its sessions end when the run ends.
-A later run is a new session that starts again from the captured files, not from the old session ID.
+Each specialist starts its own modelling server for one run. NeKo, MaBoSS and PhysiCell sessions end
+with that run: a later run is a new session that starts again from the captured files, not from the
+old session ID. A BioMASS session is kept by its server, so a later run can work in it again, for
+example to apply an approved calibration.
 
 | `scripts/capture/recover.py` saves | Where |
 |---|---|
 | The specialist's report, task, tool calls and transcript, if the recorder hook did not fire | `runs/<specialist>/<session-id>/report.md`, `invocation/<agent-id>/` |
 | NeKo SIF and history; MaBoSS BND, CFG and run files with trajectories; PhysiCell XML and bundles | `runs/<specialist>/<session-id>/exports/<agent-id>/`, hashes in `exports.json` |
 
-The orchestrator runs it after every specialist run, before any state write, and continues only on a
+The orchestrator runs it after every modelling-specialist and reviewer run (for the data-analyst,
+`receive.py` includes it), before any state write, and continues only on a
 `RECOVERED` line. Exact rules:
 [agentic operations](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/docs/agentic-operations.md)
 and the [capture guide](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/scripts/capture/README.md).

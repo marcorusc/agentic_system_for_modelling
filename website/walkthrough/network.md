@@ -107,7 +107,7 @@ artifact.
 
 ## Where each interaction comes from
 
-Every interaction of the final network carries a label in `DECISIONS.md`.
+Every final rule and every manually changed interaction carries a provenance label in `DECISIONS.md`.
 
 | Label | Meaning |
 |---|---|

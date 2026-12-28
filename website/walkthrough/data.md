@@ -65,7 +65,7 @@ A measurement or observation stated only in the conversation cannot be cited as 
 it as a file under `inputs/` first. The exact formats are in the
 [data workflow](https://github.com/marcorusc/agentic_system_for_modelling/blob/main/docs/data-workflow.md).
 
-## The four kinds of proposal
+## The proposals that reach a model
 
 | Proposal | Goes to | Used for |
 |---|---|---|
@@ -73,6 +73,9 @@ it as a file under `inputs/` first. The exact formats are in the
 | `perturbations` | MaBoSS | Conditions to simulate in the [Boolean model](boolean.md) |
 | `validation_targets` | MaBoSS | Results the Boolean model is expected to reproduce |
 | `ode_measurements` | BioMASS | Measurements to fit [ODE parameters](ode.md), each row marked `fit` or `holdout` |
+
+The analyst can also return `initial_states`, `parameters` and `time_course` proposals. They are
+shown to you like the others, but no route carries them into a model on their own.
 
 Values for the [multicellular configuration](multicellular.md) are cited the same way, from a
 file in `inputs/` or an approved proposal, in the design and projection files of that stage.

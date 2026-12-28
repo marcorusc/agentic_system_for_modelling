@@ -98,7 +98,8 @@ Brief
 :   The bounded task text the orchestrator sends to one agent for one run.
 
 Session
-:   One model held by a modelling server, with its own ID. It ends with the run; only exported files survive.
+:   One model held by a modelling server, with its own ID. NeKo, MaBoSS and PhysiCell sessions end with
+    the run and only exported files survive; a BioMASS session can be used again by a later run.
 
 Handoff
 :   The typed, hashed export one stage passes to the next ([handoffs](../workspace/handoffs.md)).
@@ -110,7 +111,7 @@ Gate
 
 | Agent | Modelling tool | What it may change | What it never does |
 |---|---|---|---|
-| [Orchestrator](orchestrator.md) | none | The shared state files, through `scripts/state.py`; its summaries under `runs/orchestrator/` | Call a modelling tool; run data scripts |
+| [Orchestrator](orchestrator.md) | none | The shared state files (records through `scripts/state.py`); its summaries under `runs/orchestrator/` | Call a modelling tool; run data scripts |
 | [network-curator](network-curator.md) | NeKo | The network of its NeKo session, only as the brief explicitly requests | Mutate the topology on its own judgement; export a handoff without your approval |
 | [literature-reviewer](literature-reviewer.md) | PubMed | Write-once evidence reports under `evidence/reports/` | Change any model; infer support from a title |
 | [boolean-dynamics-modeler](boolean-dynamics-modeler.md) | MaBoSS | The configuration of its MaBoSS session: the outputs, initial states, parameters and mutations the brief names | Choose outputs or initial states; change a rule outside rule refinement |
