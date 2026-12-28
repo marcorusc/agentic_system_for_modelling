@@ -379,8 +379,9 @@ a restore; specialists rebuild runtime state from handoffs and artifacts.
   plugin launch confirm `uvx` is found and the launch resolves:
   `uvx --from mcp-biomodelling-servers==2.7.1 python -c "import importlib.metadata as m; print(m.version('mcp-biomodelling-servers'))"`
   (the server commands have no `--help`; they start a stdio server). Run
-  `python scripts/setup.py --check`. Inline servers are skipped in untrusted folders
-  and headless (`claude -p`/SDK) runs.
+  `python scripts/setup.py --check`. Inline servers are skipped in an untrusted folder;
+  a headless (`claude -p`/SDK) run starts them only in a folder whose trust dialog was
+  accepted.
 - **The orchestrator sees modelling tools:** run `python scripts/check_isolation.py`
   and disable any enabled `neko`/`maboss`/`physicell`/`biomass` plugin or
   registration it reports.

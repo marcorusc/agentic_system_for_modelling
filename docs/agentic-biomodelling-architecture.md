@@ -616,11 +616,14 @@ See [`CHANGELOG.md`](../CHANGELOG.md) for the current list. At the time of writi
 - **BioMASS revisions from 2.5.0.** 2.5.0 sealed empty integrity inventories under
   the default `~/.cache` artifact root (fixed in 2.5.1). Such revisions fail
   verification and must be regenerated, not captured.
-- **Headless runs.** Untrusted folders and headless runs (`claude -p`, SDK) skip
-  inline subagent MCP servers. Verify specialists interactively.
+- **Headless runs.** An untrusted folder skips inline subagent MCP servers. A headless
+  run (`claude -p`, SDK) starts them only in a folder whose trust dialog was accepted,
+  and trust is per exact folder. Verify specialists interactively after setup.
 - **Codex plugins.** Whether `codex mcp list` shows servers from an installed plugin
   is unverified. Do not add the modelling plugins to Codex for this project.
-- **Plugin mode pinning.** Plugin mode pins only the server package.
+- **Plugin mode pinning.** Plugin mode pins the server package and, with one
+  `--with name==version` each, the modelling packages under it
+  (`setup/dependencies.toml`).
 - **ODE readiness.** ODE work requires the readiness check to pass for the pinned
   backend; it must be rerun after any backend or transport change.
 - **Deferred items.** The Wave 2 items deferred by researcher decision remain
