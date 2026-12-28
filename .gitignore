@@ -25,3 +25,6 @@ pypath_log/
 .venv-cellprofiler/
 .venv-cellprofiler-rosetta/
 data-cache/
+
+# Built documentation site
+/site/

@@ -1,0 +1,3 @@
+# Folder structure
+
+In preparation.

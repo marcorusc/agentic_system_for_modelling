@@ -1,0 +1,93 @@
+site_name: Agentic system for biological modelling
+site_description: A governed, agent-driven workflow from a biological question to network, Boolean, ODE and multicellular models.
+repo_url: https://github.com/marcorusc/agentic_system_for_modelling
+repo_name: marcorusc/agentic_system_for_modelling
+docs_dir: website
+exclude_docs: |
+  DESIGN.md
+  PLAN.md
+
+theme:
+  name: material
+  palette:
+    scheme: default
+    primary: custom
+    accent: custom
+  font:
+    text: Inter
+    code: JetBrains Mono
+  icon:
+    logo: material/graph-outline
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - content.tabs.link
+    - toc.follow
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - def_list
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+nav:
+  - Overview: index.md
+  - Start:
+      - Install: start/install.md
+      - Your first session: start/first-session.md
+  - Walkthrough:
+      - From question to model: walkthrough/index.md
+      - 1. The question: walkthrough/question.md
+      - 2. Data, or no data: walkthrough/data.md
+      - 3. The network: walkthrough/network.md
+      - 4. Literature review: walkthrough/literature.md
+      - 5a. Boolean dynamics: walkthrough/boolean.md
+      - 5b. ODE model: walkthrough/ode.md
+      - 6. Multicellular configuration: walkthrough/multicellular.md
+      - Reviews and approvals: walkthrough/reviews.md
+  - Agents:
+      - The team: agents/index.md
+      - Orchestrator: agents/orchestrator.md
+      - network-curator: agents/network-curator.md
+      - literature-reviewer: agents/literature-reviewer.md
+      - boolean-dynamics-modeler: agents/boolean-dynamics-modeler.md
+      - ode-modeler: agents/ode-modeler.md
+      - multicellular-configurator: agents/multicellular-configurator.md
+      - data-analyst: agents/data-analyst.md
+      - scientific-reviewer: agents/scientific-reviewer.md
+      - reproducibility-auditor: agents/reproducibility-auditor.md
+  - Workspace:
+      - Folder structure: workspace/structure.md
+      - State files: workspace/state-files.md
+      - Handoffs: workspace/handoffs.md
+  - Guides:
+      - Tips for biologists: guides/biologists.md
+      - Tips for modellers: guides/modellers.md
+      - Prompt examples: guides/prompts.md
+  - Contribute:
+      - Join the project: contribute/index.md
+      - Skills: contribute/skills.md
+      - Hooks: contribute/hooks.md
+      - Scripts: contribute/scripts.md
+      - Tests: contribute/tests.md
+  - Roadmap: roadmap.md
